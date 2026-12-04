@@ -4,6 +4,16 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>TestyColor — Палитра</title>
+    <meta name="description" content="TestyColor — палитра для подбора цветов: HEX, RGB, HSL и CMYK, проверка контраста по WCAG и готовые цветовые схемы.">
+    <link rel="canonical" href="https://testylemonad.ru/TestyColor/">
+    <link rel="icon" type="image/png" href="https://testylemonad.ru/TestyLemonad.png">
+    <meta name="theme-color" content="#050200">
+    <meta property="og:title" content="TestyColor — палитра">
+    <meta property="og:description" content="TestyColor — палитра для подбора цветов: HEX, RGB, HSL и CMYK, проверка контраста по WCAG и готовые цветовые схемы.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://testylemonad.ru/TestyColor/">
+    <meta property="og:image" content="https://testylemonad.ru/TestyLemonad.png">
+    <meta name="twitter:card" content="summary_large_image">
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -328,7 +338,7 @@
                             <label class="text-xs font-bold text-orange-400 uppercase mb-1 block">HEX</label>
                             <div class="flex">
                                 <input type="text" id="input-hex" class="w-full px-3 py-2 glass-input border border-white/10 rounded-l-xl focus:outline-none font-mono" value="#FF0000">
-                                <button onclick="copyToClipboard('input-hex')" class="px-3 py-2 bg-white/10 border border-l-0 border-white/10 rounded-r-xl hover:bg-white/20 transition-colors copy-btn text-white">
+                                <button type="button" onclick="copyToClipboard('input-hex')" aria-label="Скопировать значение HEX" class="px-3 py-2 bg-white/10 border border-l-0 border-white/10 rounded-r-xl hover:bg-white/20 transition-colors copy-btn text-white">
                                     <svg class="w-4 h-4 copy-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
                                     <svg class="w-4 h-4 check-icon text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
                                 </button>
@@ -339,7 +349,7 @@
                             <label class="text-xs font-bold text-orange-400 uppercase mb-1 block">RGB</label>
                             <div class="flex">
                                 <input type="text" id="input-rgb" class="w-full px-3 py-2 glass-input border border-white/10 rounded-l-xl focus:outline-none font-mono" value="rgb(255, 0, 0)">
-                                <button onclick="copyToClipboard('input-rgb')" class="px-3 py-2 bg-white/10 border border-l-0 border-white/10 rounded-r-xl hover:bg-white/20 transition-colors copy-btn text-white">
+                                <button type="button" onclick="copyToClipboard('input-rgb')" aria-label="Скопировать значение RGB" class="px-3 py-2 bg-white/10 border border-l-0 border-white/10 rounded-r-xl hover:bg-white/20 transition-colors copy-btn text-white">
                                     <svg class="w-4 h-4 copy-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
                                     <svg class="w-4 h-4 check-icon text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
                                 </button>
@@ -350,7 +360,7 @@
                             <label class="text-xs font-bold text-orange-400 uppercase mb-1 block">HSL</label>
                             <div class="flex">
                                 <input type="text" id="input-hsl" class="w-full px-3 py-2 glass-input border border-white/10 rounded-l-xl focus:outline-none font-mono" value="hsl(0, 100%, 50%)">
-                                <button onclick="copyToClipboard('input-hsl')" class="px-3 py-2 bg-white/10 border border-l-0 border-white/10 rounded-r-xl hover:bg-white/20 transition-colors copy-btn text-white">
+                                <button type="button" onclick="copyToClipboard('input-hsl')" aria-label="Скопировать значение HSL" class="px-3 py-2 bg-white/10 border border-l-0 border-white/10 rounded-r-xl hover:bg-white/20 transition-colors copy-btn text-white">
                                     <svg class="w-4 h-4 copy-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
                                     <svg class="w-4 h-4 check-icon text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
                                 </button>
@@ -361,7 +371,7 @@
                             <label class="text-xs font-bold text-orange-400 uppercase mb-1 block">CMYK</label>
                             <div class="flex">
                                 <input type="text" id="input-cmyk" class="w-full px-3 py-2 glass-input border border-white/10 rounded-l-xl focus:outline-none font-mono" value="0, 100, 100, 0">
-                                <button onclick="copyToClipboard('input-cmyk')" class="px-3 py-2 bg-white/10 border border-l-0 border-white/10 rounded-r-xl hover:bg-white/20 transition-colors copy-btn text-white">
+                                <button type="button" onclick="copyToClipboard('input-cmyk')" aria-label="Скопировать значение CMYK" class="px-3 py-2 bg-white/10 border border-l-0 border-white/10 rounded-r-xl hover:bg-white/20 transition-colors copy-btn text-white">
                                     <svg class="w-4 h-4 copy-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
                                     <svg class="w-4 h-4 check-icon text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
                                 </button>

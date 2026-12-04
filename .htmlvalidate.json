@@ -1,0 +1,15 @@
+{
+  "extends": ["html-validate:recommended"],
+  "rules": {
+    "doctype-style": "off",
+    "void-style": "off",
+    "no-inline-style": "off",
+    "no-trailing-whitespace": "off",
+    "prefer-tbody": "off",
+    "no-implicit-button-type": "off",
+    "attribute-boolean-style": "off",
+    "attr-quotes": "off",
+    "no-raw-characters": "off",
+    "wcag/h63": "off"
+  }
+}

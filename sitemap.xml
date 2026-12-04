@@ -1,20 +1,63 @@
 <?xml version="1.0" encoding="UTF-8"?>
-
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
-
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-       <loc>https://testylemonad.ru/</loc>
-       <lastmod>2026-10-07T17:41:19+00:00</lastmod>
-       <priority>1.0000</priority>
+    <loc>https://testylemonad.ru/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <priority>1.0</priority>
   </url>
   <url>
-       <loc>https://testylemonad.ru/encoder/</loc>
-       <lastmod>2026-10-07T17:41:19+00:00</lastmod>
-       <priority>0.6400</priority>
+    <loc>https://testylemonad.ru/TestyColor/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <priority>0.8</priority>
   </url>
   <url>
-       <loc>https://testylemonad.ru/TestyColor/</loc>
-       <lastmod>2026-10-07T17:41:19+00:00</lastmod>
-       <priority>0.6400</priority>
+    <loc>https://testylemonad.ru/encoder/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://testylemonad.ru/calc/resistor/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://testylemonad.ru/pfa/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://testylemonad.ru/ttt/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://testylemonad.ru/dzen/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://testylemonad.ru/at/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://testylemonad.ru/GGgram/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://testylemonad.ru/miheytale/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://testylemonad.ru/mvm/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://testylemonad.ru/mvm/du/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <priority>0.5</priority>
   </url>
 </urlset>

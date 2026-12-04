@@ -8,16 +8,16 @@
             content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' https: data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
         />
         <meta name="referrer" content="strict-origin-when-cross-origin" />
-        <meta name="robots" content="index, follow" />
+        <meta name="robots" content="noindex, follow" />
         <meta
             name="google-site-verification"
             content="KRZ90IgwnHZJ0NoI5obiDu0KmztDm6h4dwAbTx5t9Ww"
         />
         <meta name="theme-color" content="#050200" />
 
-        <link rel="canonical" href="https://testylemonad.ru/" />
+        <link rel="canonical" href="https://testylemonad.ru/nightly/" />
         <title>TestyLemonad</title>
-        <link rel="icon" type="image/png" href="TestyLemonad.png" />
+        <link rel="icon" type="image/png" href="/TestyLemonad.png" />
 
         <meta
             name="description"
@@ -102,7 +102,7 @@
             }
 
             @media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
-                * {
+                body.has-custom-cursor * {
                     cursor: none !important;
                 }
             }
@@ -600,7 +600,7 @@
                                         присутствуют.
                                     </p>
                                     <a
-                                        href="beacon.testylemonad.ru"
+                                        href="https://beacon.testylemonad.ru/"
                                         target="_blank"
                                         rel="noopener noreferrer"
                                         class="flex items-center justify-center bg-white text-black py-3 rounded-xl font-bold hover:bg-yellow-400 transition-all"
@@ -867,6 +867,7 @@
             // ===== Кастомный курсор =====
             const cursor = document.getElementById('custom-cursor');
             if (cursor && isDesktop) {
+                document.body.classList.add('has-custom-cursor');
                 let mx = -100,
                     my = -100;
                 let cx = -100,
@@ -973,200 +974,11 @@
         </script>
 
         <script>
-            (function totalTextProtection() {
-                'use strict';
-
-                // 1. Собираем "слепок" всего текста при загрузке
-                // Ключ — сам DOM-узел, значение — его оригинальное содержимое
-                const originalTexts = new Map();
-
-                function collectTextNodes(root) {
-                    const walker = document.createTreeWalker(
-                        root,
-                        NodeFilter.SHOW_TEXT,
-                        {
-                            acceptNode(node) {
-                                // Игнорируем пустые узлы и узлы внутри <script>/<style>
-                                if (!node.nodeValue.trim())
-                                    return NodeFilter.FILTER_REJECT;
-                                const parent = node.parentElement;
-                                if (!parent) return NodeFilter.FILTER_REJECT;
-                                const tag = parent.tagName;
-                                if (
-                                    tag === 'SCRIPT' ||
-                                    tag === 'STYLE' ||
-                                    tag === 'NOSCRIPT'
-                                ) {
-                                    return NodeFilter.FILTER_REJECT;
-                                }
-                                return NodeFilter.FILTER_ACCEPT;
-                            },
-                        },
-                    );
-
-                    let node;
-                    while ((node = walker.nextNode())) {
-                        originalTexts.set(node, node.nodeValue);
-                    }
-                }
-
-                // Собираем текст после полной загрузки DOM
-                if (document.readyState === 'loading') {
-                    document.addEventListener('DOMContentLoaded', () =>
-                        collectTextNodes(document.body),
-                    );
-                } else {
-                    collectTextNodes(document.body);
-                }
-
-                // 2. Один общий наблюдатель на весь body
-                // Это гораздо эффективнее, чем 1000 отдельных наблюдателей
-                let isRestoring = false; // флаг, чтобы не зациклиться
-
-                const observer = new MutationObserver((mutations) => {
-                    if (isRestoring) return;
-
-                    let needsRestore = false;
-
-                    for (const mutation of mutations) {
-                        // Изменение текста
-                        if (mutation.type === 'characterData') {
-                            const node = mutation.target;
-                            if (
-                                originalTexts.has(node) &&
-                                node.nodeValue !== originalTexts.get(node)
-                            ) {
-                                needsRestore = true;
-                                break;
-                            }
-                        }
-                        // Удаление или замена текстовых узлов
-                        if (mutation.type === 'childList') {
-                            // Если кто-то удалил текстовый узел или вставил новый
-                            for (const removed of mutation.removedNodes) {
-                                if (
-                                    removed.nodeType === Node.TEXT_NODE &&
-                                    originalTexts.has(removed)
-                                ) {
-                                    needsRestore = true;
-                                    break;
-                                }
-                            }
-                            if (needsRestore) break;
-
-                            // Если добавили новый текст (например, приписали "лох" в конец)
-                            for (const added of mutation.addedNodes) {
-                                if (
-                                    added.nodeType === Node.TEXT_NODE &&
-                                    added.nodeValue.trim()
-                                ) {
-                                    // Проверяем, не наш ли это узел, который мы сами вернули
-                                    if (!originalTexts.has(added)) {
-                                        needsRestore = true;
-                                        break;
-                                    }
-                                }
-                            }
-                            if (needsRestore) break;
-                        }
-                    }
-
-                    if (needsRestore) {
-                        isRestoring = true;
-                        restoreAllText();
-                        // Даём браузеру "успокоиться", потом снимаем флаг
-                        requestAnimationFrame(() => {
-                            isRestoring = false;
-                        });
-                    }
-                });
-
-                // 3. Функция восстановления всего текста
-                function restoreAllText() {
-                    // Проходим по всем сохранённым узлам
-                    for (const [node, originalValue] of originalTexts) {
-                        if (!node.isConnected) {
-                            // Узел удалён из DOM — возвращаем его на место сложно,
-                            // поэтому просто пропускаем (иначе можно сломать верстку)
-                            continue;
-                        }
-                        if (node.nodeValue !== originalValue) {
-                            node.nodeValue = originalValue;
-                        }
-                    }
-
-                    // Дополнительно: удаляем любые "лишние" текстовые узлы,
-                    // которых не было при загрузке
-                    const walker = document.createTreeWalker(
-                        document.body,
-                        NodeFilter.SHOW_TEXT,
-                        {
-                            acceptNode(node) {
-                                if (!node.nodeValue.trim())
-                                    return NodeFilter.FILTER_REJECT;
-                                const parent = node.parentElement;
-                                if (!parent) return NodeFilter.FILTER_REJECT;
-                                const tag = parent.tagName;
-                                if (
-                                    tag === 'SCRIPT' ||
-                                    tag === 'STYLE' ||
-                                    tag === 'NOSCRIPT'
-                                ) {
-                                    return NodeFilter.FILTER_REJECT;
-                                }
-                                // Если узла нет в нашем "слепке" — это чужой текст
-                                if (!originalTexts.has(node)) {
-                                    return NodeFilter.FILTER_ACCEPT;
-                                }
-                                return NodeFilter.FILTER_REJECT;
-                            },
-                        },
-                    );
-
-                    const toRemove = [];
-                    let node;
-                    while ((node = walker.nextNode())) {
-                        toRemove.push(node);
-                    }
-                    toRemove.forEach((n) => n.remove());
-                }
-
-                // 4. Запускаем наблюдение
-                observer.observe(document.body, {
-                    childList: true,
-                    characterData: true,
-                    subtree: true,
-                });
-
-                // 5. Психологическая атака
-                console.log(
-                    '%cТут нечего ломать 😎',
-                    'color: #ffd700; font-size: 24px; font-weight: bold;',
-                );
-                console.log(
-                    '%cВесь текст защищён. Изменения возвращаются автоматически.',
-                    'color: #ff8c00; font-size: 14px;',
-                );
-
-                // 6. Бонус: защита от изменения ссылок
-                const originalLinks = new Map();
-                document
-                    .querySelectorAll('a[href]')
-                    .forEach((a) => originalLinks.set(a, a.href));
-
-                const linkObserver = new MutationObserver(() => {
-                    for (const [a, originalHref] of originalLinks) {
-                        if (a.isConnected && a.href !== originalHref) {
-                            a.href = originalHref;
-                        }
-                    }
-                });
-                linkObserver.observe(document.body, {
-                    attributes: true,
-                    attributeFilter: ['href'],
-                    subtree: true,
-                });
-            })();
+            // Небольшая подпись в консоли — без блокировок и MutationObserver.
+            console.log(
+                '%cTestyLemonad',
+                'color: #ffd700; font-size: 24px; font-weight: bold;',
+            );
         </script>
     </body>
 </html>
