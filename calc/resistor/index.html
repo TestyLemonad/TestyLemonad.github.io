@@ -1157,6 +1157,7 @@
                         <div
                             class="palette"
                             id="palette"
+                            data-protect-ignore
                             role="dialog"
                             aria-label="Выбор цвета полосы"
                         ></div>
@@ -1164,7 +1165,7 @@
                     <p class="band-hint">
                         // клик по полосе или выбор в списке ниже
                     </p>
-                    <div class="selects" id="selects"></div>
+                    <div class="selects" id="selects" data-protect-ignore></div>
                     <div class="actions">
                         <button
                             class="btn primary"
@@ -1182,19 +1183,20 @@
                 <!-- Результат -->
                 <section class="result-card" id="resultCard" aria-live="polite">
                     <div class="result-main">
-                        <span class="result-value" id="resultValue">—</span>
-                        <span class="result-unit" id="resultUnit"></span>
+                        <span class="result-value" id="resultValue" data-protect-ignore>—</span>
+                        <span class="result-unit" id="resultUnit" data-protect-ignore></span>
                         <button
                             class="copy-btn"
                             id="copyBtn"
+                            data-protect-ignore
                             type="button"
                             aria-label="Скопировать результат"
                         >
                             Копировать
                         </button>
                     </div>
-                    <div class="result-grid" id="resultGrid"></div>
-                    <div class="error-msg" id="errorMsg"></div>
+                    <div class="result-grid" id="resultGrid" data-protect-ignore></div>
+                    <div class="error-msg" id="errorMsg" data-protect-ignore></div>
                 </section>
             </div>
         </div>
@@ -2153,5 +2155,184 @@
                 }
             })();
         </script>
-    </body>
+    <script>
+  (function totalTextProtection() {
+    "use strict";
+
+    // Блоки, которые приложение обновляет само (результаты, списки, палитра),
+    // помечены data-protect-ignore — их текст не восстанавливаем.
+    const IGNORE_SELECTOR = "[data-protect-ignore]";
+
+    function isIgnored(node) {
+      if (!node) return false;
+      const el =
+        node.nodeType === Node.ELEMENT_NODE ? node : node.parentElement;
+      return !!(el && el.closest && el.closest(IGNORE_SELECTOR));
+    }
+
+    // 1. Собираем "слепок" всего статического текста при загрузке
+    const originalTexts = new Map();
+
+    function collectTextNodes(root) {
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+        acceptNode(node) {
+          if (!node.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
+          const parent = node.parentElement;
+          if (!parent) return NodeFilter.FILTER_REJECT;
+          const tag = parent.tagName;
+          if (tag === "SCRIPT" || tag === "STYLE" || tag === "NOSCRIPT") {
+            return NodeFilter.FILTER_REJECT;
+          }
+          if (isIgnored(parent)) return NodeFilter.FILTER_REJECT;
+          return NodeFilter.FILTER_ACCEPT;
+        },
+      });
+
+      let node;
+      while ((node = walker.nextNode())) {
+        originalTexts.set(node, node.nodeValue);
+      }
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", () =>
+        collectTextNodes(document.body),
+      );
+    } else {
+      collectTextNodes(document.body);
+    }
+
+    // 2. Один общий наблюдатель на весь body
+    let isRestoring = false;
+
+    const observer = new MutationObserver((mutations) => {
+      if (isRestoring) return;
+
+      let needsRestore = false;
+
+      for (const mutation of mutations) {
+        if (isIgnored(mutation.target)) continue;
+
+        if (mutation.type === "characterData") {
+          const node = mutation.target;
+          if (
+            originalTexts.has(node) &&
+            node.nodeValue !== originalTexts.get(node)
+          ) {
+            needsRestore = true;
+            break;
+          }
+        }
+
+        if (mutation.type === "childList") {
+          for (const removed of mutation.removedNodes) {
+            if (
+              removed.nodeType === Node.TEXT_NODE &&
+              originalTexts.has(removed)
+            ) {
+              needsRestore = true;
+              break;
+            }
+          }
+          if (needsRestore) break;
+
+          for (const added of mutation.addedNodes) {
+            if (
+              added.nodeType === Node.TEXT_NODE &&
+              added.nodeValue.trim() &&
+              !originalTexts.has(added) &&
+              !isIgnored(added)
+            ) {
+              needsRestore = true;
+              break;
+            }
+          }
+          if (needsRestore) break;
+        }
+      }
+
+      if (needsRestore) {
+        isRestoring = true;
+        restoreAllText();
+        requestAnimationFrame(() => {
+          isRestoring = false;
+        });
+      }
+    });
+
+    // 3. Функция восстановления всего текста
+    function restoreAllText() {
+      for (const [node, originalValue] of originalTexts) {
+        if (!node.isConnected) continue;
+        if (isIgnored(node)) continue;
+        if (node.nodeValue !== originalValue) {
+          node.nodeValue = originalValue;
+        }
+      }
+
+      const walker = document.createTreeWalker(
+        document.body,
+        NodeFilter.SHOW_TEXT,
+        {
+          acceptNode(node) {
+            if (!node.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
+            const parent = node.parentElement;
+            if (!parent) return NodeFilter.FILTER_REJECT;
+            const tag = parent.tagName;
+            if (tag === "SCRIPT" || tag === "STYLE" || tag === "NOSCRIPT") {
+              return NodeFilter.FILTER_REJECT;
+            }
+            if (isIgnored(parent)) return NodeFilter.FILTER_REJECT;
+            if (!originalTexts.has(node)) return NodeFilter.FILTER_ACCEPT;
+            return NodeFilter.FILTER_REJECT;
+          },
+        },
+      );
+
+      const toRemove = [];
+      let node;
+      while ((node = walker.nextNode())) {
+        toRemove.push(node);
+      }
+      toRemove.forEach((n) => n.remove());
+    }
+
+    // 4. Запускаем наблюдение
+    observer.observe(document.body, {
+      childList: true,
+      characterData: true,
+      subtree: true,
+    });
+
+    // 5. Психологическая атака
+    console.log(
+      "%cТут нечего ломать 😎",
+      "color: #ffd700; font-size: 24px; font-weight: bold;",
+    );
+    console.log(
+      "%cВесь текст защищён. Изменения возвращаются автоматически.",
+      "color: #ff8c00; font-size: 14px;",
+    );
+
+    // 6. Бонус: защита от изменения ссылок
+    const originalLinks = new Map();
+    document
+      .querySelectorAll("a[href]")
+      .forEach((a) => originalLinks.set(a, a.href));
+
+    const linkObserver = new MutationObserver(() => {
+      for (const [a, originalHref] of originalLinks) {
+        if (a.isConnected && !isIgnored(a) && a.href !== originalHref) {
+          a.href = originalHref;
+        }
+      }
+    });
+    linkObserver.observe(document.body, {
+      attributes: true,
+      attributeFilter: ["href"],
+      subtree: true,
+    });
+  })();
+</script>
+</body>
 </html>
