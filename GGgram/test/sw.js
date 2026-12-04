@@ -1,7 +1,7 @@
-const CACHE_NAME = 'gggram-v2';
+const CACHE_NAME = 'gggram-v3';
 const ASSETS = [
-    './Invaid.html',
-    './icon.png',
+    './index.html',
+    '../icon.png',
     'https://cdn.jsdelivr.net/npm/marked/marked.min.js'
 ];
 
@@ -33,7 +33,7 @@ self.addEventListener('fetch', (e) => {
                 const copy = r.clone();
                 caches.open(CACHE_NAME).then(c => c.put(req, copy)).catch(()=>{});
                 return r;
-            }).catch(() => caches.match(req).then(r => r || caches.match('./Invaid.html')))
+            }).catch(() => caches.match(req).then(r => r || caches.match('./index.html')))
         );
         return;
     }

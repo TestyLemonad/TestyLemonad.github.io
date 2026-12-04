@@ -102,7 +102,7 @@
       }
 
       @media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
-        * {
+        body.has-custom-cursor * {
           cursor: none !important;
         }
       }
@@ -812,6 +812,7 @@
       // ===== Кастомный курсор =====
       const cursor = document.getElementById("custom-cursor");
       if (cursor && isDesktop) {
+        document.body.classList.add("has-custom-cursor");
         let mx = -100,
           my = -100;
         let cx = -100,

@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#050200" />
+    <title>404 — страница не найдена · TestyLemonad</title>
+    <link rel="icon" type="image/png" href="/TestyLemonad.png" />
+    <style>
+      :root {
+        --lemon-yellow: #ffd700;
+        --deep-orange: #ff8c00;
+        --dark-bg: #050200;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        min-height: 100vh;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+        background:
+          radial-gradient(circle at 50% 30%, rgba(255, 170, 40, 0.08), transparent 55%),
+          linear-gradient(rgba(255, 255, 255, 0.028) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(255, 255, 255, 0.028) 1px, transparent 1px),
+          var(--dark-bg);
+        background-size: auto, 48px 48px, 48px 48px, auto;
+        color: #fff7ed;
+        font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+        text-align: center;
+      }
+
+      main {
+        max-width: 560px;
+      }
+
+      .code {
+        margin: 0;
+        font-size: clamp(72px, 20vw, 140px);
+        font-weight: 900;
+        line-height: 1;
+        letter-spacing: -0.06em;
+        background: linear-gradient(135deg, var(--lemon-yellow) 10%, var(--deep-orange) 90%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+
+      h1 {
+        margin: 8px 0 12px;
+        font-size: clamp(20px, 4vw, 28px);
+      }
+
+      p {
+        margin: 0 0 28px;
+        color: rgba(255, 247, 237, 0.65);
+        line-height: 1.6;
+      }
+
+      nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        justify-content: center;
+      }
+
+      a {
+        display: inline-block;
+        padding: 12px 20px;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        border-radius: 14px;
+        color: #fff7ed;
+        font-weight: 600;
+        text-decoration: none;
+        transition: background 0.2s, color 0.2s, border-color 0.2s;
+      }
+
+      a:hover,
+      a:focus-visible {
+        background: var(--lemon-yellow);
+        border-color: var(--lemon-yellow);
+        color: #1a0f00;
+        outline: none;
+      }
+
+      a.primary {
+        background: var(--lemon-yellow);
+        border-color: var(--lemon-yellow);
+        color: #1a0f00;
+      }
+
+      a.primary:hover,
+      a.primary:focus-visible {
+        background: #ffe45c;
+        border-color: #ffe45c;
+      }
+
+      footer {
+        margin-top: 32px;
+        font-size: 12px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: rgba(255, 247, 237, 0.35);
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        a {
+          transition: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <p class="code" aria-hidden="true">404</p>
+      <h1>Такой страницы здесь нет</h1>
+      <p>
+        Возможно, ссылка устарела или в адресе опечатка. Зато вот что точно
+        работает:
+      </p>
+      <nav aria-label="Полезные ссылки">
+        <a class="primary" href="/">На главную</a>
+        <a href="/TestyColor/">TestyColor</a>
+        <a href="/encoder/">Encoder</a>
+        <a href="/calc/resistor/">Резисторы</a>
+        <a href="https://github.com/testylemonad">GitHub</a>
+      </nav>
+      <footer>testylemonad.ru</footer>
+    </main>
+  </body>
+</html>

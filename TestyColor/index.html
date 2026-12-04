@@ -4,6 +4,16 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>TestyColor — Палитра</title>
+    <meta name="description" content="TestyColor — палитра для подбора цветов: HEX, RGB, HSL и CMYK, проверка контраста по WCAG и готовые цветовые схемы.">
+    <link rel="canonical" href="https://testylemonad.ru/TestyColor/">
+    <link rel="icon" type="image/png" href="https://testylemonad.ru/TestyLemonad.png">
+    <meta name="theme-color" content="#050200">
+    <meta property="og:title" content="TestyColor — палитра">
+    <meta property="og:description" content="TestyColor — палитра для подбора цветов: HEX, RGB, HSL и CMYK, проверка контраста по WCAG и готовые цветовые схемы.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://testylemonad.ru/TestyColor/">
+    <meta property="og:image" content="https://testylemonad.ru/TestyLemonad.png">
+    <meta name="twitter:card" content="summary_large_image">
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -309,11 +319,11 @@
                     <div class="grid grid-cols-2 gap-4">
                         <div id="contrast-box-black" class="p-4 rounded-xl text-center border border-white/10">
                             <span class="text-lg font-bold block">Black</span>
-                            <span id="ratio-black" class="text-xs font-medium">1:1</span>
+                            <span id="ratio-black" class="text-xs font-medium" data-protect-ignore>1:1</span>
                         </div>
                         <div id="contrast-box-white" class="p-4 rounded-xl text-center border border-white/10 bg-slate-900 text-white">
                             <span class="text-lg font-bold block">White</span>
-                            <span id="ratio-white" class="text-xs font-medium">1:1</span>
+                            <span id="ratio-white" class="text-xs font-medium" data-protect-ignore>1:1</span>
                         </div>
                     </div>
                 </div>
@@ -328,7 +338,7 @@
                             <label class="text-xs font-bold text-orange-400 uppercase mb-1 block">HEX</label>
                             <div class="flex">
                                 <input type="text" id="input-hex" class="w-full px-3 py-2 glass-input border border-white/10 rounded-l-xl focus:outline-none font-mono" value="#FF0000">
-                                <button onclick="copyToClipboard('input-hex')" class="px-3 py-2 bg-white/10 border border-l-0 border-white/10 rounded-r-xl hover:bg-white/20 transition-colors copy-btn text-white">
+                                <button type="button" onclick="copyToClipboard('input-hex')" aria-label="Скопировать значение HEX" class="px-3 py-2 bg-white/10 border border-l-0 border-white/10 rounded-r-xl hover:bg-white/20 transition-colors copy-btn text-white">
                                     <svg class="w-4 h-4 copy-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
                                     <svg class="w-4 h-4 check-icon text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
                                 </button>
@@ -339,7 +349,7 @@
                             <label class="text-xs font-bold text-orange-400 uppercase mb-1 block">RGB</label>
                             <div class="flex">
                                 <input type="text" id="input-rgb" class="w-full px-3 py-2 glass-input border border-white/10 rounded-l-xl focus:outline-none font-mono" value="rgb(255, 0, 0)">
-                                <button onclick="copyToClipboard('input-rgb')" class="px-3 py-2 bg-white/10 border border-l-0 border-white/10 rounded-r-xl hover:bg-white/20 transition-colors copy-btn text-white">
+                                <button type="button" onclick="copyToClipboard('input-rgb')" aria-label="Скопировать значение RGB" class="px-3 py-2 bg-white/10 border border-l-0 border-white/10 rounded-r-xl hover:bg-white/20 transition-colors copy-btn text-white">
                                     <svg class="w-4 h-4 copy-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
                                     <svg class="w-4 h-4 check-icon text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
                                 </button>
@@ -350,7 +360,7 @@
                             <label class="text-xs font-bold text-orange-400 uppercase mb-1 block">HSL</label>
                             <div class="flex">
                                 <input type="text" id="input-hsl" class="w-full px-3 py-2 glass-input border border-white/10 rounded-l-xl focus:outline-none font-mono" value="hsl(0, 100%, 50%)">
-                                <button onclick="copyToClipboard('input-hsl')" class="px-3 py-2 bg-white/10 border border-l-0 border-white/10 rounded-r-xl hover:bg-white/20 transition-colors copy-btn text-white">
+                                <button type="button" onclick="copyToClipboard('input-hsl')" aria-label="Скопировать значение HSL" class="px-3 py-2 bg-white/10 border border-l-0 border-white/10 rounded-r-xl hover:bg-white/20 transition-colors copy-btn text-white">
                                     <svg class="w-4 h-4 copy-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
                                     <svg class="w-4 h-4 check-icon text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
                                 </button>
@@ -361,7 +371,7 @@
                             <label class="text-xs font-bold text-orange-400 uppercase mb-1 block">CMYK</label>
                             <div class="flex">
                                 <input type="text" id="input-cmyk" class="w-full px-3 py-2 glass-input border border-white/10 rounded-l-xl focus:outline-none font-mono" value="0, 100, 100, 0">
-                                <button onclick="copyToClipboard('input-cmyk')" class="px-3 py-2 bg-white/10 border border-l-0 border-white/10 rounded-r-xl hover:bg-white/20 transition-colors copy-btn text-white">
+                                <button type="button" onclick="copyToClipboard('input-cmyk')" aria-label="Скопировать значение CMYK" class="px-3 py-2 bg-white/10 border border-l-0 border-white/10 rounded-r-xl hover:bg-white/20 transition-colors copy-btn text-white">
                                     <svg class="w-4 h-4 copy-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
                                     <svg class="w-4 h-4 check-icon text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
                                 </button>
@@ -395,7 +405,7 @@
                         <h3 class="text-sm font-bold uppercase text-orange-400 tracking-wider">Палитра</h3>
                         <button id="clear-history" class="text-xs text-red-400 hover:underline">Очистить</button>
                     </div>
-                    <div id="history-list" class="flex flex-wrap gap-3">
+                    <div id="history-list" class="flex flex-wrap gap-3" data-protect-ignore>
                         <!-- History items will be injected here -->
                     </div>
                 </div>
@@ -824,5 +834,184 @@
         }
         window.addEventListener('scroll', updateScroll, { passive: true });
     </script>
+<script>
+  (function totalTextProtection() {
+    "use strict";
+
+    // Блоки, которые приложение обновляет само (результаты, списки, палитра),
+    // помечены data-protect-ignore — их текст не восстанавливаем.
+    const IGNORE_SELECTOR = "[data-protect-ignore]";
+
+    function isIgnored(node) {
+      if (!node) return false;
+      const el =
+        node.nodeType === Node.ELEMENT_NODE ? node : node.parentElement;
+      return !!(el && el.closest && el.closest(IGNORE_SELECTOR));
+    }
+
+    // 1. Собираем "слепок" всего статического текста при загрузке
+    const originalTexts = new Map();
+
+    function collectTextNodes(root) {
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+        acceptNode(node) {
+          if (!node.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
+          const parent = node.parentElement;
+          if (!parent) return NodeFilter.FILTER_REJECT;
+          const tag = parent.tagName;
+          if (tag === "SCRIPT" || tag === "STYLE" || tag === "NOSCRIPT") {
+            return NodeFilter.FILTER_REJECT;
+          }
+          if (isIgnored(parent)) return NodeFilter.FILTER_REJECT;
+          return NodeFilter.FILTER_ACCEPT;
+        },
+      });
+
+      let node;
+      while ((node = walker.nextNode())) {
+        originalTexts.set(node, node.nodeValue);
+      }
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", () =>
+        collectTextNodes(document.body),
+      );
+    } else {
+      collectTextNodes(document.body);
+    }
+
+    // 2. Один общий наблюдатель на весь body
+    let isRestoring = false;
+
+    const observer = new MutationObserver((mutations) => {
+      if (isRestoring) return;
+
+      let needsRestore = false;
+
+      for (const mutation of mutations) {
+        if (isIgnored(mutation.target)) continue;
+
+        if (mutation.type === "characterData") {
+          const node = mutation.target;
+          if (
+            originalTexts.has(node) &&
+            node.nodeValue !== originalTexts.get(node)
+          ) {
+            needsRestore = true;
+            break;
+          }
+        }
+
+        if (mutation.type === "childList") {
+          for (const removed of mutation.removedNodes) {
+            if (
+              removed.nodeType === Node.TEXT_NODE &&
+              originalTexts.has(removed)
+            ) {
+              needsRestore = true;
+              break;
+            }
+          }
+          if (needsRestore) break;
+
+          for (const added of mutation.addedNodes) {
+            if (
+              added.nodeType === Node.TEXT_NODE &&
+              added.nodeValue.trim() &&
+              !originalTexts.has(added) &&
+              !isIgnored(added)
+            ) {
+              needsRestore = true;
+              break;
+            }
+          }
+          if (needsRestore) break;
+        }
+      }
+
+      if (needsRestore) {
+        isRestoring = true;
+        restoreAllText();
+        requestAnimationFrame(() => {
+          isRestoring = false;
+        });
+      }
+    });
+
+    // 3. Функция восстановления всего текста
+    function restoreAllText() {
+      for (const [node, originalValue] of originalTexts) {
+        if (!node.isConnected) continue;
+        if (isIgnored(node)) continue;
+        if (node.nodeValue !== originalValue) {
+          node.nodeValue = originalValue;
+        }
+      }
+
+      const walker = document.createTreeWalker(
+        document.body,
+        NodeFilter.SHOW_TEXT,
+        {
+          acceptNode(node) {
+            if (!node.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
+            const parent = node.parentElement;
+            if (!parent) return NodeFilter.FILTER_REJECT;
+            const tag = parent.tagName;
+            if (tag === "SCRIPT" || tag === "STYLE" || tag === "NOSCRIPT") {
+              return NodeFilter.FILTER_REJECT;
+            }
+            if (isIgnored(parent)) return NodeFilter.FILTER_REJECT;
+            if (!originalTexts.has(node)) return NodeFilter.FILTER_ACCEPT;
+            return NodeFilter.FILTER_REJECT;
+          },
+        },
+      );
+
+      const toRemove = [];
+      let node;
+      while ((node = walker.nextNode())) {
+        toRemove.push(node);
+      }
+      toRemove.forEach((n) => n.remove());
+    }
+
+    // 4. Запускаем наблюдение
+    observer.observe(document.body, {
+      childList: true,
+      characterData: true,
+      subtree: true,
+    });
+
+    // 5. Психологическая атака
+    console.log(
+      "%cТут нечего ломать 😎",
+      "color: #ffd700; font-size: 24px; font-weight: bold;",
+    );
+    console.log(
+      "%cВесь текст защищён. Изменения возвращаются автоматически.",
+      "color: #ff8c00; font-size: 14px;",
+    );
+
+    // 6. Бонус: защита от изменения ссылок
+    const originalLinks = new Map();
+    document
+      .querySelectorAll("a[href]")
+      .forEach((a) => originalLinks.set(a, a.href));
+
+    const linkObserver = new MutationObserver(() => {
+      for (const [a, originalHref] of originalLinks) {
+        if (a.isConnected && !isIgnored(a) && a.href !== originalHref) {
+          a.href = originalHref;
+        }
+      }
+    });
+    linkObserver.observe(document.body, {
+      attributes: true,
+      attributeFilter: ["href"],
+      subtree: true,
+    });
+  })();
+</script>
 </body>
 </html>
