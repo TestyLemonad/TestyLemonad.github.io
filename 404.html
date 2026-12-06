@@ -40,6 +40,15 @@
         max-width: 560px;
       }
 
+      /* Акцентный пиксельный шрифт (файл minecraft.ttf в корне сайта) */
+      @font-face {
+        font-family: "Minecraft Rus";
+        src: url("/minecraft.ttf") format("truetype");
+        font-weight: 400 900;
+        font-style: normal;
+        font-display: swap;
+      }
+
       .code {
         margin: 0;
         font-size: clamp(72px, 20vw, 140px);
@@ -50,6 +59,11 @@
         -webkit-background-clip: text;
         background-clip: text;
         -webkit-text-fill-color: transparent;
+        font-family: "Minecraft Rus", "Inter", sans-serif !important;
+        /* пиксельный шрифт выше и шире Inter — выравниваем по высоте заглавных */
+        font-size: 0.84em;
+        letter-spacing: 0 !important;
+        font-synthesis: none;
       }
 
       h1 {
