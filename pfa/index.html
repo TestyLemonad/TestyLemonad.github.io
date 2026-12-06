@@ -4,6 +4,16 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Анализатор форматов PDF</title>
+    <meta name="description" content="Анализатор форматов PDF: подсчёт стандартных и нестандартных листов, настраиваемые допуски и отчёт.">
+    <link rel="canonical" href="https://testylemonad.ru/pfa/">
+    <link rel="icon" type="image/png" href="https://testylemonad.ru/TestyLemonad.png">
+    <meta name="theme-color" content="#FFD700">
+    <meta property="og:title" content="Анализатор форматов PDF">
+    <meta property="og:description" content="Анализатор форматов PDF: подсчёт стандартных и нестандартных листов, настраиваемые допуски и отчёт.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://testylemonad.ru/pfa/">
+    <meta property="og:image" content="https://testylemonad.ru/TestyLemonad.png">
+    <meta name="twitter:card" content="summary_large_image">
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- FontAwesome Icons CDN -->
@@ -191,7 +201,7 @@
                             <p id="file-meta" class="text-xs text-slate-300">0 MB • 0 страниц</p>
                         </div>
                     </div>
-                    <button id="btn-remove-file" onclick="resetFile()" class="p-2 text-slate-300 hover:text-red-400 transition" title="Удалить файл">
+                    <button type="button" id="btn-remove-file" onclick="resetFile()" aria-label="Удалить файл" class="p-2 text-slate-300 hover:text-red-400 transition" title="Удалить файл">
                         <i class="fa-solid fa-xmark"></i>
                     </button>
                 </div>
