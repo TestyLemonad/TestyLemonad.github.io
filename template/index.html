@@ -204,11 +204,25 @@
 
         .content-wrapper { position: relative; z-index: 10; }
 
+        /* Акцентный пиксельный шрифт (файл minecraft.ttf в корне сайта) */
+        @font-face {
+            font-family: "Minecraft Rus";
+            src: url("../minecraft.ttf") format("truetype");
+            font-weight: 400 900;
+            font-style: normal;
+            font-display: swap;
+        }
+
         .gradient-text {
             background: linear-gradient(135deg, var(--lemon-yellow) 10%, var(--deep-orange) 90%);
             -webkit-background-clip: text;
             background-clip: text;
             -webkit-text-fill-color: transparent;
+            font-family: "Minecraft Rus", "Inter", sans-serif !important;
+            /* пиксельный шрифт выше и шире Inter — выравниваем по высоте заглавных */
+            font-size: 0.84em;
+            letter-spacing: 0 !important;
+            font-synthesis: none;
         }
 
         .scroll-progress {
