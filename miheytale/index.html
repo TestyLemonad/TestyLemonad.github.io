@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, follow" />
+    <meta name="theme-color" content="#050200" />
+    <title>Miheytale переехала · TestyLemonad</title>
+    <link rel="canonical" href="https://testylemonad.ru/games/miheytale/" />
+    <link rel="icon" type="image/png" href="/TestyLemonad.png" />
+    <meta http-equiv="refresh" content="0; url=/games/miheytale/" />
+    <style>
+      :root {
+        --lemon-yellow: #ffd700;
+        --deep-orange: #ff8c00;
+        --dark-bg: #050200;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        min-height: 100vh;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+        background:
+          radial-gradient(circle at 50% 30%, rgba(255, 170, 40, 0.08), transparent 55%),
+          linear-gradient(rgba(255, 255, 255, 0.028) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(255, 255, 255, 0.028) 1px, transparent 1px),
+          var(--dark-bg);
+        background-size: auto, 48px 48px, 48px 48px, auto;
+        color: #fff7ed;
+        font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+        text-align: center;
+      }
+
+      main {
+        max-width: 560px;
+      }
+
+      /* Акцентный пиксельный шрифт (файл minecraft.ttf в корне сайта) */
+      @font-face {
+        font-family: "Minecraft Rus";
+        src: url("/minecraft.ttf") format("truetype");
+        font-weight: 400 900;
+        font-style: normal;
+        font-display: swap;
+      }
+
+      .code {
+        margin: 0 0 16px;
+        font-weight: 900;
+        line-height: 1.1;
+        background: linear-gradient(135deg, var(--lemon-yellow) 10%, var(--deep-orange) 90%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+        font-family: "Minecraft Rus", "Inter", sans-serif !important;
+        font-size: clamp(34px, 9vw, 54px);
+        letter-spacing: 0 !important;
+        font-synthesis: none;
+      }
+
+      p {
+        margin: 0 0 28px;
+        color: rgba(255, 247, 237, 0.65);
+        line-height: 1.6;
+      }
+
+      a {
+        display: inline-block;
+        padding: 12px 20px;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        border-radius: 14px;
+        color: #fff7ed;
+        font-weight: 600;
+        text-decoration: none;
+        transition: background 0.2s, color 0.2s, border-color 0.2s;
+      }
+
+      a:hover,
+      a:focus-visible {
+        background: var(--lemon-yellow);
+        border-color: var(--lemon-yellow);
+        color: #1a0f00;
+        outline: none;
+      }
+
+      a.primary {
+        background: var(--lemon-yellow);
+        border-color: var(--lemon-yellow);
+        color: #1a0f00;
+      }
+
+      a.primary:hover,
+      a.primary:focus-visible {
+        background: #ffe45c;
+        border-color: #ffe45c;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <p class="code">Miheytale переехала</p>
+      <p>
+        Игра теперь живёт в разделе «Игры» по адресу
+        <span class="mono">/games/miheytale/</span>. Перенаправляем тебя туда
+        автоматически...
+      </p>
+      <nav>
+        <a class="primary" href="/games/miheytale/">Перейти к игре</a>
+      </nav>
+    </main>
+    <script>
+      window.location.replace("/games/miheytale/");
+    </script>
+  </body>
+</html>
