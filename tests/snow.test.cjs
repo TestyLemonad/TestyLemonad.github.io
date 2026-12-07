@@ -1,4 +1,5 @@
 const assert = require('node:assert/strict');
+const { createHash } = require('node:crypto');
 const { readFileSync, readdirSync } = require('node:fs');
 const path = require('node:path');
 const test = require('node:test');
@@ -150,7 +151,9 @@ test('snow animates even when the system requests reduced motion', async () => {
   }
 });
 
-test('all HTML pages load the shared script once with defer', () => {
+test('all HTML pages load the shared script once with a current cache-busting version', () => {
+  const version = createHash('sha256').update(source).digest('hex').slice(0, 12);
+  const expected = `<script defer src="/assets/snow.js?v=${version}"></script>`;
   function checkDirectory(directory) {
     for (const entry of readdirSync(directory, { withFileTypes: true })) {
       if (entry.name.startsWith('.') || entry.name === 'node_modules') continue;
@@ -158,7 +161,8 @@ test('all HTML pages load the shared script once with defer', () => {
       if (entry.isDirectory()) checkDirectory(filename);
       else if (entry.name.endsWith('.html')) {
         const html = readFileSync(filename, 'utf8');
-        assert.equal((html.match(/<script defer src="\/assets\/snow\.js"><\/script>/g) || []).length, 1, filename);
+        assert.equal((html.match(/<script\b[^>]*src="\/assets\/snow\.js(?:\?[^"]*)?"[^>]*><\/script>/g) || []).length, 1, filename);
+        assert.ok(html.includes(expected), `${filename}: run node scripts/update-snow-version.cjs`);
       }
     }
   }
