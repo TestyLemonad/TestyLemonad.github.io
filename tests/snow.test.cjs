@@ -105,19 +105,12 @@ test('overlay is decorative, click-through and bounded in resolution and density
   assert.equal(canvas.height, 2160);
 });
 
-test('reduced motion, hidden tabs and printing pause and resume without duplicate loops', async () => {
+test('hidden tabs and printing pause and resume without duplicate loops', async () => {
   const { canvas, frames, document, documentEvents, media, windowEvents } = await loadSnow();
-  const motion = media['(prefers-reduced-motion: reduce)'];
-  motion.matches = true;
-  motion.change();
-  assert.equal(frames.size, 0);
-  assert.equal(canvas.style.display, 'none');
-  motion.matches = false;
-  motion.change();
-  assert.equal(frames.size, 1);
   document.hidden = true;
   documentEvents.visibilitychange();
   assert.equal(frames.size, 0);
+  assert.equal(canvas.style.display, 'none');
   document.hidden = false;
   documentEvents.visibilitychange();
   assert.equal(frames.size, 1);
@@ -134,9 +127,26 @@ test('reduced motion, hidden tabs and printing pause and resume without duplicat
   assert.equal(frames.size, 1);
 });
 
-test('initial reduced motion, hidden state, printing and unsupported canvas are safe', async () => {
-  for (const options of [{ reduced: true }, { hidden: true }, { printing: true }, { canvasSupported: false }]) {
+test('initial hidden state, printing and unsupported canvas are safe', async () => {
+  for (const options of [{ hidden: true }, { printing: true }, { canvasSupported: false }]) {
     assert.equal((await loadSnow(options)).frames.size, 0);
+  }
+});
+
+test('snow animates even when the system requests reduced motion', async () => {
+  const { canvas, canvases, frames, media } = await loadSnow({ reduced: true });
+  assert.equal(canvases.length, 1);
+  assert.equal(canvas.style.display, 'block');
+  assert.equal(frames.size, 1);
+  assert.equal(media['(prefers-reduced-motion: reduce)'], undefined);
+  const [id, draw] = frames.entries().next().value;
+  frames.delete(id);
+  draw(100);
+  assert.equal(frames.size, 1);
+
+  for (const options of [{ snow: 404 }, { nosnow: 200 }, { hidden: true }, { printing: true }]) {
+    const result = await loadSnow({ ...options, reduced: true });
+    assert.equal(result.frames.size, 0);
   }
 });
 
