@@ -23,6 +23,9 @@ self.addEventListener('activate', (e) => {
 
 self.addEventListener('fetch', (e) => {
     const req = e.request;
+    // Проверки сезонных переключателей не должны попадать в cache-first.
+    if (req.cache === 'no-store') return;
+
     // REST-запросы к Firebase всегда идут в сеть (никакого кеша)
     if (req.url.includes('firebasedatabase.app')) return;
 
