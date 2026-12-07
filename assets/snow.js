@@ -34,7 +34,6 @@
     canvas.style.cssText = 'all: initial; position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2147483647;';
     document.body.append(canvas);
 
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const printing = window.matchMedia('print');
     let width = 0;
     let height = 0;
@@ -90,7 +89,7 @@
     }
 
     function updateAnimation() {
-      const paused = document.hidden || reducedMotion.matches || printing.matches;
+      const paused = document.hidden || printing.matches;
       canvas.style.display = paused ? 'none' : 'block';
       if (frame !== null) window.cancelAnimationFrame(frame);
       frame = null;
@@ -100,7 +99,6 @@
 
     window.addEventListener('resize', resize, { passive: true });
     document.addEventListener('visibilitychange', updateAnimation);
-    reducedMotion.addEventListener('change', updateAnimation);
     printing.addEventListener('change', updateAnimation);
     window.addEventListener('pagehide', () => {
       if (frame !== null) window.cancelAnimationFrame(frame);
