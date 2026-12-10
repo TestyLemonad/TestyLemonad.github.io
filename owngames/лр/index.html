@@ -74,6 +74,19 @@
         .pin-box input { background: #2a2a2a; border: 1px solid #444; border-radius: 6px; padding: 12px; color: #fff; font-size: 1.2rem; text-align: center; outline: none; }
         .pin-box input:focus { border-color: #ffcc00; }
         .pin-error { color: #ff3333; font-size: 0.9rem; display: none; }
+        /* Снежный эффект (админка) */
+        .snow-layer { position: fixed; inset: 0; z-index: 1200; pointer-events: none; overflow: hidden; }
+        .snowflake { position: absolute; top: 0; left: 50%; width: 4px; height: 4px; background: #ffffff; border-radius: 50%;
+            opacity: var(--op, 0.7); box-shadow: 0 0 6px rgba(255, 255, 255, 0.55);
+            animation: snow-fall var(--dur, 12s) linear infinite; animation-delay: var(--delay, 0s); will-change: transform; }
+        @keyframes snow-fall {
+            0% { transform: translate3d(calc(var(--sway, 20px) * -1), -24px, 0); }
+            50% { transform: translate3d(var(--sway, 20px), 50vh, 0); }
+            100% { transform: translate3d(calc(var(--sway, 20px) * -1), calc(100vh + 24px), 0); }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .snowflake { animation: none; transform: translate3d(0, var(--sy, 50vh), 0); }
+        }
     </style>
 </head>
 <body>
@@ -95,6 +108,7 @@
     </div>
     <div class="bg-grid"></div>
     <div class="bg-particles" id="particles"></div>
+    <div class="snow-layer" id="snow-layer" aria-hidden="true"></div>
     <div id="timer-banner" class="timer-banner">⏱️ <span id="timer-text">01:00</span></div>
     <div class="admin-top-bar">
         <button class="btn-presenter" onclick="openPresenterWindow()">🖥️ Открыть окно проектора</button>
@@ -163,6 +177,7 @@
         const enableKatex = true;
         const bgStyle = "grid";
         const enableAnimations = true;
+        const enableSnow = true;
 
         const BOARD_DATA = {"Пороки чиновников":[{"price":"10","question":"Какой главный грех объединяет почти всех городских чиновников, когда они начинают «задабривать» приезжего гостя и боятся проверки?","answer":"Взяточничество и чинопочитание"},{"price":"20","question":"Что приказывает городничий сделать с унтер-офицерской вдовой, которая пожаловалась, что её высекли?","answer":"Сказать, что она сама себя высекла"},{"price":"30","question":"Какой порок проявляет судья Ляпкин-Тяпкин, когда берёт в качестве «благодарности» щенков — «взятки борзыми щенками»?","answer":"Казнокрадство и взяточничество в бытовой форме"},{"price":"40","question":"Как городничий объясняет то, что купцы на него жалуются? Какую слабость или ошибку он признаёт в себе сам?","answer":"Говорит, что по слабости своей слишком добр, хотя на деле сам обирает купцов и вымогает деньги."},{"price":"50","question":"Какой порок высмеивается в том, что чиновники наперебой предлагают Хлестакову деньги «взаймы» без всякой расписки?","answer":"Подхалимство, трусость и попытка откупиться от возможного разоблачения за счёт казны или личных средств."},{"price":"60","question":"В финале звучит знаменитая реплика городничего: «Чему смеётесь? — ...» Какой скрытый смысл заложен в этом упрёке в адрес зрителей?","answer":"«Над собой смеётесь!..» — Гоголь показывает, что пошлость, ложь и чинопочитание живут не только в уездном городе, но и в самих зрителях."}],"Хлестаков":[{"price":"10","question":"Откуда и куда на самом деле направляется Иван Александрович Хлестаков, когда застревает в уездном городе?","answer":"Из Петербурга в Саратовскую губернию (в отцовское имение)."},{"price":"20","question":"Какой чин носит Хлестаков в Петербурге?","answer":"Коллежский регистратор (самый низкий, 14-й чин по Табели о рангах)."},{"price":"30","question":"На что Хлестаков спустил все деньги по дороге, из-за чего вынужден сидеть в гостинице?","answer":"Проиграл в карты (в Пензе)."},{"price":"40","question":"Какая черта характера заставляет Хлестакова врать даже тогда, когда никто не просит его хвастаться?","answer":"Легкомыслие, пустота и стремление пустить пыль в глаза / покрасоваться (враньё от азарта и самолюбования, а не по злому умыслу)."},{"price":"50","question":"Кого Хлестаков намеревается взять в жёны под конец своего пребывания у городничего?","answer":"Марью Антоновну (дочь городничего)."},{"price":"60","question":"Почему городничий и чиновники приняли именно Хлестакова за ревизора, хотя тот не похож на грозного столичного контролёра?","answer":"Из-за собственной вины и страха: совесть нечиста, поэтому каждый «видит» в случайном проезжем того, кого больше всего боится."}],"Места работы чиновников":[{"price":"10","question":"Каким учреждением руководит по делам службы Артемий Филиппович Земляника?","answer":"Богоугодными заведениями"},{"price":"20","question":"В каком учреждении вершит дела судья Ляпкин-Тяпкин?","answer":"В уездном суде"},{"price":"30","question":"Где по долгу службы работает Лука Лукич Хлопов?","answer":"В уездном училище"},{"price":"40","question":"Какое городское ведомство возглавляет Иван Кузьмич Шпекин?","answer":"Почтовую контору"},{"price":"50","question":"Где проходит служба самого городничего Сквозника-Дмухановского?","answer":"В городническом управлении"},{"price":"60","question":"Почему в «богоугодных заведениях» Земляники больные выздоравливают как-то странно — «если выздоровеют, то это потому, что таковы уж естественные причины»?","answer":"Там антисанитария, больные ходят в колпаках, курят крепкий табак и не получают нормального лечения — всё держится на показухе и «естественном исходе»."}],"Кто это сказал?":[{"price":"10","question":"«Я пригласил вас, господа, с тем, чтобы сообщить вам пренеприятное известие: к нам едет ревизор».","answer":"Городничий (Антон Антонович Сквозник-Дмухановский)."},{"price":"20","question":"«Унтер-офицерша солжёт — ей верить нельзя».","answer":"Городничий (Антон Антонович Сквозник-Дмухановский)."},{"price":"30","question":"«Я, признаюсь, в таких случаях... даже теряюсь. У меня прямо мороз по коже пробегает».","answer":"Почтмейстер Иван Кузьмич Шпекин"},{"price":"40","question":"«Да я сам с Пушкиным на дружеской ноге. Бывало, часто говорю ему: „Ну что, брат Пушкин?“ — „Да так, брат, — отвечает, — как-то всё...“»","answer":"Иван Александрович Хлестаков."},{"price":"50","question":"«Не по чину берёшь, батюшка! Это ты уж слишком...»","answer":"Купец"},{"price":"60","question":"«Какой же это ревизор? Это просто пустейший человек, вертопрах!»","answer":"Иван Александрович Хлестаков (в своём письме Тряпичкину)."}],"Монолог Хлестакова":[{"price":"10","question":"Какую должность в Петербурге Хлестаков приписывает себе во время хвастливого рассказа?","answer":"Говорит, что с ним советуются по делам / что он чуть ли не сам управляет департаментом или запросто общается с министрами и генералами."},{"price":"20","question":"С кем из известных писателей Хлестаков утверждает, что запросто общается и даже «на дружеской ноге»?","answer":"С Александром Сергеевичем Пушкиным."},{"price":"30","question":"Как Хлестаков описывает свою петербургскую жизнь и окружение — балы, приёмы, знакомства?","answer":"Как бесконечный праздник: обеды, балы, знакомства с министрами, графами и «литераторами», лёгкость и шик."},{"price":"40","question":"Какую газету упоминает Хлестаков, когда хвастается своим влиянием и связями в столице?","answer":"«Северную пчелу»"},{"price":"50","question":"Что особенно поражает в монологе Хлестакова с точки зрения композиции: как меняется сам Хлестаков по ходу вранья?","answer":"Он входит в раж — из испуганного, голодного провинциала превращается в «хозяина жизни», а чиновники сами подхлёстывают его фантазии."},{"price":"60","question":"В чём главный сатирический приём Гоголя в монологе Хлестакова: почему чиновники верят откровенному бреду?","answer":"В зеркальности и самообмане: Хлестаков несёт ахинею, но чиновники слышат в ней подтверждение своих страхов и представлений о «столичной мощи»."}],"Кто это? (По описанию)":[{"price":"10","question":"Слуга Хлестакова, человек практичный и трезвомыслящий, который в отличие от барина понимает, что денег нет и надо держаться скромнее.","answer":"Осип."},{"price":"20","question":"Два местных помещика-сплетника и болтуна, которые первыми разнесли по городу весть о «ревизоре» и обожают всё преувеличивать.","answer":"Бобчинский и Добчинский."},{"price":"30","question":"Жена городничего — кокетливая, тщеславная дама, мечтающая о столичном блеске и модных нарядах.","answer":"Анна Андреевна."},{"price":"40","question":"Дочь городничего — молодая девушка, скромная на фоне матери, но тоже не прочь пофлиртовать со столичным гостем.","answer":"Марья Антоновна."},{"price":"50","question":"Почтмейстер, который из чистого любопытства вскрывает чужие письма, читает их и держит в курсе всех городских новостей.","answer":"Иван Кузьмич Шпекин."},{"price":"60","question":"Смотритель училищ, робкий и запуганный человек, который боится и начальства, и вольнодумства среди учителей.","answer":"Лука Лукич Хлопов"}]};
         const CAT_KEYS = ["Пороки чиновников","Хлестаков","Места работы чиновников","Кто это сказал?","Монолог Хлестакова","Кто это? (По описанию)"];
@@ -247,11 +262,25 @@
         .modal-text { font-size: clamp(16px, 2.8vw, 40px); margin-bottom: 25px; white-space: pre-wrap; word-wrap: break-word; overflow-y: auto; max-height: 60vh; width: 100%; text-align: center; }
         #modal-answer { opacity: 0; transform: translateY(10px); color: #00ff66; display: none; }
         #modal-answer.visible { opacity: 1; transform: translateY(0); display: block; transition: opacity 0.4s ease, transform 0.4s ease; }
+        /* Снежный эффект (проектор) */
+        .snow-layer { position: fixed; inset: 0; z-index: 1200; pointer-events: none; overflow: hidden; }
+        .snowflake { position: absolute; top: 0; left: 50%; width: 4px; height: 4px; background: #ffffff; border-radius: 50%;
+            opacity: var(--op, 0.7); box-shadow: 0 0 6px rgba(255, 255, 255, 0.55);
+            animation: snow-fall var(--dur, 12s) linear infinite; animation-delay: var(--delay, 0s); will-change: transform; }
+        @keyframes snow-fall {
+            0% { transform: translate3d(calc(var(--sway, 20px) * -1), -24px, 0); }
+            50% { transform: translate3d(var(--sway, 20px), 50vh, 0); }
+            100% { transform: translate3d(calc(var(--sway, 20px) * -1), calc(100vh + 24px), 0); }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .snowflake { animation: none; transform: translate3d(0, var(--sy, 50vh), 0); }
+        }
     </style>
 </head>
 <body>
     ${bgStyle === 'grid' ? '<div class="bg-grid"></div>' : ''}
     ${enableAnimations ? '<div class="bg-particles" id="particles"></div>' : ''}
+    ${enableSnow ? '<div class="snow-layer" id="snow-layer" aria-hidden="true"></div>' : ''}
     <div id="timer-banner" class="timer-banner">⏱️ <span id="timer-text">00:00</span></div>
     <h1>${gameTitle}</h1>
     <div id="board" class="board"></div>
@@ -267,6 +296,7 @@
         const MAX_QUESTIONS = ${MAX_QUESTIONS};
         const ENABLE_KATEX = ${enableKatex};
         const ENABLE_ANIMATIONS = ${enableAnimations};
+        const ENABLE_SNOW = ${enableSnow};
         let clientTimerInterval = null;
 
         function renderMathIn(el) {
@@ -297,6 +327,32 @@
                 }
             }
         }
+
+        function initSnow() {
+            const layer = document.getElementById('snow-layer');
+            if (!layer) return;
+            const count = Math.min(120, Math.max(45, Math.round((window.innerWidth * window.innerHeight) / 20000)));
+            const frag = document.createDocumentFragment();
+            for (let i = 0; i < count; i++) {
+                const f = document.createElement('div');
+                f.className = 'snowflake';
+                const size = (Math.random() * 3.5 + 1.5).toFixed(1);
+                const dur = (Math.random() * 10 + 10).toFixed(1);
+                const op = (Math.random() * 0.5 + 0.35).toFixed(2);
+                const sway = Math.round(Math.random() * 45 + 12);
+                f.style.left = (Math.random() * 100).toFixed(2) + '%';
+                f.style.width = size + 'px';
+                f.style.height = size + 'px';
+                f.style.setProperty('--dur', dur + 's');
+                f.style.setProperty('--delay', (-Math.random() * parseFloat(dur)).toFixed(1) + 's');
+                f.style.setProperty('--op', op);
+                f.style.setProperty('--sway', sway + 'px');
+                f.style.setProperty('--sy', (Math.random() * 100).toFixed(1) + 'vh');
+                frag.appendChild(f);
+            }
+            layer.appendChild(frag);
+        }
+        if (ENABLE_SNOW) initSnow();
 
         // Рисуем поле
         (function renderBoard() {
@@ -430,6 +486,32 @@
             }
         }
         initParticles();
+
+        function initSnow() {
+            const layer = document.getElementById('snow-layer');
+            if (!layer) return;
+            const count = Math.min(120, Math.max(45, Math.round((window.innerWidth * window.innerHeight) / 20000)));
+            const frag = document.createDocumentFragment();
+            for (let i = 0; i < count; i++) {
+                const f = document.createElement('div');
+                f.className = 'snowflake';
+                const size = (Math.random() * 3.5 + 1.5).toFixed(1);
+                const dur = (Math.random() * 10 + 10).toFixed(1);
+                const op = (Math.random() * 0.5 + 0.35).toFixed(2);
+                const sway = Math.round(Math.random() * 45 + 12);
+                f.style.left = (Math.random() * 100).toFixed(2) + '%';
+                f.style.width = size + 'px';
+                f.style.height = size + 'px';
+                f.style.setProperty('--dur', dur + 's');
+                f.style.setProperty('--delay', (-Math.random() * parseFloat(dur)).toFixed(1) + 's');
+                f.style.setProperty('--op', op);
+                f.style.setProperty('--sway', sway + 'px');
+                f.style.setProperty('--sy', (Math.random() * 100).toFixed(1) + 'vh');
+                frag.appendChild(f);
+            }
+            layer.appendChild(frag);
+        }
+        if (enableSnow) initSnow();
         
 
         function renderMathIn(element) {
@@ -511,5 +593,5 @@
             sendToPresenter({ type: 'CLOSE_MODAL' });
         }
     </script>
-</body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6799b0568e619b6',t:'MTc5Njg3Nzk4Mw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6799b0568e619b6',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
