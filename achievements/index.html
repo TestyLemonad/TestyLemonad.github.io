@@ -1,0 +1,1283 @@
+<!doctype html>
+<html lang="ru" class="scroll-smooth">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <meta
+            http-equiv="Content-Security-Policy"
+            content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' https: data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
+        />
+        <meta name="referrer" content="strict-origin-when-cross-origin" />
+        <meta name="robots" content="index, follow" />
+        <meta name="theme-color" content="#050200" />
+
+        <link rel="canonical" href="https://testylemonad.ru/achievements/" />
+        <title>Достижения — TestyLemonad</title>
+        <link rel="icon" type="image/png" href="../TestyLemonad.png" />
+
+        <meta
+            name="description"
+            content="Достижения TestyLemonad: олимпиады, конкурсы и дипломы по информатике, физике и программированию."
+        />
+        <meta property="og:title" content="Достижения — TestyLemonad" />
+        <meta
+            property="og:description"
+            content="Олимпиады, конкурсы и дипломы TestyLemonad."
+        />
+        <meta property="og:type" content="website" />
+        <meta
+            property="og:url"
+            content="https://testylemonad.ru/achievements/"
+        />
+        <meta
+            property="og:image"
+            content="https://testylemonad.ru/TestyLemonad.png"
+        />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content="Достижения — TestyLemonad" />
+        <meta
+            name="twitter:description"
+            content="Олимпиады, конкурсы и дипломы TestyLemonad."
+        />
+        <meta
+            name="twitter:image"
+            content="https://testylemonad.ru/TestyLemonad.png"
+        />
+
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Inter:wght@300..900&family=JetBrains+Mono:wght@400..700&display=swap"
+            rel="stylesheet"
+        />
+
+        <style>
+            :root {
+                --lemon-yellow: #ffd700;
+                --deep-orange: #ff8c00;
+                --dark-bg: #050200;
+                --card-bg: rgba(20, 10, 5, 0.4);
+                --grid-line: rgba(255, 255, 255, 0.028);
+                --grid-size: 48px;
+                --page-gutter: clamp(1rem, 4vw, 1.5rem);
+            }
+
+            *,
+            *::before,
+            *::after {
+                box-sizing: border-box;
+            }
+
+            @media (prefers-reduced-motion: reduce) {
+                *,
+                *::before,
+                *::after {
+                    animation-duration: 0.01ms !important;
+                    animation-iteration-count: 1 !important;
+                    transition-duration: 0.01ms !important;
+                    scroll-behavior: auto !important;
+                }
+            }
+
+            html {
+                scroll-behavior: smooth;
+            }
+
+            body {
+                font-family: 'Inter', sans-serif;
+                background: var(--dark-bg);
+                color: #fff7ed;
+                overflow-x: hidden;
+                -webkit-font-smoothing: antialiased;
+                margin: 0;
+                position: relative;
+                min-height: 100vh;
+            }
+
+            .mono {
+                font-family: 'JetBrains Mono', monospace;
+            }
+
+            @media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
+                * {
+                    cursor: none !important;
+                }
+            }
+
+            /* ============ ФОН: сетка ============ */
+            .bg-grid {
+                position: fixed;
+                inset: 0;
+                z-index: 0;
+                pointer-events: none;
+                background-color: var(--dark-bg);
+                background-image:
+                    linear-gradient(var(--grid-line) 1px, transparent 1px),
+                    linear-gradient(
+                        90deg,
+                        var(--grid-line) 1px,
+                        transparent 1px
+                    );
+                background-size: var(--grid-size) var(--grid-size);
+                background-position: -1px -1px;
+                -webkit-mask-image: radial-gradient(
+                    circle at 50% 50%,
+                    #000 30%,
+                    transparent 92%
+                );
+                mask-image: radial-gradient(
+                    circle at 50% 50%,
+                    #000 30%,
+                    transparent 92%
+                );
+            }
+            .bg-grid::after {
+                content: '';
+                position: absolute;
+                inset: 0;
+                background:
+                    radial-gradient(
+                        circle at 50% 35%,
+                        rgba(255, 170, 40, 0.06) 0%,
+                        transparent 55%
+                    ),
+                    radial-gradient(
+                        circle at 50% 50%,
+                        transparent 35%,
+                        rgba(0, 0, 0, 0.85) 100%
+                    );
+                pointer-events: none;
+            }
+
+            /* ============ ФОН: плавающие пиксели ============ */
+            .bg-particles {
+                position: fixed;
+                inset: 0;
+                z-index: 1;
+                pointer-events: none;
+                overflow: hidden;
+            }
+            .pixel {
+                position: absolute;
+                display: block;
+                background: rgba(255, 210, 90, 0.9);
+                border-radius: 1px;
+                box-shadow: 0 0 6px rgba(255, 190, 60, 0.35);
+                animation: pixel-drift ease-in-out infinite alternate;
+                transform: translate3d(0, 0, 0);
+                will-change: transform;
+            }
+            @keyframes pixel-drift {
+                0% {
+                    transform: translate3d(0, 0, 0);
+                }
+                100% {
+                    transform: translate3d(
+                        var(--dx, 18px),
+                        var(--dy, -26px),
+                        0
+                    );
+                }
+            }
+
+            /* ============ Ripple ============ */
+            .ripple-obj {
+                position: fixed;
+                background: rgba(250, 204, 21, 0.3);
+                border-radius: 50%;
+                transform: scale(0);
+                animation: ripple-anim 0.8s ease-out forwards;
+                pointer-events: none;
+                z-index: 20;
+            }
+            @keyframes ripple-anim {
+                to {
+                    transform: scale(8);
+                    opacity: 0;
+                }
+            }
+
+            /* ============ Кастомный курсор ============ */
+            #custom-cursor {
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 20px;
+                height: 20px;
+                pointer-events: none;
+                z-index: 9999;
+                display: none;
+                will-change: transform;
+                transform: translate3d(-100px, -100px, 0);
+            }
+            .cursor-inner {
+                width: 100%;
+                height: 100%;
+                background: rgba(250, 204, 21, 0.3);
+                border: 1px solid var(--lemon-yellow);
+                border-radius: 50%;
+                transition:
+                    transform 0.2s ease-out,
+                    background 0.3s ease,
+                    border 0.3s ease;
+            }
+            .cursor-hover .cursor-inner {
+                transform: scale(2.5);
+                background: rgba(250, 204, 21, 0.1);
+                border-color: #fff;
+            }
+
+            /* ============ Виньетка и noise ============ */
+            .vignette {
+                position: fixed;
+                inset: 0;
+                z-index: 2;
+                pointer-events: none;
+                background: radial-gradient(
+                    circle,
+                    transparent 45%,
+                    rgba(0, 0, 0, 0.75) 100%
+                );
+            }
+
+            .noise::before {
+                content: '';
+                position: fixed;
+                inset: 0;
+                opacity: 0.025;
+                z-index: 3;
+                pointer-events: none;
+                background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+            }
+
+            /* ============ Liquid Glass Nav ============ */
+            .glass-nav {
+                position: sticky;
+                top: 0;
+                z-index: 50;
+                background: rgba(8, 4, 2, 0.45);
+                backdrop-filter: blur(24px) saturate(180%);
+                -webkit-backdrop-filter: blur(24px) saturate(180%);
+                border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+                box-shadow:
+                    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+                    0 8px 32px rgba(0, 0, 0, 0.35);
+            }
+            @supports not (
+                (backdrop-filter: blur(1px)) or
+                    (-webkit-backdrop-filter: blur(1px))
+            ) {
+                .glass-nav {
+                    background: rgba(8, 4, 2, 0.9);
+                }
+            }
+
+            .nav-inner {
+                max-width: 80rem;
+                margin: 0 auto;
+                padding: 1rem var(--page-gutter);
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 1rem;
+            }
+
+            .logo-link {
+                font-family: 'JetBrains Mono', monospace;
+                font-size: 1.25rem;
+                font-weight: 700;
+                letter-spacing: -0.05em;
+                text-decoration: none;
+                white-space: nowrap;
+                display: none;
+            }
+            .logo-link:hover {
+                filter: brightness(1.15);
+            }
+
+            .nav-links {
+                display: flex;
+                align-items: center;
+                gap: 1rem;
+                margin: 0 auto;
+                color: rgba(255, 255, 255, 0.8);
+            }
+            @media (min-width: 640px) {
+                .nav-links {
+                    gap: 2rem;
+                    margin: 0;
+                }
+            }
+
+            .nav-link {
+                font-size: 10px;
+                font-weight: 500;
+                color: inherit;
+                text-decoration: none;
+                transition: color 0.25s ease;
+            }
+            .nav-link:hover {
+                color: var(--lemon-yellow);
+            }
+            .nav-link--github {
+                background: rgba(255, 255, 255, 0.05);
+                border: 1px solid rgba(255, 255, 255, 0.05);
+                padding: 0.375rem 1rem;
+                border-radius: 999px;
+                transition:
+                    background 0.25s ease,
+                    color 0.25s ease;
+            }
+            .nav-link--github:hover {
+                background: rgba(255, 255, 255, 0.1);
+            }
+            @media (min-width: 640px) {
+                .nav-link {
+                    font-size: 0.875rem;
+                }
+            }
+            @media (min-width: 640px) {
+                .logo-link {
+                    display: block;
+                }
+            }
+
+            .content-wrapper {
+                position: relative;
+                z-index: 10;
+                display: flex;
+                flex-direction: column;
+                min-height: 100vh;
+            }
+
+            .gradient-text {
+                background: linear-gradient(
+                    135deg,
+                    var(--lemon-yellow) 10%,
+                    var(--deep-orange) 90%
+                );
+                -webkit-background-clip: text;
+                background-clip: text;
+                -webkit-text-fill-color: transparent;
+            }
+
+            .scroll-progress {
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 0%;
+                height: 3px;
+                background: linear-gradient(
+                    90deg,
+                    var(--lemon-yellow),
+                    var(--deep-orange)
+                );
+                z-index: 90;
+            }
+
+            @keyframes fadeInUp {
+                from {
+                    opacity: 0;
+                    transform: translateY(20px);
+                }
+                to {
+                    opacity: 1;
+                    transform: translateY(0);
+                }
+            }
+            .animate-fade-in {
+                animation: fadeInUp 1.2s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+            }
+
+            ::-webkit-scrollbar {
+                width: 4px;
+            }
+            ::-webkit-scrollbar-track {
+                background: var(--dark-bg);
+            }
+            ::-webkit-scrollbar-thumb {
+                background: #2d1a05;
+                border-radius: 10px;
+            }
+
+            /* ============ Шапка страницы ============ */
+            .page-header {
+                width: 100%;
+                max-width: 80rem;
+                margin: 0 auto;
+                padding: clamp(3.5rem, 9vw, 6rem) var(--page-gutter)
+                    clamp(2.5rem, 5vw, 3.5rem);
+                text-align: center;
+            }
+
+            .eyebrow {
+                font-family: 'JetBrains Mono', monospace;
+                font-size: 10px;
+                letter-spacing: 0.3em;
+                text-transform: uppercase;
+                color: rgba(251, 146, 60, 0.8);
+                margin: 0 0 1rem;
+            }
+
+            .page-title {
+                margin: 0 0 1.25rem;
+                font-size: clamp(2.25rem, 7vw, 4.5rem);
+                line-height: 1.05;
+                font-weight: 800;
+                letter-spacing: -0.05em;
+                color: #fff;
+            }
+
+            .lead {
+                margin: 0 auto;
+                max-width: 42rem;
+                font-size: clamp(1rem, 2.2vw, 1.25rem);
+                font-weight: 300;
+                line-height: 1.55;
+                color: rgba(255, 237, 213, 0.7);
+            }
+
+            @media (min-width: 640px) {
+                .page-header {
+                    text-align: left;
+                }
+                .eyebrow {
+                    font-size: 0.75rem;
+                }
+                .lead {
+                    margin: 0;
+                }
+            }
+
+            /* ============ Секция достижений ============ */
+            main {
+                width: 100%;
+                flex-grow: 1;
+                padding: 0 var(--page-gutter) clamp(4rem, 8vw, 6rem);
+            }
+
+            .container {
+                max-width: 80rem;
+                margin: 0 auto;
+            }
+
+            .section-head {
+                display: flex;
+                flex-direction: column;
+                gap: 1.5rem;
+                margin-bottom: clamp(2.5rem, 5vw, 3.5rem);
+            }
+
+            @media (min-width: 640px) {
+                .section-head {
+                    flex-direction: row;
+                    align-items: center;
+                }
+            }
+
+            .section-title {
+                margin: 0;
+                font-size: clamp(1.5rem, 4vw, 2.25rem);
+                font-weight: 900;
+                color: #fff;
+                white-space: nowrap;
+            }
+
+            .section-rule {
+                display: none;
+                flex-grow: 1;
+                height: 1px;
+                background: linear-gradient(
+                    90deg,
+                    rgba(249, 115, 22, 0.5),
+                    transparent
+                );
+            }
+            @media (min-width: 640px) {
+                .section-rule {
+                    display: block;
+                }
+            }
+
+            /* ============ Фильтры по годам ============ */
+            .filters {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 0.5rem;
+            }
+
+            .filter-btn {
+                font-family: inherit;
+                font-size: 10px;
+                font-weight: 700;
+                letter-spacing: 0.1em;
+                text-transform: uppercase;
+                color: #fff7ed;
+                background: transparent;
+                border: 1px solid rgba(255, 255, 255, 0.1);
+                padding: 0.5rem 1rem;
+                border-radius: 999px;
+                white-space: nowrap;
+                cursor: pointer;
+                transition:
+                    background 0.25s ease,
+                    color 0.25s ease,
+                    border-color 0.25s ease;
+            }
+            .filter-btn:hover {
+                border-color: rgba(255, 215, 0, 0.5);
+            }
+            .filter-btn.active {
+                background: var(--lemon-yellow);
+                color: #000;
+                border-color: var(--lemon-yellow);
+            }
+            @media (min-width: 640px) {
+                .filter-btn {
+                    font-size: 0.75rem;
+                }
+            }
+
+            .status {
+                font-family: 'JetBrains Mono', monospace;
+                font-size: 0.75rem;
+                letter-spacing: 0.04em;
+                color: rgba(255, 237, 213, 0.5);
+                margin: 0 0 2rem;
+            }
+            .status[hidden] {
+                display: none;
+            }
+
+            /* ============ Masonry-сетка ============ */
+            .masonry {
+                column-count: 1;
+                column-gap: 1.5rem;
+            }
+            @media (min-width: 640px) {
+                .masonry {
+                    column-count: 2;
+                }
+            }
+            @media (min-width: 1024px) {
+                .masonry {
+                    column-count: 3;
+                }
+            }
+
+            .masonry-item {
+                break-inside: avoid;
+                -webkit-column-break-inside: avoid;
+                page-break-inside: avoid;
+                display: inline-block;
+                width: 100%;
+                margin: 0 0 1.5rem;
+            }
+
+            /* ============ Карточка-баббл ============ */
+            .ach-card {
+                display: block;
+                width: 100%;
+                padding: 0.5rem;
+                border-radius: 2rem;
+                background: linear-gradient(
+                    155deg,
+                    rgba(255, 140, 0, 0.2) 0%,
+                    rgba(255, 140, 0, 0.06) 45%,
+                    rgba(20, 10, 5, 0.55) 100%
+                );
+                border: 1px solid rgba(251, 191, 36, 0.16);
+                box-shadow:
+                    inset 0 1px 0 rgba(255, 255, 255, 0.07),
+                    0 12px 30px -18px rgba(255, 140, 0, 0.5);
+                cursor: pointer;
+                -webkit-tap-highlight-color: transparent;
+                transition:
+                    transform 0.45s cubic-bezier(0.23, 1, 0.32, 1),
+                    border-color 0.35s ease,
+                    box-shadow 0.35s ease,
+                    background 0.35s ease;
+            }
+            .ach-card:hover {
+                transform: translateY(-6px);
+                border-color: rgba(255, 215, 0, 0.45);
+                background: linear-gradient(
+                    155deg,
+                    rgba(255, 140, 0, 0.3) 0%,
+                    rgba(255, 140, 0, 0.1) 45%,
+                    rgba(30, 15, 5, 0.6) 100%
+                );
+                box-shadow:
+                    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+                    0 24px 45px -20px rgba(255, 140, 0, 0.55);
+            }
+            .ach-card:focus-visible {
+                outline: 2px solid var(--lemon-yellow);
+                outline-offset: 4px;
+            }
+
+            .ach-card img {
+                display: block;
+                width: 100%;
+                height: auto;
+                border-radius: 1.5rem;
+                background: rgba(255, 247, 237, 0.04);
+                border: 1px solid rgba(255, 255, 255, 0.06);
+            }
+
+            /* ============ Футер ============ */
+            .site-footer {
+                width: 100%;
+                margin-top: auto;
+                padding: 2rem 1.5rem 3rem;
+                border-top: 1px solid rgba(255, 255, 255, 0.05);
+                text-align: center;
+                background: rgba(0, 0, 0, 0.8);
+                backdrop-filter: blur(24px);
+                -webkit-backdrop-filter: blur(24px);
+            }
+            .footer-inner {
+                max-width: 80rem;
+                margin: 0 auto;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                gap: 1rem;
+            }
+            .footer-line {
+                width: 3rem;
+                height: 1px;
+                margin-bottom: 0.5rem;
+                background: linear-gradient(
+                    90deg,
+                    transparent,
+                    #f97316,
+                    transparent
+                );
+            }
+            .footer-text {
+                margin: 0;
+                padding: 0 1rem;
+                font-family: 'JetBrains Mono', monospace;
+                font-size: 10px;
+                letter-spacing: 0.1em;
+                text-transform: uppercase;
+                color: rgba(255, 237, 213, 0.6);
+            }
+            @media (min-width: 640px) {
+                .site-footer {
+                    padding: 3rem 1.5rem;
+                }
+                .footer-text {
+                    font-size: 0.75rem;
+                }
+            }
+
+            /* ============ Лайтбокс ============ */
+            .lightbox {
+                position: fixed;
+                inset: 0;
+                z-index: 200;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                padding: clamp(0.75rem, 2.5vw, 2rem);
+                background: rgba(5, 2, 0, 0.94);
+                backdrop-filter: blur(18px);
+                -webkit-backdrop-filter: blur(18px);
+                opacity: 0;
+                visibility: hidden;
+                transition:
+                    opacity 0.3s ease,
+                    visibility 0s linear 0.3s;
+            }
+            .lightbox.is-open {
+                opacity: 1;
+                visibility: visible;
+                transition:
+                    opacity 0.3s ease,
+                    visibility 0s linear 0s;
+            }
+
+            .lightbox-panel {
+                display: flex;
+                flex-direction: column;
+                width: 100%;
+                height: 100%;
+                min-height: 0;
+                transform: translateY(12px) scale(0.985);
+                transition: transform 0.35s cubic-bezier(0.23, 1, 0.32, 1);
+            }
+            .lightbox.is-open .lightbox-panel {
+                transform: none;
+            }
+
+            .lightbox-head {
+                display: flex;
+                align-items: flex-start;
+                flex-wrap: wrap;
+                gap: 0.75rem 1rem;
+                padding-bottom: 0.9rem;
+                flex-shrink: 0;
+            }
+
+            .lightbox-title {
+                flex: 1 1 16rem;
+                min-width: 0;
+                margin: 0;
+                font-size: clamp(1.05rem, 2.2vw, 1.55rem);
+                line-height: 1.25;
+                font-weight: 800;
+                color: #fff;
+            }
+
+            .lightbox-close {
+                flex-shrink: 0;
+                margin-left: auto;
+                width: 2.5rem;
+                height: 2.5rem;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                border-radius: 999px;
+                border: 1px solid rgba(255, 255, 255, 0.12);
+                background: rgba(255, 255, 255, 0.06);
+                color: #fff;
+                font-size: 1.1rem;
+                line-height: 1;
+                cursor: pointer;
+                transition:
+                    background 0.2s ease,
+                    border-color 0.2s ease,
+                    color 0.2s ease;
+            }
+            .lightbox-close:hover {
+                background: rgba(255, 255, 255, 0.14);
+                border-color: rgba(255, 215, 0, 0.5);
+                color: var(--lemon-yellow);
+            }
+
+            .lightbox-stage {
+                flex: 1 1 auto;
+                min-height: 0;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                padding: 0.25rem;
+            }
+
+            .lightbox-stage img {
+                display: block;
+                max-width: 100%;
+                max-height: 100%;
+                width: auto;
+                height: auto;
+                object-fit: contain;
+                border-radius: 0.75rem;
+                background: #fff;
+                box-shadow: 0 30px 80px -20px rgba(0, 0, 0, 0.9);
+            }
+
+            body.lightbox-open {
+                overflow: hidden;
+            }
+        </style>
+    </head>
+    <body class="noise">
+        <noscript>
+            <div
+                style="
+                    position: fixed;
+                    inset: 0;
+                    background: #050200;
+                    color: #fff7ed;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    padding: 24px;
+                    text-align: center;
+                    font-family: system-ui, sans-serif;
+                    z-index: 9999;
+                "
+            >
+                <div>
+                    <h1 style="margin: 0 0 16px; font-size: 28px">
+                        TestyLemonad
+                    </h1>
+                    <p style="margin: 0 0 12px; opacity: 0.7">
+                        Для просмотра достижений нужен JavaScript.
+                    </p>
+                    <p style="margin: 0">
+                        <a
+                            href="https://testylemonad.ru/"
+                            style="color: #ffd700"
+                            >testylemonad.ru</a
+                        >
+                    </p>
+                </div>
+            </div>
+        </noscript>
+
+        <!-- Кастомный курсор -->
+        <div id="custom-cursor" aria-hidden="true">
+            <div class="cursor-inner"></div>
+        </div>
+
+        <!-- ФОН: сетка + пиксели + виньетка -->
+        <div class="bg-grid" aria-hidden="true"></div>
+        <div class="bg-particles" id="bg-particles" aria-hidden="true"></div>
+        <div class="vignette" aria-hidden="true"></div>
+
+        <div class="scroll-progress" id="scroll-bar"></div>
+
+        <div class="content-wrapper">
+            <!-- Liquid Glass Nav -->
+            <nav class="glass-nav" aria-label="Основная навигация">
+                <div class="nav-inner">
+                    <a
+                        href="https://testylemonad.ru/"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="logo-link gradient-text"
+                        aria-label="TestyLemonad — открыть в новой вкладке"
+                    >
+                        testylemonad.ru
+                    </a>
+                    <div class="nav-links">
+                        <a href="https://testylemonad.ru/" class="nav-link"
+                            >Главная</a
+                        >
+                        <a
+                            href="https://testylemonad.ru/#projects"
+                            class="nav-link"
+                            >Проекты</a
+                        >
+                        <a
+                            href="https://github.com/testylemonad"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="nav-link nav-link--github"
+                            >GitHub</a
+                        >
+                    </div>
+                </div>
+            </nav>
+
+            <!-- Шапка страницы -->
+            <header class="page-header">
+                <div class="animate-fade-in">
+                    <p class="eyebrow">// достижения</p>
+                    <h1 class="page-title">
+                        Мои <span class="gradient-text">достижения</span>
+                    </h1>
+                    <p class="lead">
+                        Олимпиады, конкурсы и дипломы. Нажми на грамоту, чтобы
+                        рассмотреть её поближе.
+                    </p>
+                </div>
+            </header>
+
+            <!-- Достижения -->
+            <main id="achievements">
+                <div class="container">
+                    <div class="section-head">
+                        <h2 class="section-title">Грамоты и дипломы</h2>
+                        <div class="section-rule" aria-hidden="true"></div>
+
+                        <div
+                            id="filters"
+                            class="filters"
+                            role="group"
+                            aria-label="Фильтр достижений по годам"
+                        ></div>
+                    </div>
+
+                    <p
+                        id="achievements-status"
+                        class="status"
+                        role="status"
+                        aria-live="polite"
+                    >
+                        Загрузка достижений…
+                    </p>
+
+                    <div
+                        id="achievements-grid"
+                        class="masonry"
+                        aria-label="Достижения"
+                    ></div>
+                </div>
+            </main>
+
+            <!-- Футер -->
+            <footer class="site-footer">
+                <div class="footer-inner">
+                    <div class="footer-line" aria-hidden="true"></div>
+                    <p class="footer-text">
+                        &copy; 2026 testylemonad. сделано с помощью кода и
+                        лимонада.
+                    </p>
+                </div>
+            </footer>
+        </div>
+
+        <!-- Лайтбокс -->
+        <div
+            id="lightbox"
+            class="lightbox"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="lightbox-title"
+            aria-hidden="true"
+        >
+            <div class="lightbox-panel">
+                <div class="lightbox-head">
+                    <h2 id="lightbox-title" class="lightbox-title"></h2>
+                    <button
+                        type="button"
+                        id="lightbox-close"
+                        class="lightbox-close"
+                        aria-label="Закрыть просмотр"
+                    >
+                        ✕
+                    </button>
+                </div>
+                <div id="lightbox-stage" class="lightbox-stage">
+                    <img id="lightbox-image" alt="" />
+                </div>
+            </div>
+        </div>
+
+        <script type="module">
+            const reduceMotion = window.matchMedia(
+                '(prefers-reduced-motion: reduce)',
+            ).matches;
+            const isDesktop = window.matchMedia(
+                '(min-width: 1024px) and (hover: hover) and (pointer: fine)',
+            ).matches;
+
+            // ===== ФОН: генерация пикселей =====
+            (function buildParticles() {
+                const container = document.getElementById('bg-particles');
+                if (!container) return;
+
+                const isMobile =
+                    window.matchMedia('(max-width: 767px)').matches;
+                const count = isMobile ? 24 : 46;
+
+                const frag = document.createDocumentFragment();
+                for (let i = 0; i < count; i++) {
+                    const p = document.createElement('span');
+                    p.className = 'pixel';
+
+                    const size = Math.random() < 0.72 ? 2 : 3;
+                    const dx = (Math.random() * 40 - 20).toFixed(1);
+                    const dy = (-20 - Math.random() * 30).toFixed(1);
+                    const duration = (10 + Math.random() * 14).toFixed(1);
+                    const delay = (-Math.random() * 20).toFixed(1);
+                    const opacity = (0.25 + Math.random() * 0.6).toFixed(2);
+
+                    p.style.left = (Math.random() * 100).toFixed(2) + '%';
+                    p.style.top = (Math.random() * 100).toFixed(2) + '%';
+                    p.style.width = size + 'px';
+                    p.style.height = size + 'px';
+                    p.style.opacity = opacity;
+                    p.style.setProperty('--dx', dx + 'px');
+                    p.style.setProperty('--dy', dy + 'px');
+                    p.style.animationDuration = duration + 's';
+                    p.style.animationDelay = delay + 's';
+
+                    if (reduceMotion) p.style.animation = 'none';
+
+                    frag.appendChild(p);
+                }
+                container.appendChild(frag);
+            })();
+
+            // ===== Ripple =====
+            if (!reduceMotion) {
+                document.addEventListener('pointerdown', (e) => {
+                    if (e.pointerType === 'touch') return;
+                    const size = 100;
+                    const ripple = document.createElement('div');
+                    ripple.className = 'ripple-obj';
+                    ripple.style.width = ripple.style.height = size + 'px';
+                    ripple.style.left = e.clientX - size / 2 + 'px';
+                    ripple.style.top = e.clientY - size / 2 + 'px';
+                    document.body.appendChild(ripple);
+                    setTimeout(() => ripple.remove(), 800);
+                });
+            }
+
+            // ===== Кастомный курсор =====
+            const cursor = document.getElementById('custom-cursor');
+            if (cursor && isDesktop) {
+                let mx = -100,
+                    my = -100;
+                let cx = -100,
+                    cy = -100;
+                let shown = false;
+
+                document.addEventListener(
+                    'mousemove',
+                    (e) => {
+                        mx = e.clientX;
+                        my = e.clientY;
+                        if (!shown) {
+                            cursor.style.display = 'block';
+                            shown = true;
+                        }
+                        if (reduceMotion) {
+                            cursor.style.transform = `translate3d(${mx}px, ${my}px, 0) translate(-50%, -50%)`;
+                        }
+                    },
+                    { passive: true },
+                );
+
+                if (!reduceMotion) {
+                    (function loop() {
+                        cx += (mx - cx) * 0.25;
+                        cy += (my - cy) * 0.25;
+                        cursor.style.transform = `translate3d(${cx}px, ${cy}px, 0) translate(-50%, -50%)`;
+                        requestAnimationFrame(loop);
+                    })();
+                }
+
+                const HOVER_SEL = 'a, button, .ach-card';
+                document.addEventListener(
+                    'mouseover',
+                    (e) => {
+                        if (e.target.closest && e.target.closest(HOVER_SEL)) {
+                            document.body.classList.add('cursor-hover');
+                        }
+                    },
+                    { passive: true },
+                );
+                document.addEventListener(
+                    'mouseout',
+                    (e) => {
+                        if (e.target.closest && e.target.closest(HOVER_SEL)) {
+                            document.body.classList.remove('cursor-hover');
+                        }
+                    },
+                    { passive: true },
+                );
+            }
+
+            // ===== Прогресс скролла =====
+            const scrollBar = document.getElementById('scroll-bar');
+            function updateScroll() {
+                const h =
+                    document.documentElement.scrollHeight -
+                    document.documentElement.clientHeight;
+                const pct = h > 0 ? (window.scrollY / h) * 100 : 0;
+                scrollBar.style.width = pct + '%';
+            }
+            window.addEventListener('scroll', updateScroll, { passive: true });
+            updateScroll();
+
+            // ===== Достижения =====
+            const grid = document.getElementById('achievements-grid');
+            const filters = document.getElementById('filters');
+            const status = document.getElementById('achievements-status');
+
+            const lightbox = document.getElementById('lightbox');
+            const lightboxTitle = document.getElementById('lightbox-title');
+            const lightboxImage = document.getElementById('lightbox-image');
+            const lightboxClose = document.getElementById('lightbox-close');
+            const lightboxStage = document.getElementById('lightbox-stage');
+
+            let achievements = [];
+            let activeYear = 'all';
+            let lastFocused = null;
+
+            const normalizeYear = (value) => {
+                const year = Number.parseInt(value, 10);
+                return Number.isFinite(year) ? year : null;
+            };
+
+            function renderFilters() {
+                const years = [
+                    ...new Set(
+                        achievements
+                            .map((item) => normalizeYear(item.year))
+                            .filter((year) => year !== null),
+                    ),
+                ].sort((a, b) => b - a);
+
+                filters.replaceChildren();
+                const values = ['all', ...years.map(String)];
+
+                values.forEach((value) => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'filter-btn';
+                    btn.dataset.year = value;
+                    btn.textContent = value === 'all' ? 'Все' : value;
+                    btn.setAttribute(
+                        'aria-pressed',
+                        value === activeYear ? 'true' : 'false',
+                    );
+                    if (value === activeYear) btn.classList.add('active');
+
+                    btn.addEventListener('click', () => {
+                        activeYear = value;
+                        filters.querySelectorAll('.filter-btn').forEach((b) => {
+                            const isActive = b === btn;
+                            b.classList.toggle('active', isActive);
+                            b.setAttribute(
+                                'aria-pressed',
+                                isActive ? 'true' : 'false',
+                            );
+                        });
+                        renderCards();
+                    });
+
+                    filters.appendChild(btn);
+                });
+            }
+
+            function renderCards() {
+                const visible = achievements.filter((item) => {
+                    if (activeYear === 'all') return true;
+                    return String(normalizeYear(item.year)) === activeYear;
+                });
+
+                grid.replaceChildren();
+
+                visible.forEach((item) => {
+                    const card = document.createElement('button');
+                    card.type = 'button';
+                    card.className = 'masonry-item ach-card';
+                    card.setAttribute(
+                        'aria-label',
+                        `Открыть: ${item.title || 'достижение'}`,
+                    );
+
+                    const img = document.createElement('img');
+                    img.src = item.image;
+                    img.alt = item.title || 'Грамота';
+                    img.loading = 'lazy';
+                    img.decoding = 'async';
+                    img.addEventListener('error', () => {
+                        img.alt = `Не удалось загрузить: ${item.title || ''}`;
+                    });
+
+                    card.appendChild(img);
+                    card.addEventListener('click', () => openLightbox(item));
+                    grid.appendChild(card);
+                });
+
+                if (status) {
+                    status.hidden = visible.length > 0;
+                }
+            }
+
+            function openLightbox(item) {
+                lastFocused = document.activeElement;
+
+                lightboxTitle.textContent = item.title || 'Достижение';
+                lightboxImage.src = item.image;
+                lightboxImage.alt = item.title || 'Грамота';
+
+                lightbox.classList.add('is-open');
+                lightbox.setAttribute('aria-hidden', 'false');
+                document.body.classList.add('lightbox-open');
+
+                // Форсируем пересчёт стилей, чтобы кнопка уже была видимой
+                void lightbox.offsetWidth;
+                lightboxClose.focus({ preventScroll: true });
+            }
+
+            function closeLightbox() {
+                if (!lightbox.classList.contains('is-open')) return;
+
+                lightbox.classList.remove('is-open');
+                lightbox.setAttribute('aria-hidden', 'true');
+                document.body.classList.remove('lightbox-open');
+
+                if (lastFocused && typeof lastFocused.focus === 'function') {
+                    lastFocused.focus({ preventScroll: true });
+                }
+                lastFocused = null;
+            }
+
+            lightboxClose.addEventListener('click', closeLightbox);
+
+            lightbox.addEventListener('click', (e) => {
+                if (e.target === lightbox || e.target === lightboxStage) {
+                    closeLightbox();
+                }
+            });
+
+            document.addEventListener('keydown', (e) => {
+                if (!lightbox.classList.contains('is-open')) return;
+
+                if (e.key === 'Escape') {
+                    closeLightbox();
+                    return;
+                }
+
+                // Простая ловушка фокуса внутри лайтбокса
+                if (e.key === 'Tab') {
+                    const focusable = [
+                        ...lightbox.querySelectorAll(
+                            'button, a[href], [tabindex]:not([tabindex="-1"])',
+                        ),
+                    ].filter((el) => el.offsetParent !== null);
+
+                    if (!focusable.length) return;
+
+                    const first = focusable[0];
+                    const last = focusable[focusable.length - 1];
+
+                    if (e.shiftKey && document.activeElement === first) {
+                        e.preventDefault();
+                        last.focus();
+                    } else if (
+                        !e.shiftKey &&
+                        document.activeElement === last
+                    ) {
+                        e.preventDefault();
+                        first.focus();
+                    }
+                }
+            });
+
+            // ===== Загрузка JSON =====
+            (async function loadAchievements() {
+                try {
+                    const response = await fetch('achievements.json', {
+                        cache: 'no-cache',
+                    });
+                    if (!response.ok) {
+                        throw new Error(`HTTP ${response.status}`);
+                    }
+
+                    const data = await response.json();
+                    if (!Array.isArray(data)) {
+                        throw new Error('Ожидался массив');
+                    }
+
+                    achievements = data
+                        .filter((item) => item && item.image)
+                        .sort(
+                            (a, b) =>
+                                (normalizeYear(b.year) ?? 0) -
+                                (normalizeYear(a.year) ?? 0),
+                        );
+
+                    renderFilters();
+                    renderCards();
+                } catch (error) {
+                    console.error('Не удалось загрузить достижения:', error);
+                    if (status) {
+                        status.hidden = false;
+                        status.textContent =
+                            'Не удалось загрузить достижения. Попробуйте обновить страницу.';
+                    }
+                }
+            })();
+        </script>
+    </body>
+</html>

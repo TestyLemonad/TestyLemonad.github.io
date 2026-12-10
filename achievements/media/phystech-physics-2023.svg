@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="1200" viewBox="0 0 900 1200" role="img" aria-label="Диплом олимпиады Физтех по физике, 2023">
+    <defs>
+        <linearGradient id="paper4" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#fffdf8"/>
+            <stop offset="0.55" stop-color="#fcf3e2"/>
+            <stop offset="1" stop-color="#f4e3c6"/>
+        </linearGradient>
+        <linearGradient id="navy" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#3a4f8a"/>
+            <stop offset="1" stop-color="#1b2851"/>
+        </linearGradient>
+        <radialGradient id="halo4" cx="0.5" cy="0.35" r="0.65">
+            <stop offset="0" stop-color="#3a4f8a" stop-opacity="0.14"/>
+            <stop offset="1" stop-color="#3a4f8a" stop-opacity="0"/>
+        </radialGradient>
+    </defs>
+
+    <rect width="900" height="1200" fill="url(#paper4)"/>
+    <rect width="900" height="1200" fill="url(#halo4)"/>
+
+    <rect x="34" y="34" width="832" height="1132" fill="none" stroke="url(#navy)" stroke-width="8"/>
+    <rect x="52" y="52" width="796" height="1096" fill="none" stroke="#1b2851" stroke-width="1.5" opacity="0.45"/>
+
+    <g transform="translate(450 215)" fill="none" stroke="#2a3d6e">
+        <circle r="70" stroke-width="3"/>
+        <ellipse rx="105" ry="38" stroke-width="1.8" transform="rotate(-28)"/>
+        <ellipse rx="105" ry="38" stroke-width="1.8" transform="rotate(28)"/>
+        <circle r="9" fill="#2a3d6e" stroke="none"/>
+    </g>
+
+    <text x="450" y="385" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="76" letter-spacing="16" fill="#1b2851">ДИПЛОМ</text>
+    <text x="450" y="432" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="25" letter-spacing="7" fill="#3a4f8a">II СТЕПЕНИ</text>
+
+    <line x1="240" y1="466" x2="660" y2="466" stroke="#2a3d6e" stroke-width="1.4" opacity="0.55"/>
+
+    <text x="450" y="514" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="23" font-style="italic" fill="#6a6247">награждается</text>
+
+    <text x="450" y="610" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="58" font-weight="bold" fill="#20263d">TestyLemonad</text>
+    <line x1="190" y1="636" x2="710" y2="636" stroke="#2a3d6e" stroke-width="1.2" opacity="0.5"/>
+
+    <text x="450" y="704" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="26" fill="#3c3a33">за успешное выступление на</text>
+    <text x="450" y="748" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="28" fill="#3c3a33">олимпиаде школьников «Физтех»</text>
+    <text x="450" y="792" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="28" fill="#3c3a33">по физике</text>
+
+    <g transform="translate(450 920)">
+        <circle r="44" fill="none" stroke="#2a3d6e" stroke-width="2" opacity="0.7"/>
+        <text y="9" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="23" fill="#1b2851" letter-spacing="2">2023</text>
+    </g>
+
+    <text x="220" y="1060" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="19" fill="#3a4f8a">Председатель жюри</text>
+    <line x1="120" y1="1080" x2="320" y2="1080" stroke="#2a3d6e" stroke-width="1"/>
+    <text x="680" y="1060" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="19" fill="#3a4f8a">Долгопрудный</text>
+    <line x1="600" y1="1080" x2="760" y2="1080" stroke="#2a3d6e" stroke-width="1"/>
+</svg>

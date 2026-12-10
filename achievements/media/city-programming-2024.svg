@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="900" viewBox="0 0 1400 900" role="img" aria-label="Грамота городской олимпиады по программированию, 2024">
+    <defs>
+        <linearGradient id="paper3" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#fffef8"/>
+            <stop offset="0.5" stop-color="#fdf6e4"/>
+            <stop offset="1" stop-color="#f6e7c8"/>
+        </linearGradient>
+        <linearGradient id="green" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#3f7d4e"/>
+            <stop offset="1" stop-color="#1f4d2e"/>
+        </linearGradient>
+        <linearGradient id="greenlight" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#5aa06c"/>
+            <stop offset="1" stop-color="#2c6640"/>
+        </linearGradient>
+    </defs>
+
+    <rect width="1400" height="900" fill="url(#paper3)"/>
+
+    <g opacity="0.08" fill="#1f4d2e">
+        <text x="40" y="90" font-family="monospace" font-size="26">01001000 01101001</text>
+        <text x="980" y="860" font-family="monospace" font-size="26">01110011 01110100</text>
+    </g>
+
+    <rect x="36" y="36" width="1328" height="828" fill="none" stroke="url(#green)" stroke-width="8"/>
+    <rect x="56" y="56" width="1288" height="788" fill="none" stroke="#1f4d2e" stroke-width="1.5" opacity="0.45"/>
+
+    <g transform="translate(700 150)">
+        <path d="M -46 -40 L 46 -40 L 46 34 L 0 60 L -46 34 Z" fill="none" stroke="#2c6640" stroke-width="3"/>
+        <path d="M -16 -10 L -4 4 L 20 -24" fill="none" stroke="#2c6640" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+
+    <text x="700" y="300" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="86" letter-spacing="20" fill="#1f4d2e">ГРАМОТА</text>
+    <line x1="470" y1="336" x2="930" y2="336" stroke="#2c6640" stroke-width="1.5" opacity="0.6"/>
+
+    <text x="700" y="388" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="24" font-style="italic" fill="#5c6b4a">награждается</text>
+
+    <text x="700" y="480" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="62" font-weight="bold" fill="#20301f">TestyLemonad</text>
+    <line x1="360" y1="504" x2="1040" y2="504" stroke="#2c6640" stroke-width="1.2" opacity="0.5"/>
+
+    <text x="700" y="566" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="27" fill="#33422f">за первое место в городской олимпиаде</text>
+    <text x="700" y="610" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="27" fill="#33422f">по программированию среди школьников</text>
+
+    <g transform="translate(700 690)">
+        <rect x="-80" y="-30" width="160" height="60" rx="30" fill="none" stroke="#2c6640" stroke-width="2" opacity="0.7"/>
+        <text y="9" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="24" fill="#1f4d2e" letter-spacing="3">2024</text>
+    </g>
+
+    <text x="220" y="790" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="20" fill="#1f4d2e">Директор школы</text>
+    <line x1="120" y1="810" x2="320" y2="810" stroke="#2c6640" stroke-width="1"/>
+    <text x="1180" y="790" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="20" fill="#1f4d2e">Городской этап</text>
+    <line x1="1080" y1="810" x2="1280" y2="810" stroke="#2c6640" stroke-width="1"/>
+</svg>

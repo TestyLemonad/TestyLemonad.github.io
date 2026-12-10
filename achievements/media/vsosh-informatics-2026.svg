@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="990" viewBox="0 0 1400 990" role="img" aria-label="Диплом Всероссийской олимпиады школьников по информатике, 2026">
+    <defs>
+        <linearGradient id="paper" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#fffdf4"/>
+            <stop offset="0.55" stop-color="#fdf4dd"/>
+            <stop offset="1" stop-color="#f7e8c4"/>
+        </linearGradient>
+        <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#e8c15a"/>
+            <stop offset="0.5" stop-color="#b8860b"/>
+            <stop offset="1" stop-color="#f2d27a"/>
+        </linearGradient>
+        <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+            <stop offset="0" stop-color="#ffd700" stop-opacity="0.28"/>
+            <stop offset="1" stop-color="#ffd700" stop-opacity="0"/>
+        </radialGradient>
+        <pattern id="dots" width="26" height="26" patternUnits="userSpaceOnUse">
+            <circle cx="2" cy="2" r="1.2" fill="#b8860b" opacity="0.12"/>
+        </pattern>
+    </defs>
+
+    <rect width="1400" height="990" fill="url(#paper)"/>
+    <rect width="1400" height="990" fill="url(#dots)"/>
+    <circle cx="700" cy="470" r="430" fill="url(#glow)"/>
+
+    <rect x="38" y="38" width="1324" height="914" fill="none" stroke="url(#gold)" stroke-width="10"/>
+    <rect x="58" y="58" width="1284" height="874" fill="none" stroke="#b8860b" stroke-width="2" opacity="0.65"/>
+    <rect x="74" y="74" width="1252" height="842" fill="none" stroke="#b8860b" stroke-width="1" opacity="0.35"/>
+
+    <g fill="none" stroke="#b8860b" stroke-width="2" opacity="0.55">
+        <path d="M 92 200 Q 92 92 200 92"/>
+        <path d="M 1308 200 Q 1308 92 1200 92"/>
+        <path d="M 92 790 Q 92 898 200 898"/>
+        <path d="M 1308 790 Q 1308 898 1200 898"/>
+    </g>
+
+    <g transform="translate(700 205)">
+        <circle r="62" fill="none" stroke="url(#gold)" stroke-width="4"/>
+        <circle r="52" fill="none" stroke="#b8860b" stroke-width="1.5" opacity="0.7"/>
+        <path d="M -18 -24 L 18 -24 L 18 18 L 0 32 L -18 18 Z" fill="none" stroke="#b8860b" stroke-width="2.5"/>
+        <path d="M -6 -6 L 6 6 M 6 -6 L -6 6" stroke="#b8860b" stroke-width="2.5"/>
+    </g>
+
+    <text x="700" y="350" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="96" letter-spacing="22" fill="#7a5208">ДИПЛОМ</text>
+    <text x="700" y="404" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="30" letter-spacing="8" fill="#a97c1a">ПОБЕДИТЕЛЯ</text>
+
+    <line x1="470" y1="440" x2="930" y2="440" stroke="#b8860b" stroke-width="1.5" opacity="0.6"/>
+
+    <text x="700" y="482" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="26" fill="#8a6a2f" font-style="italic">награждается</text>
+
+    <text x="700" y="580" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="64" font-weight="bold" fill="#2f2208">TestyLemonad</text>
+    <line x1="380" y1="604" x2="1020" y2="604" stroke="#b8860b" stroke-width="1.5" opacity="0.5"/>
+
+    <text x="700" y="666" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="28" fill="#4a3814">за победу в региональном этапе</text>
+    <text x="700" y="710" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="28" fill="#4a3814">Всероссийской олимпиады школьников</text>
+    <text x="700" y="754" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="28" fill="#4a3814">по информатике</text>
+
+    <text x="220" y="850" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="22" fill="#7a5208">Председатель жюри</text>
+    <line x1="120" y1="870" x2="320" y2="870" stroke="#8a6a2f" stroke-width="1"/>
+    <text x="1180" y="850" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="22" fill="#7a5208">2026 год</text>
+    <line x1="1100" y1="870" x2="1260" y2="870" stroke="#8a6a2f" stroke-width="1"/>
+</svg>

@@ -1,0 +1,22 @@
+[
+    {
+        "image": "media/vsosh-informatics-2026.svg",
+        "title": "Всероссийская олимпиада школьников по информатике",
+        "year": 2026
+    },
+    {
+        "image": "media/lomonosov-2025.svg",
+        "title": "Олимпиада «Ломоносов» — информатика",
+        "year": 2025
+    },
+    {
+        "image": "media/city-programming-2024.svg",
+        "title": "Городская олимпиада по программированию",
+        "year": 2024
+    },
+    {
+        "image": "media/phystech-physics-2023.svg",
+        "title": "Олимпиада «Физтех» — физика",
+        "year": 2023
+    }
+]

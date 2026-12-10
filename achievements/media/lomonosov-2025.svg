@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="1270" viewBox="0 0 900 1270" role="img" aria-label="Диплом олимпиады Ломоносов по информатике, 2025">
+    <defs>
+        <linearGradient id="paper2" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#fffdf6"/>
+            <stop offset="0.6" stop-color="#fbf1dc"/>
+            <stop offset="1" stop-color="#f3e2bf"/>
+        </linearGradient>
+        <linearGradient id="orange" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#ff8c00"/>
+            <stop offset="1" stop-color="#b85c00"/>
+        </linearGradient>
+        <radialGradient id="halo2" cx="0.5" cy="0.4" r="0.6">
+            <stop offset="0" stop-color="#ff8c00" stop-opacity="0.18"/>
+            <stop offset="1" stop-color="#ff8c00" stop-opacity="0"/>
+        </radialGradient>
+    </defs>
+
+    <rect width="900" height="1270" fill="url(#paper2)"/>
+    <rect width="900" height="1270" fill="url(#halo2)"/>
+
+    <rect x="34" y="34" width="832" height="1202" fill="none" stroke="url(#orange)" stroke-width="8"/>
+    <rect x="52" y="52" width="796" height="1166" fill="none" stroke="#b85c00" stroke-width="1.5" opacity="0.5"/>
+
+    <g opacity="0.35" stroke="#b85c00" stroke-width="1" fill="none">
+        <circle cx="450" cy="250" r="120"/>
+        <circle cx="450" cy="250" r="150"/>
+        <path d="M 300 250 L 600 250 M 450 100 L 450 400"/>
+        <path d="M 344 144 L 556 356 M 556 144 L 344 356"/>
+    </g>
+
+    <g transform="translate(450 250)">
+        <circle r="74" fill="#fffaf0" stroke="url(#orange)" stroke-width="4"/>
+        <path d="M -26 26 L -26 -26 L 0 -44 L 26 -26 L 26 26 L 0 44 Z" fill="none" stroke="#b85c00" stroke-width="3"/>
+        <circle cx="0" cy="0" r="10" fill="#ff8c00"/>
+    </g>
+
+    <text x="450" y="410" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="72" letter-spacing="14" fill="#8a4300">ДИПЛОМ</text>
+    <text x="450" y="458" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="26" letter-spacing="6" fill="#b85c00">ПРИЗЁРА</text>
+
+    <line x1="250" y1="492" x2="650" y2="492" stroke="#b85c00" stroke-width="1.5" opacity="0.55"/>
+
+    <text x="450" y="540" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="24" font-style="italic" fill="#8a6a2f">награждается</text>
+
+    <text x="450" y="640" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="58" font-weight="bold" fill="#33230a">TestyLemonad</text>
+    <line x1="200" y1="666" x2="700" y2="666" stroke="#b85c00" stroke-width="1.2" opacity="0.5"/>
+
+    <text x="450" y="735" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="26" fill="#4a3814">за успешное выступление на</text>
+    <text x="450" y="782" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="28" fill="#4a3814">олимпиаде школьников «Ломоносов»</text>
+    <text x="450" y="828" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="28" fill="#4a3814">по информатике</text>
+
+    <g transform="translate(450 960)">
+        <circle r="46" fill="none" stroke="#b85c00" stroke-width="2" opacity="0.7"/>
+        <text y="9" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="24" fill="#b85c00" letter-spacing="2">2025</text>
+    </g>
+
+    <text x="220" y="1120" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="20" fill="#7a5208">Председатель оргкомитета</text>
+    <line x1="120" y1="1140" x2="320" y2="1140" stroke="#8a6a2f" stroke-width="1"/>
+    <text x="680" y="1120" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="20" fill="#7a5208">Москва</text>
+    <line x1="600" y1="1140" x2="760" y2="1140" stroke="#8a6a2f" stroke-width="1"/>
+</svg>
