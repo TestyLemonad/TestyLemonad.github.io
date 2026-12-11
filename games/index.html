@@ -17,12 +17,12 @@
 
     <meta
       name="description"
-      content="Браузерные игры TestyLemonad: Miheytale — 3D-песочница в духе Minecraft на Three.js. Скоро здесь будет больше игр!"
+      content="Браузерные игры TestyLemonad: крестики-нолики с ботом и способностями, локальная игра на двоих и 3D-песочница Miheytale."
     />
     <meta property="og:title" content="Игры · TestyLemonad" />
     <meta
       property="og:description"
-      content="Браузерные игры TestyLemonad: Miheytale — 3D-песочница в духе Minecraft на Three.js."
+      content="Браузерные игры TestyLemonad: крестики-нолики с ботом, способностями и локальной игрой на двоих, а также 3D-песочница Miheytale."
     />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://testylemonad.ru/games/" />
@@ -34,7 +34,7 @@
     <meta name="twitter:title" content="Игры · TestyLemonad" />
     <meta
       name="twitter:description"
-      content="Браузерные игры TestyLemonad: Miheytale — 3D-песочница в духе Minecraft на Three.js."
+      content="Крестики-нолики с ботом, способностями и локальной игрой на двоих, а также 3D-песочница Miheytale."
     />
     <meta
       name="twitter:image"
@@ -380,6 +380,54 @@
         font-synthesis: none;
         text-shadow: 3px 3px 0 rgba(0, 0, 0, 0.35);
       }
+      .tic-tac-toe-preview {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 16px;
+        background:
+          radial-gradient(circle at 50% 45%, rgba(255, 215, 0, 0.14), transparent 48%),
+          linear-gradient(135deg, #130b04, #080604 70%);
+      }
+      .tic-tac-toe-grid {
+        display: grid;
+        width: min(38%, 128px);
+        aspect-ratio: 1;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 5px;
+        transform: rotate(-5deg);
+      }
+      .tic-tac-toe-grid span {
+        display: grid;
+        place-items: center;
+        border: 1px solid rgba(255, 215, 0, 0.2);
+        border-radius: 9px;
+        background: rgba(255, 255, 255, 0.055);
+        color: #ffd700;
+        font-family: "Inter", sans-serif;
+        font-size: clamp(15px, 3vw, 28px);
+        font-weight: 900;
+      }
+      .tic-tac-toe-grid span:nth-child(1),
+      .tic-tac-toe-grid span:nth-child(5),
+      .tic-tac-toe-grid span:nth-child(9) {
+        color: #ff7961;
+      }
+      .tic-tac-toe-symbols {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        color: rgba(255, 247, 237, 0.45);
+        font-family: "JetBrains Mono", monospace;
+        font-size: 10px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+      .tic-tac-toe-symbols strong {
+        color: #ffd700;
+        font-size: clamp(18px, 3vw, 28px);
+        letter-spacing: -0.08em;
+      }
     </style>
     <script defer src="/assets/snow.js?v=0be87fd056a8"></script>
   </head>
@@ -541,6 +589,46 @@
                     </p>
                     <a
                       href="/games/miheytale/"
+                      class="btn-glow flex items-center justify-center bg-white text-black py-3 rounded-xl font-bold hover:bg-yellow-400 transition-all"
+                      >Играть</a
+                    >
+                  </div>
+                </div>
+              </div>
+
+              <!-- Крестики-нолики -->
+              <div class="game-card glass-card p-2 rounded-[2rem] group">
+                <div class="p-4 flex flex-col h-full relative z-10">
+                  <div
+                    class="tic-tac-toe-preview w-full aspect-video rounded-[1.5rem] mb-6 overflow-hidden relative border border-white/5"
+                    aria-hidden="true"
+                  >
+                    <div class="tic-tac-toe-grid">
+                      <span>X</span><span></span><span>O</span>
+                      <span></span><span>X</span><span></span>
+                      <span>O</span><span></span><span>X</span>
+                    </div>
+                    <div class="tic-tac-toe-symbols">
+                      <strong>3 × 3</strong>
+                      <span>Классика</span>
+                      <span>Игра со способностями</span>
+                    </div>
+                  </div>
+                  <div class="px-3 pb-4 flex flex-col flex-grow">
+                    <div class="flex justify-between items-start mb-2">
+                      <h3 class="text-2xl font-bold text-white">Крестики-нолики</h3>
+                      <span
+                        class="text-[10px] bg-yellow-400/10 text-yellow-400 px-2 py-1 rounded border border-yellow-400/20 uppercase font-bold"
+                        >Логика</span
+                      >
+                    </div>
+                    <p class="text-orange-100/65 text-base mb-6 flex-grow">
+                      Играй против бота с тремя уровнями сложности, вдвоём на
+                      одном устройстве или по сети. Выбирай классические правила
+                      или добавь в партию способности.
+                    </p>
+                    <a
+                      href="/games/tic-tac-toe/"
                       class="btn-glow flex items-center justify-center bg-white text-black py-3 rounded-xl font-bold hover:bg-yellow-400 transition-all"
                       >Играть</a
                     >
