@@ -782,6 +782,7 @@
                 overflow: hidden;
             }
         </style>
+        <script defer src="/assets/snow.js?v=0be87fd056a8"></script>
     </head>
     <body class="noise">
         <noscript>
@@ -901,11 +902,11 @@
                         Загрузка достижений…
                     </p>
 
-                    <div
+                    <section
                         id="achievements-grid"
                         class="masonry"
                         aria-label="Достижения"
-                    ></div>
+                    ></section>
                 </div>
             </main>
 
@@ -932,18 +933,19 @@
         >
             <div class="lightbox-panel">
                 <div class="lightbox-head">
-                    <h2 id="lightbox-title" class="lightbox-title"></h2>
+                    <h2 id="lightbox-title" class="lightbox-title">Просмотр достижения</h2>
                     <button
                         type="button"
                         id="lightbox-close"
                         class="lightbox-close"
                         aria-label="Закрыть просмотр"
+                        disabled
                     >
                         ✕
                     </button>
                 </div>
                 <div id="lightbox-stage" class="lightbox-stage">
-                    <img id="lightbox-image" alt="" />
+                    <img id="lightbox-image" src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" alt="" />
                 </div>
             </div>
         </div>
@@ -1182,6 +1184,7 @@
 
                 lightbox.classList.add('is-open');
                 lightbox.setAttribute('aria-hidden', 'false');
+                lightboxClose.disabled = false;
                 document.body.classList.add('lightbox-open');
 
                 // Форсируем пересчёт стилей, чтобы кнопка уже была видимой
@@ -1194,6 +1197,7 @@
 
                 lightbox.classList.remove('is-open');
                 lightbox.setAttribute('aria-hidden', 'true');
+                lightboxClose.disabled = true;
                 document.body.classList.remove('lightbox-open');
 
                 if (lastFocused && typeof lastFocused.focus === 'function') {
