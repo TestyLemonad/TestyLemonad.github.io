@@ -733,6 +733,22 @@
         font-weight: 700;
       }
 
+      .cancel-skill-button {
+        min-height: 30px;
+        padding: 0 9px;
+        border: 1px solid rgba(255, 215, 0, 0.22);
+        border-radius: 9px;
+        background: rgba(255, 215, 0, 0.07);
+        color: rgba(255, 215, 0, 0.88);
+        cursor: pointer;
+        font-size: 9px;
+        font-weight: 800;
+      }
+
+      .cancel-skill-button:hover {
+        background: rgba(255, 215, 0, 0.14);
+      }
+
       .stage {
         display: grid;
         grid-template-areas: "x board o";
@@ -798,6 +814,16 @@
         border-color: rgba(255, 215, 0, 0.48);
         background: rgba(255, 215, 0, 0.09);
         transform: scale(0.98);
+      }
+
+      .cell.is-skill-target {
+        border-color: rgba(255, 215, 0, 0.82);
+        background: rgba(255, 215, 0, 0.12);
+        box-shadow: inset 0 0 0 2px rgba(255, 215, 0, 0.12), 0 0 20px rgba(255, 183, 0, 0.13);
+      }
+
+      .cell.is-skill-other {
+        opacity: 0.58;
       }
 
       .cell-mark {
@@ -1231,7 +1257,10 @@
         }
 
         .turn-text {
+          min-width: 0;
+          flex: 1;
           font-size: 11px;
+          text-align: left;
         }
 
         .stage,
@@ -1500,7 +1529,7 @@
             <details class="ability-guide" id="ability-guide" hidden>
               <summary>Что умеют способности?</summary>
               <div class="guide-grid">
-                <div class="guide-item"><span class="guide-icon" aria-hidden="true">🦠</span><div><strong>Вирус</strong><span>Выбери свой знак — случайный соседний знак соперника перейдёт к тебе.</span></div></div>
+                <div class="guide-item"><span class="guide-icon" aria-hidden="true">🦠</span><div><strong>Вирус</strong><span>Выбери незащищённый знак соперника рядом со своим — он станет твоим.</span></div></div>
                 <div class="guide-item"><span class="guide-icon" aria-hidden="true">🛡️</span><div><strong>Щит</strong><span>Защищает твой знак от следующего изменения или очистки.</span></div></div>
                 <div class="guide-item"><span class="guide-icon" aria-hidden="true">💣</span><div><strong>Пушка</strong><span>Очищает ряд, который ты выберешь на поле.</span></div></div>
                 <div class="guide-item"><span class="guide-icon" aria-hidden="true">🏗️</span><div><strong>Поле+</strong><span>Расширяет поле с 3 × 3 до 4 × 4. На поле 4 × 4 нужна линия из четырёх.</span></div></div>
@@ -1508,7 +1537,7 @@
                 <div class="guide-item"><span class="guide-icon" aria-hidden="true">👻</span><div><strong>Призрак</strong><span>Ставит полупрозрачный знак в пустую клетку; он считается обычным.</span></div></div>
                 <div class="guide-item"><span class="guide-icon" aria-hidden="true">⚡</span><div><strong>Стан</strong><span>Соперник пропускает следующий ход, а ты ходишь ещё раз.</span></div></div>
                 <div class="guide-item"><span class="guide-icon" aria-hidden="true">🪚</span><div><strong>Пила</strong><span>Очищает угловые клетки, кроме защищённых щитом.</span></div></div>
-                <div class="guide-item"><span class="guide-icon" aria-hidden="true">🌀</span><div><strong>Гипноз</strong><span>Переманивает выбранный знак соперника, если он не защищён.</span></div></div>
+                <div class="guide-item"><span class="guide-icon" aria-hidden="true">🌀</span><div><strong>Гипноз</strong><span>Автоматически переманивает случайный незащищённый знак соперника.</span></div></div>
                 <div class="guide-item"><span class="guide-icon" aria-hidden="true">🚪</span><div><strong>Портал</strong><span>Меняет местами все X и O, которые не защищены щитом.</span></div></div>
               </div>
             </details>
@@ -1541,6 +1570,7 @@
           <div class="turn-banner" aria-live="polite" aria-atomic="true">
             <span class="turn-symbol" id="turn-symbol" aria-hidden="true">X</span>
             <p class="turn-text" id="turn-text">Ход игрока 1</p>
+            <button class="cancel-skill-button" id="cancel-skill" type="button" hidden>Отмена</button>
           </div>
 
           <div class="stage is-classic" id="stage">

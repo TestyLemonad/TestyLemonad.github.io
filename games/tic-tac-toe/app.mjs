@@ -1,4 +1,11 @@
-import { chooseMove, getEmptyCells, getWinner, otherMark } from "./engine.mjs";
+import {
+  abilityRequiresTarget,
+  applyAbility,
+  chooseMove,
+  getAbilityTargets,
+  getWinner,
+  otherMark,
+} from "./engine.mjs";
 
 const WIN_TARGET = 3;
 const FIREBASE_CONFIG = {
@@ -16,8 +23,8 @@ const SKILLS = [
     id: "virus",
     icon: "🦠",
     name: "Вирус",
-    description: "Выбери свой знак — случайный соседний знак соперника перейдёт к тебе.",
-    prompt: "Выбери свой знак рядом со знаком соперника.",
+    description: "Выбери незащищённый знак соперника рядом со своим — он перейдёт к тебе.",
+    prompt: "Выбери подсвеченный вражеский знак рядом со своим.",
   },
   {
     id: "shield",
@@ -72,8 +79,8 @@ const SKILLS = [
     id: "hypno",
     icon: "🌀",
     name: "Гипноз",
-    description: "Переманивает выбранный знак соперника, если он не защищён.",
-    prompt: "Выбери знак соперника для гипноза.",
+    description: "Автоматически переманивает случайный незащищённый знак соперника.",
+    prompt: "Гипноз выбирает случайную цель.",
   },
   {
     id: "portal",
@@ -108,6 +115,7 @@ const elements = {
   scoreO: document.getElementById("score-o"),
   turnSymbol: document.getElementById("turn-symbol"),
   turnText: document.getElementById("turn-text"),
+  cancelSkill: document.getElementById("cancel-skill"),
   stage: document.getElementById("stage"),
   board: document.getElementById("board"),
   playerCardX: document.getElementById("player-card-x"),
@@ -249,6 +257,7 @@ function canCurrentPlayerAct() {
 }
 
 function updateTurnText() {
+  elements.cancelSkill.hidden = !state.activeSkill;
   elements.turnSymbol.textContent = state.turn || "…";
   elements.turnSymbol.classList.toggle("is-x", state.turn === "X");
   elements.turnSymbol.classList.toggle("is-o", state.turn === "O");
@@ -293,6 +302,9 @@ function renderBoard() {
   elements.board.replaceChildren();
 
   const canAct = canCurrentPlayerAct();
+  const activeTargets = state.activeSkill
+    ? new Set(getAbilityTargets(state.board, state.size, state.turn, state.activeSkill))
+    : null;
   const fragment = document.createDocumentFragment();
   state.board.forEach((cell, index) => {
     const button = document.createElement("button");
@@ -300,15 +312,24 @@ function renderBoard() {
     button.type = "button";
     button.setAttribute("role", "gridcell");
     button.dataset.index = String(index);
-    button.disabled = !canAct || Boolean(cell.mark);
+    // Occupied cells are still clickable while choosing a targeted ability.
+    button.disabled = !canAct || (!state.activeSkill && Boolean(cell.mark));
     if (cell.mark) button.classList.add(`is-${cell.mark.toLowerCase()}`);
     if (cell.ghost) button.classList.add("is-ghost");
     if (cell.shielded) button.classList.add("is-shielded");
 
+    const isAbilityTarget = activeTargets?.has(index) ?? false;
+    if (state.activeSkill) {
+      button.classList.add(isAbilityTarget ? "is-skill-target" : "is-skill-other");
+    }
+
     const name = cell.mark === "X" ? "крестик" : cell.mark === "O" ? "нолик" : "пустая";
+    const targetHint = state.activeSkill
+      ? isAbilityTarget ? ", подходящая цель способности" : ", не подходит для выбранной способности"
+      : "";
     button.setAttribute(
       "aria-label",
-      `Клетка ${index + 1}, ${name}${cell.shielded ? ", защищена щитом" : ""}${cell.ghost ? ", призрак" : ""}`,
+      `Клетка ${index + 1}, ${name}${cell.shielded ? ", защищена щитом" : ""}${cell.ghost ? ", призрак" : ""}${targetHint}`,
     );
 
     const mark = document.createElement("span");
@@ -343,11 +364,17 @@ function renderAbilitiesFor(mark, container, card, rerollButton) {
   state.skills[mark].forEach((skill, index) => {
     const button = document.createElement("button");
     const unavailableExpand = skill.id === "expand" && state.size >= 4;
+    const availableTargets = getAbilityTargets(state.board, state.size, mark, skill.id);
+    const requiresAvailableTarget = abilityRequiresTarget(skill.id) || ["hypno", "saw", "portal"].includes(skill.id);
+    const noValidTargets = requiresAvailableTarget && availableTargets.length === 0;
     button.className = `ability-button${skill.used ? " is-used" : ""}${state.activeSkill === skill.id && state.turn === mark ? " is-selected" : ""}`;
     button.type = "button";
-    button.disabled = !canAct || skill.used || unavailableExpand;
-    button.title = `${skill.name}: ${skill.description}`;
-    button.setAttribute("aria-label", `${skill.name}. ${skill.description}${skill.used ? " Уже использована." : ""}`);
+    button.disabled = !canAct || skill.used || unavailableExpand || noValidTargets;
+    button.title = `${skill.name}: ${skill.description}${noValidTargets ? " Сейчас нет подходящих целей." : ""}`;
+    button.setAttribute(
+      "aria-label",
+      `${skill.name}. ${skill.description}${skill.used ? " Уже использована." : ""}${noValidTargets ? " Сейчас нет подходящих целей." : ""}`,
+    );
 
     const icon = document.createElement("span");
     icon.className = "ability-icon";
@@ -417,118 +444,38 @@ function showToast(message) {
   }, 2400);
 }
 
-function getAdjacentIndices(index, size) {
-  const row = Math.floor(index / size);
-  const column = index % size;
-  const adjacent = [];
-  for (let rowOffset = -1; rowOffset <= 1; rowOffset += 1) {
-    for (let columnOffset = -1; columnOffset <= 1; columnOffset += 1) {
-      if (rowOffset === 0 && columnOffset === 0) continue;
-      const nextRow = row + rowOffset;
-      const nextColumn = column + columnOffset;
-      if (nextRow >= 0 && nextRow < size && nextColumn >= 0 && nextColumn < size) {
-        adjacent.push(nextRow * size + nextColumn);
-      }
-    }
-  }
-  return adjacent;
-}
-
-function clearCell(index) {
-  if (state.board[index]?.shielded) return false;
-  state.board[index] = { mark: "", shielded: false, ghost: false };
-  return true;
-}
-
-function expandBoard(board, oldSize) {
-  if (oldSize >= 4) return { board, size: oldSize };
-  const newSize = oldSize + 1;
-  const expanded = createBoard(newSize);
-  board.forEach((cell, index) => {
-    const row = Math.floor(index / oldSize);
-    const column = index % oldSize;
-    expanded[row * newSize + column] = { ...cell };
-  });
-  return { board: expanded, size: newSize };
-}
-
 function getAbilityActions(mark) {
   const actions = [];
-  const enemy = otherMark(mark);
   const skills = state.skills[mark].filter((skill) => !skill.used);
 
   for (const skill of skills) {
     if (skill.id === "expand" && state.size >= 4) continue;
-    if (skill.id === "virus") {
-      state.board.forEach((cell, ownIndex) => {
-        if (cell.mark !== mark) return;
-        getAdjacentIndices(ownIndex, state.size).forEach((enemyIndex) => {
-          const neighbor = state.board[enemyIndex];
-          if (neighbor.mark === enemy && !neighbor.shielded) {
-            actions.push({ id: skill.id, targetIndex: ownIndex, enemyIndex });
-          }
-        });
-      });
-    } else if (skill.id === "shield") {
-      state.board.forEach((cell, targetIndex) => {
-        if (cell.mark === mark && !cell.shielded) actions.push({ id: skill.id, targetIndex });
-      });
-    } else if (skill.id === "cannon") {
+    const availableTargets = getAbilityTargets(state.board, state.size, mark, skill.id);
+
+    if (skill.id === "cannon") {
       for (let row = 0; row < state.size; row += 1) {
-        actions.push({ id: skill.id, targetIndex: row * state.size });
+        const firstCell = row * state.size;
+        if (availableTargets.includes(firstCell)) actions.push({ id: skill.id, targetIndex: firstCell });
       }
-    } else if (skill.id === "swap" || skill.id === "hypno") {
-      state.board.forEach((cell, targetIndex) => {
-        if (cell.mark === enemy && !cell.shielded) actions.push({ id: skill.id, targetIndex });
-      });
-    } else if (skill.id === "ghost") {
-      getEmptyCells(marksFromBoard()).forEach((targetIndex) => actions.push({ id: skill.id, targetIndex }));
-    } else {
-      actions.push({ id: skill.id });
+      continue;
     }
+    if (skill.id === "saw" || skill.id === "portal") {
+      if (availableTargets.length > 0) actions.push({ id: skill.id });
+      continue;
+    }
+    if (abilityRequiresTarget(skill.id) || skill.id === "hypno") {
+      availableTargets.forEach((targetIndex) => actions.push({ id: skill.id, targetIndex }));
+      continue;
+    }
+    actions.push({ id: skill.id });
   }
   return actions;
 }
 
 function simulateAbility(action, mark) {
-  const board = cloneBoard(state.board);
-  let size = state.size;
-  const enemy = otherMark(mark);
-
-  if (action.id === "virus") {
-    const target = board[action.enemyIndex];
-    if (target && target.mark === enemy && !target.shielded) target.mark = mark;
-  } else if (action.id === "shield") {
-    const target = board[action.targetIndex];
-    if (target?.mark === mark) target.shielded = true;
-  } else if (action.id === "cannon") {
-    const row = Math.floor(action.targetIndex / size);
-    for (let column = 0; column < size; column += 1) {
-      const index = row * size + column;
-      if (!board[index].shielded) board[index] = { mark: "", shielded: false, ghost: false };
-    }
-  } else if (action.id === "expand") {
-    const expanded = expandBoard(board, size);
-    return { board: expanded.board, size: expanded.size };
-  } else if (action.id === "swap" || action.id === "hypno") {
-    const target = board[action.targetIndex];
-    if (target?.mark === enemy && !target.shielded) target.mark = mark;
-  } else if (action.id === "ghost") {
-    const target = board[action.targetIndex];
-    if (target && !target.mark) board[action.targetIndex] = { mark, shielded: false, ghost: true };
-  } else if (action.id === "saw") {
-    const corners = new Set([0, size - 1, size * (size - 1), size * size - 1]);
-    for (const index of corners) {
-      if (!board[index].shielded) board[index] = { mark: "", shielded: false, ghost: false };
-    }
-  } else if (action.id === "portal") {
-    board.forEach((cell) => {
-      if (cell.shielded) return;
-      if (cell.mark === "X") cell.mark = "O";
-      else if (cell.mark === "O") cell.mark = "X";
-    });
-  }
-  return { board, size };
+  return applyAbility(state.board, state.size, mark, action.id, action.targetIndex, {
+    random: () => 0,
+  });
 }
 
 function winningMoves(board, size, mark) {
@@ -545,7 +492,7 @@ function findWinningAbility(mark, actions) {
   for (const action of actions) {
     if (action.id === "stun" || action.id === "shield" || action.id === "expand") continue;
     const simulated = simulateAbility(action, mark);
-    if (getWinner(marksFromBoard(simulated.board), simulated.size) === mark) return action;
+    if (simulated.ok && getWinner(marksFromBoard(simulated.board), simulated.size) === mark) return action;
   }
   return null;
 }
@@ -567,6 +514,7 @@ function findAbilityBlock(mark, actions, normalMove) {
   for (const action of actions) {
     if (["stun", "shield", "expand", "ghost"].includes(action.id)) continue;
     const simulated = simulateAbility(action, mark);
+    if (!simulated.ok) continue;
     const outcome = getWinner(marksFromBoard(simulated.board), simulated.size);
     if (outcome === enemy) continue;
     const remaining = winningMoves(simulated.board, simulated.size, enemy).length;
@@ -586,55 +534,30 @@ function applyAbilityAction(action, mark) {
   const skill = findSkill(mark, action.id);
   if (!skill) return false;
 
-  const enemy = otherMark(mark);
-  const target = action.targetIndex === undefined ? null : state.board[action.targetIndex];
-  if (action.id === "virus") {
-    const enemies = action.enemyIndex === undefined
-      ? getAdjacentIndices(action.targetIndex, state.size).filter((index) => {
-          const cell = state.board[index];
-          return cell.mark === enemy && !cell.shielded;
-        })
-      : [action.enemyIndex];
-    const validEnemies = enemies.filter((index) => state.board[index]?.mark === enemy && !state.board[index].shielded);
-    if (!target || target.mark !== mark || validEnemies.length === 0) return false;
-    const chosen = validEnemies[Math.floor(Math.random() * validEnemies.length)];
-    state.board[chosen].mark = mark;
-  } else if (action.id === "shield") {
-    if (!target || target.mark !== mark || target.shielded) return false;
-    target.shielded = true;
-  } else if (action.id === "cannon") {
-    if (action.targetIndex === undefined) return false;
-    const row = Math.floor(action.targetIndex / state.size);
-    for (let column = 0; column < state.size; column += 1) clearCell(row * state.size + column);
-  } else if (action.id === "expand") {
-    if (state.size >= 4) return false;
-    const expanded = expandBoard(state.board, state.size);
-    state.board = expanded.board;
-    state.size = expanded.size;
-  } else if (action.id === "swap" || action.id === "hypno") {
-    if (!target || target.mark !== enemy || target.shielded) return false;
-    target.mark = mark;
-  } else if (action.id === "ghost") {
-    if (!target || target.mark) return false;
-    state.board[action.targetIndex] = { mark, shielded: false, ghost: true };
-  } else if (action.id === "stun") {
-    state.stunned = enemy;
-  } else if (action.id === "saw") {
-    const corners = new Set([0, state.size - 1, state.size * (state.size - 1), state.size * state.size - 1]);
-    for (const index of corners) clearCell(index);
-  } else if (action.id === "portal") {
-    state.board.forEach((cell) => {
-      if (cell.shielded) return;
-      if (cell.mark === "X") cell.mark = "O";
-      else if (cell.mark === "O") cell.mark = "X";
-    });
-  } else {
-    return false;
-  }
+  const result = applyAbility(state.board, state.size, mark, action.id, action.targetIndex);
+  if (!result.ok) return false;
 
+  state.board = result.board;
+  state.size = result.size;
+  if (result.stunned) state.stunned = result.stunned;
   skill.used = true;
   state.activeSkill = null;
-  return true;
+  return result;
+}
+
+function abilityResultMessage(skillId, result) {
+  const firstCell = result.affected?.[0];
+  if (skillId === "virus") return `Вирус переманил знак в клетке ${firstCell + 1}.`;
+  if (skillId === "shield") return "Щит защитит этот знак от следующего действия соперника.";
+  if (skillId === "cannon") return "Пушка очистила выбранный ряд, кроме защищённых знаков.";
+  if (skillId === "expand") return "Поле расширено до 4 × 4. Теперь нужна линия из четырёх.";
+  if (skillId === "swap") return `Обмен сработал: знак в клетке ${firstCell + 1} теперь твой.`;
+  if (skillId === "ghost") return "Призрак поставлен: он считается обычным знаком.";
+  if (skillId === "stun") return "Соперник пропустит следующий ход — ты ходишь ещё раз.";
+  if (skillId === "saw") return "Пила очистила углы, кроме защищённых знаков.";
+  if (skillId === "hypno") return `Гипноз переманил знак в клетке ${firstCell + 1}.`;
+  if (skillId === "portal") return "Портал поменял местами все незащищённые знаки.";
+  return "Способность применена.";
 }
 
 function chooseAbility(mark, skillId) {
@@ -646,17 +569,36 @@ function chooseAbility(mark, skillId) {
     return;
   }
 
-  const immediateSkills = new Set(["expand", "stun", "saw", "portal"]);
+  const immediateSkills = new Set(["expand", "stun", "saw", "hypno", "portal"]);
   if (immediateSkills.has(skill.id)) {
-    if (applyAbilityAction({ id: skill.id }, mark)) {
-      showToast(skill.prompt);
+    const result = applyAbilityAction({ id: skill.id }, mark);
+    if (result) {
+      showToast(abilityResultMessage(skill.id, result));
       finishAction();
+    } else {
+      const noTargetMessages = {
+        hypno: "Гипнозу некого переманить: нет незащищённых знаков соперника.",
+        saw: "Пиле нечего очищать: нет незащищённых знаков в углах.",
+        portal: "Порталу нечего менять: все знаки пусты или защищены.",
+      };
+      showToast(noTargetMessages[skill.id] || "Эту способность сейчас нельзя применить.");
     }
     return;
   }
 
-  state.activeSkill = state.activeSkill === skill.id ? null : skill.id;
-  if (state.activeSkill) showToast(skill.prompt);
+  if (state.activeSkill === skill.id) {
+    state.activeSkill = null;
+    render();
+    return;
+  }
+
+  const targets = getAbilityTargets(state.board, state.size, mark, skill.id);
+  if (targets.length === 0) {
+    showToast("Сейчас нет подходящих целей для этой способности.");
+    return;
+  }
+  state.activeSkill = skill.id;
+  showToast(skill.prompt);
   render();
 }
 
@@ -671,18 +613,25 @@ function handleCellClick(index) {
       render();
       return;
     }
-    const success = applyAbilityAction({ id: skill.id, targetIndex: index }, state.turn);
-    if (!success) {
+
+    const validTargets = getAbilityTargets(state.board, state.size, state.turn, skill.id);
+    if (!validTargets.includes(index)) {
       const messages = {
-        virus: "Выбери свой знак рядом со знаком соперника.",
-        shield: "Щит можно поставить только на свой знак.",
-        swap: "Выбери незащищённый знак соперника.",
-        hypno: "Выбери незащищённый знак соперника.",
+        virus: "Вирус действует только на подсвеченный соседний знак соперника.",
+        shield: "Щит можно поставить только на свой незащищённый знак.",
+        swap: "Обмен действует только на незащищённый знак соперника.",
         ghost: "Призрак появляется только в пустой клетке.",
       };
-      showToast(messages[skill.id] || "Нельзя применить способность к этой клетке.");
+      showToast(messages[skill.id] || "Выбери одну из подсвеченных целей.");
       return;
     }
+
+    const result = applyAbilityAction({ id: skill.id, targetIndex: index }, state.turn);
+    if (!result) {
+      showToast("Не удалось применить способность. Выбери подсвеченную цель.");
+      return;
+    }
+    showToast(abilityResultMessage(skill.id, result));
     finishAction();
     return;
   }
@@ -1193,6 +1142,10 @@ document.querySelectorAll("[data-difficulty]").forEach((button) => {
 
 elements.startButton.addEventListener("click", () => void startMatch());
 elements.menuButton.addEventListener("click", () => void exitToMenu());
+elements.cancelSkill.addEventListener("click", () => {
+  state.activeSkill = null;
+  render();
+});
 elements.copyRoom.addEventListener("click", () => void copyRoomCode());
 elements.roundAction.addEventListener("click", handleRoundAction);
 elements.rerollX.addEventListener("click", () => rerollSkills("X"));
