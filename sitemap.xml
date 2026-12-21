@@ -51,6 +51,11 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://testylemonad.ru/games/TShot/</loc>
+    <lastmod>2026-12-21</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://testylemonad.ru/games/miheytale/</loc>
     <lastmod>2026-12-06</lastmod>
     <priority>0.5</priority>
