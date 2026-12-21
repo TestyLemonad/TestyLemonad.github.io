@@ -18,5 +18,7 @@ jobs:
           node-version: 20
       - name: Test seasonal snow
         run: node --test tests/snow.test.cjs
+      - name: Test game builder easter eggs
+        run: node --test tests/builder-pranks.test.cjs
       - name: Validate HTML
         run: npx --yes html-validate@8 "**/*.html"

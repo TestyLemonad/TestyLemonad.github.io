@@ -99,6 +99,12 @@
                     </div>
                     <div class="setting-group" style="justify-content: center">
                         <label class="checkbox-label">
+                            <input type="checkbox" id="enable-pranks" checked />
+                            Пасхалки: вопросы иногда исчезают на пару секунд (50%)
+                        </label>
+                    </div>
+                    <div class="setting-group" style="justify-content: center">
+                        <label class="checkbox-label">
                             <input type="checkbox" id="enable-animations" checked />
                             Плавные анимации и частицы на фоне
                         </label>
@@ -172,9 +178,10 @@
                 const bgStyle = document.getElementById('bg-style').value;
                 const enableKatex = document.getElementById('enable-katex').checked;
                 const enableAnimations = document.getElementById('enable-animations').checked;
+                const enablePranks = document.getElementById('enable-pranks').checked;
                 const htmlContent = generateGameHtml({
                     categories: parsedCategories, gameTitle, pincode, timerSeconds,
-                    bgStyle, enableKatex, enableAnimations,
+                    bgStyle, enableKatex, enableAnimations, enablePranks,
                 });
                 const safeTitle = gameTitle.replace(/[\\/*?:"<>|]/g, '');
                 const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
@@ -303,9 +310,12 @@
         .pin-box input { background: #2a2a2a; border: 1px solid #444; border-radius: 6px; padding: 12px; color: #fff; font-size: 1.2rem; text-align: center; outline: none; }
         .pin-box input:focus { border-color: #ffcc00; }
         .pin-error { color: #ff3333; font-size: 0.9rem; display: none; }
+        .prank-screen { position: fixed; inset: 0; z-index: 2000; background: #121212; color: #ffcc00; display: none; place-items: center; padding: 24px; text-align: center; font-size: clamp(20px, 3vw, 36px); font-weight: bold; }
+        .prank-screen.active { display: grid; }
     </style>
 </head>
 <body>
+    <div id="prank-screen" class="prank-screen" role="status" aria-live="polite"></div>
     ${
         config.pincode
             ? `<div id="pin-overlay" class="pin-overlay">
@@ -355,6 +365,7 @@
         const enableKatex = ${config.enableKatex ? 'true' : 'false'};
         const bgStyle = "${config.bgStyle}";
         const enableAnimations = ${config.enableAnimations ? 'true' : 'false'};
+        const enablePranks = ${config.enablePranks ? 'true' : 'false'};
 
         const BOARD_DATA = ${JSON.stringify(config.categories)};
         const CAT_KEYS = ${JSON.stringify(catKeys)};
@@ -365,6 +376,22 @@
         let timeLeft = initialTime;
         let presenterWin = null;
         let presenterUrl = null;
+
+        let prankTimeout = null;
+        function clearPrank() {
+            clearTimeout(prankTimeout);
+            prankTimeout = null;
+            document.getElementById('prank-screen').classList.remove('active');
+        }
+        function playPrank(message, onDone) {
+            clearPrank();
+            if (!message) { onDone(); return; }
+            const screen = document.getElementById('prank-screen');
+            screen.textContent = message;
+            screen.classList.add('active');
+            prankTimeout = setTimeout(() => { clearPrank(); onDone(); }, 2200);
+        }
+
 
         function sendToPresenter(msg) {
             if (presenterWin && !presenterWin.closed) {
@@ -439,9 +466,12 @@
         .modal-text { font-size: clamp(16px, 2.8vw, 40px); margin-bottom: 25px; white-space: pre-wrap; word-wrap: break-word; overflow-y: auto; max-height: 60vh; width: 100%; text-align: center; }
         #modal-answer { opacity: 0; transform: translateY(10px); color: #00ff66; display: none; }
         #modal-answer.visible { opacity: 1; transform: translateY(0); display: block; transition: opacity 0.4s ease, transform 0.4s ease; }
+        .prank-screen { position: fixed; inset: 0; z-index: 2000; background: #121212; color: #ffcc00; display: none; place-items: center; padding: 24px; text-align: center; font-size: clamp(20px, 3vw, 36px); font-weight: bold; }
+        .prank-screen.active { display: grid; }
     </style>
 </head>
 <body>
+    <div id="prank-screen" class="prank-screen" role="status" aria-live="polite"></div>
     \${bgStyle === 'grid' ? '<div class="bg-grid"></div>' : ''}
     \${enableAnimations ? '<div class="bg-particles" id="particles"></div>' : ''}
     <div id="timer-banner" class="timer-banner">⏱️ <span id="timer-text">00:00</span></div>
@@ -460,6 +490,22 @@
         const ENABLE_KATEX = \${enableKatex};
         const ENABLE_ANIMATIONS = \${enableAnimations};
         let clientTimerInterval = null;
+
+        let prankTimeout = null;
+        function clearPrank() {
+            clearTimeout(prankTimeout);
+            prankTimeout = null;
+            document.getElementById('prank-screen').classList.remove('active');
+        }
+        function playPrank(message, onDone) {
+            clearPrank();
+            if (!message) { onDone(); return; }
+            const screen = document.getElementById('prank-screen');
+            screen.textContent = message;
+            screen.classList.add('active');
+            prankTimeout = setTimeout(() => { clearPrank(); onDone(); }, 2200);
+        }
+
 
         function renderMathIn(el) {
             if (ENABLE_KATEX && window.renderMathInElement) {
@@ -538,13 +584,14 @@
                 qElem.innerText = data.question;
                 renderMathIn(qElem);
                 document.getElementById('modal').classList.add('active');
-                startClientTimer(data.timerSeconds);
+                playPrank(data.prank, () => startClientTimer(data.timerSeconds));
             } else if (data.type === 'SHOW_ANSWER') {
                 const aElem = document.getElementById('modal-answer');
                 aElem.innerText = "Ответ: " + data.answer;
                 aElem.classList.add('visible');
                 renderMathIn(aElem);
             } else if (data.type === 'CLOSE_MODAL') {
+                clearPrank();
                 document.getElementById('modal').classList.remove('active');
                 stopClientTimer();
             }
@@ -687,11 +734,20 @@
             renderMathIn(questionElem);
             renderMathIn(answerTextElem);
             document.getElementById('modal').classList.add('active');
-            startTimer();
+            const jokes = [
+                'Вопрос ушёл за лимонадом. Сейчас вернётся!',
+                'Здесь был вопрос. Честное слово!',
+                'Загрузка умных мыслей… почти готово!',
+                'Кот унёс вопрос, но мы его поймали!'
+            ];
+            const prank = enablePranks && Math.random() < 0.5
+                ? jokes[Math.floor(Math.random() * jokes.length)] : '';
+            playPrank(prank, startTimer);
             sendToPresenter({
                 type: 'OPEN_QUESTION',
                 question: question,
                 timerSeconds: initialTime,
+                prank: prank,
                 btnId: btnId
             });
         }
@@ -702,6 +758,7 @@
         }
 
         function closeModal() {
+            clearPrank();
             document.getElementById('modal').classList.remove('active');
             stopTimer();
             if (currentBtnId) {
