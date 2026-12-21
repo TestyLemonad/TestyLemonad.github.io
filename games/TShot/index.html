@@ -1,0 +1,1875 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Мобильная стрелялка</title>
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box;touch-action:none}
+        body{background:#222;font-family:Arial;overflow:hidden;color:white}
+        #game-container{position:relative;width:100vw;height:100vh;background:#333}
+        #game-canvas{position:absolute;top:0;left:0;width:100%;height:100%}
+        #ui-container{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none}
+        #joystick-container{position:absolute;bottom:30px;left:30px;width:120px;height:120px;background:rgba(255,255,255,0.2);border-radius:50%;pointer-events:auto}
+        #joystick{position:absolute;width:60px;height:60px;background:rgba(255,255,255,0.7);border-radius:50%;top:50%;left:50%;transform:translate(-50%,-50%)}
+        #controls-right{position:absolute;bottom:30px;right:30px;display:flex;flex-direction:column-reverse;align-items:center;gap:15px;pointer-events:auto}
+        .control-btn{width:80px;height:80px;border-radius:50%;background:rgba(50,50,200,0.7);color:white;font-size:14px;display:flex;justify-content:center;align-items:center;border:2px solid white;user-select:none}
+        #shoot-btn{background:rgba(200,50,50,0.7);order:1;}
+        #reload-btn{background:rgba(150,50,200,0.7);order:2;}
+        #pause-btn{background:rgba(200,150,50,0.7);order:3;}
+        #hud{position:absolute;top:20px;left:0;width:100%;display:flex;justify-content:space-between;padding:0 20px;font-size:18px}
+        #wave-info{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,0.7);padding:20px;border-radius:10px;text-align:center;font-size:24px;display:none}
+        #skip-btn{margin-top:10px;padding:10px 20px;background:#4CAF50;border:none;border-radius:5px;color:white;font-size:16px;pointer-events:auto;cursor:pointer}
+        #ammo-display{display:flex;align-items:center;gap:10px}
+        #reload-indicator{width:100px;height:10px;background:#555;border-radius:5px;overflow:hidden;display:none}
+        #reload-progress{height:100%;background:#4CAF50;width:0%}
+        #game-over{position:absolute;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.8);display:none;flex-direction:column;justify-content:center;align-items:center;z-index:10}
+        #restart-btn{margin-top:30px;padding:15px 30px;background:#4CAF50;border:none;border-radius:5px;color:white;font-size:20px;pointer-events:auto;cursor:pointer}
+        #aim-indicator{position:absolute;width:20px;height:20px;border:2px solid red;border-radius:50%;pointer-events:none;display:none}
+        .health-container{display:flex;flex-direction:column;align-items:flex-start}
+        .health-bar{width:100px;height:10px;background:#555;border-radius:5px;overflow:hidden;margin-top:5px}
+        .health-fill{height:100%;background:#4CAF50;width:100%;transition:width 0.3s}
+        .armor-container{display:flex;flex-direction:column;align-items:flex-start;margin-top:5px}
+        .armor-bar{width:100px;height:10px;background:#555;border-radius:5px;overflow:hidden;margin-top:5px}
+        .armor-fill{height:100%;background:#4169E1;width:100%;transition:width 0.3s}
+        #pause-menu{position:absolute;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.7);display:none;flex-direction:column;justify-content:center;align-items:center;z-index:5;overflow-y:auto;padding:20px 0;}
+        .pause-menu-content{background:rgba(0,0,0,0.9);padding:30px;border-radius:15px;max-width:90%;max-height:90%;overflow-y:auto;text-align:center;}
+        .pause-menu-content h1{margin-bottom:20px;font-size:28px;color:#FFD700;}
+        .pause-menu-buttons{display:flex;flex-direction:column;gap:15px;margin-top:20px;}
+        .pause-menu-btn{width:250px;padding:15px;margin:5px;background:#4CAF50;border:none;border-radius:10px;color:white;font-size:18px;cursor:pointer;transition:all 0.3s;}
+        .pause-menu-btn:hover{background:#45a049;transform:scale(1.05);}
+        #resume-btn{background:#4CAF50;}
+        #weapon-shop-btn{background:#FF5722;}
+        #upgrades-shop-btn{background:#2196F3;}
+        #promo-btn{background:#9C27B0;}
+        .stats{display:flex;flex-direction:column;gap:5px;margin-top:10px}
+        #weapon-shop{position:absolute;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.8);display:none;flex-direction:column;justify-content:center;align-items:center;z-index:15;overflow-y:auto;padding:20px 0;}
+        .shop-content{background:rgba(0,0,0,0.9);padding:20px;border-radius:15px;max-width:95%;max-height:90%;overflow-y:auto;text-align:center;}
+        .shop-content h1{margin-bottom:20px;font-size:28px;color:#FFD700;}
+        .shop-items{display:flex;flex-direction:column;gap:15px;max-height:400px;overflow-y:auto;padding:10px;}
+        .shop-item{width:320px;padding:15px;margin:5px;background:#333;border:2px solid #555;border-radius:10px;display:flex;flex-direction:column;align-items:center;cursor:pointer;transition:all 0.3s;pointer-events:auto}
+        .shop-item:hover{border-color:#4CAF50;transform:scale(1.05)}
+        .shop-item.selected{border-color:#FFD700;background:#444}
+        .item-name{font-size:20px;font-weight:bold;margin-bottom:10px}
+        .item-stats{display:flex;justify-content:space-between;width:100%;margin-bottom:10px}
+        .item-stat{display:flex;flex-direction:column;align-items:center}
+        .item-cost{font-size:18px;color:#FFD700;margin-top:10px}
+        #close-shop{margin-top:20px;padding:10px 20px;background:#4CAF50;border:none;border-radius:5px;color:white;font-size:16px;cursor:pointer;pointer-events:auto}
+        #coins-display{position:absolute;top:20px;right:20px;display:flex;align-items:center;gap:5px;font-size:18px;background:rgba(0,0,0,0.5);padding:5px 10px;border-radius:10px}
+        .coin{color:#FFD700}
+        /* Новые стили для комбо и улучшений */
+        #combo-display{position:absolute;top:80px;right:20px;background:rgba(0,0,0,0.5);padding:5px 10px;border-radius:10px;font-size:16px;display:none}
+        #combo-count{color:#FFD700;font-weight:bold}
+        #combo-multiplier{color:#4CAF50;font-weight:bold}
+        #upgrades-shop{position:absolute;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.8);display:none;flex-direction:column;justify-content:center;align-items:center;z-index:20;overflow-y:auto;padding:20px 0;}
+        .upgrades-content{background:rgba(0,0,0,0.9);padding:20px;border-radius:15px;max-width:95%;max-height:90%;overflow-y:auto;text-align:center;}
+        .upgrades-content h1{margin-bottom:20px;font-size:28px;color:#FFD700;}
+        .upgrade-items{display:flex;flex-direction:column;gap:15px;max-height:400px;overflow-y:auto;padding:10px;}
+        .upgrade-item{width:320px;padding:15px;margin:5px;background:#333;border:2px solid #555;border-radius:10px;display:flex;flex-direction:column;align-items:center;cursor:pointer;transition:all 0.3s;pointer-events:auto}
+        .upgrade-item:hover{border-color:#4CAF50;transform:scale(1.05)}
+        .upgrade-name{font-size:20px;font-weight:bold;margin-bottom:10px}
+        .upgrade-description{font-size:14px;margin-bottom:10px;text-align:center}
+        .upgrade-level{font-size:16px;color:#4CAF50;margin-bottom:5px}
+        .upgrade-cost{font-size:18px;color:#FFD700;margin-top:10px}
+        #close-upgrades{margin-top:20px;padding:10px 20px;background:#4CAF50;border:none;border-radius:5px;color:white;font-size:16px;cursor:pointer;pointer-events:auto}
+        .particle{position:absolute;pointer-events:none;border-radius:50%}
+        .screen-shake{animation:shake 0.3s linear}
+        @keyframes shake{
+            0%,100%{transform:translateX(0) translateY(0)}
+            10%,30%,50%,70%,90%{transform:translateX(-5px) translateY(-3px)}
+            20%,40%,60%,80%{transform:translateX(5px) translateY(3px)}
+        }
+        
+        /* Новые стили для ПК управления */
+        #pc-controls-hint {
+            position: absolute;
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.7);
+            padding: 10px 15px;
+            border-radius: 10px;
+            font-size: 14px;
+            text-align: center;
+            display: none;
+            pointer-events: none;
+            z-index: 25;
+        }
+        
+        #mouse-aim {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: red;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 20;
+            display: none;
+        }
+        
+        /* Стили для мобильных устройств в горизонтальной ориентации */
+        @media (max-width: 1024px) and (orientation: landscape) {
+            #hud {
+                top: 10px;
+                padding: 0 10px;
+                font-size: 14px;
+            }
+            
+            #joystick-container {
+                bottom: 15px;
+                left: 15px;
+                width: 100px;
+                height: 100px;
+            }
+            
+            #joystick {
+                width: 50px;
+                height: 50px;
+            }
+            
+            #controls-right {
+                bottom: 15px;
+                right: 15px;
+                gap: 10px;
+            }
+            
+            .control-btn {
+                width: 60px;
+                height: 60px;
+                font-size: 12px;
+            }
+            
+            #coins-display {
+                top: 10px;
+                right: 10px;
+                font-size: 14px;
+            }
+            
+            #combo-display {
+                top: 50px;
+                right: 10px;
+                font-size: 14px;
+            }
+            
+            #wave-info {
+                font-size: 18px;
+                padding: 15px;
+            }
+            
+            #wave-timer {
+                font-size: 20px;
+            }
+            
+            #skip-btn {
+                padding: 8px 16px;
+                font-size: 14px;
+            }
+            
+            .pause-menu-content, .shop-content, .upgrades-content {
+                padding: 15px;
+                max-width: 95%;
+            }
+            
+            .pause-menu-btn, .shop-item, .upgrade-item {
+                width: 280px;
+                padding: 12px;
+            }
+        }
+        
+        /* Стили для очень маленьких экранов в горизонтальной ориентации */
+        @media (max-width: 768px) and (orientation: landscape) {
+            #hud {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 5px;
+            }
+            
+            #joystick-container {
+                width: 80px;
+                height: 80px;
+            }
+            
+            #joystick {
+                width: 40px;
+                height: 40px;
+            }
+            
+            .control-btn {
+                width: 50px;
+                height: 50px;
+                font-size: 10px;
+            }
+            
+            #coins-display {
+                top: 5px;
+                right: 5px;
+                font-size: 12px;
+            }
+            
+            #combo-display {
+                top: 35px;
+                right: 5px;
+                font-size: 12px;
+            }
+            
+            .pause-menu-content, .shop-content, .upgrades-content {
+                padding: 10px;
+            }
+            
+            .pause-menu-btn, .shop-item, .upgrade-item {
+                width: 250px;
+                padding: 10px;
+                font-size: 14px;
+            }
+        }
+        
+        @media (min-width: 769px) {
+            #joystick-container, #controls-right {
+                display: none;
+            }
+            #pc-controls-hint {
+                display: block;
+            }
+            #mouse-aim {
+                display: block;
+            }
+        }
+        
+        /* Стили для очень маленьких экранов в портретной ориентации */
+        @media (max-width: 480px) and (orientation: portrait) {
+            #hud {
+                padding: 0 10px;
+                font-size: 14px;
+            }
+            
+            #joystick-container {
+                bottom: 20px;
+                left: 20px;
+                width: 100px;
+                height: 100px;
+            }
+            
+            #joystick {
+                width: 50px;
+                height: 50px;
+            }
+            
+            #controls-right {
+                bottom: 20px;
+                right: 20px;
+                gap: 15px;
+            }
+            
+            .control-btn {
+                width: 70px;
+                height: 70px;
+                font-size: 12px;
+            }
+            
+            #coins-display {
+                top: 10px;
+                right: 10px;
+                font-size: 14px;
+            }
+            
+            #combo-display {
+                top: 50px;
+                right: 10px;
+                font-size: 14px;
+            }
+            
+            .pause-menu-content, .shop-content, .upgrades-content {
+                padding: 15px;
+                max-width: 95%;
+            }
+            
+            .pause-menu-btn, .shop-item, .upgrade-item {
+                width: 280px;
+                padding: 12px;
+            }
+        }
+        
+        /* Стили для системы промокодов */
+        #promo-menu {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 25;
+        }
+        
+        .promo-content {
+            background: rgba(0, 0, 0, 0.9);
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+        }
+        
+        .promo-content h1 {
+            margin-bottom: 20px;
+            font-size: 28px;
+            color: #FFD700;
+        }
+        
+        .promo-input {
+            width: 300px;
+            padding: 15px;
+            margin: 10px;
+            background: #333;
+            border: 2px solid #555;
+            border-radius: 10px;
+            color: white;
+            font-size: 18px;
+            text-align: center;
+        }
+        
+        .promo-btn {
+            margin: 10px;
+            padding: 10px 20px;
+            background: #4CAF50;
+            border: none;
+            border-radius: 5px;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+            pointer-events: auto;
+        }
+        
+        #promo-message {
+            margin-top: 10px;
+            font-size: 16px;
+            text-align: center;
+            min-height: 20px;
+        }
+        
+        #close-promo {
+            margin-top: 20px;
+            padding: 10px 20px;
+            background: #4CAF50;
+            border: none;
+            border-radius: 5px;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+            pointer-events: auto;
+        }
+
+        /* Стили для скроллбара */
+        .shop-items::-webkit-scrollbar,
+        .upgrade-items::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .shop-items::-webkit-scrollbar-track,
+        .upgrade-items::-webkit-scrollbar-track {
+            background: #333;
+            border-radius: 4px;
+        }
+
+        .shop-items::-webkit-scrollbar-thumb,
+        .upgrade-items::-webkit-scrollbar-thumb {
+            background: #4CAF50;
+            border-radius: 4px;
+        }
+
+        .shop-items::-webkit-scrollbar-thumb:hover,
+        .upgrade-items::-webkit-scrollbar-thumb:hover {
+            background: #45a049;
+        }
+    </style>
+</head>
+<body>
+    <div id="game-container">
+        <canvas id="game-canvas"></canvas>
+        <div id="ui-container">
+            <div id="hud">
+                <div>
+                    <div id="wave-counter">Волна: 1</div>
+                    <div class="stats">
+                        <div id="damage">Урон: 10</div>
+                        <div id="weapon-name">АК-47</div>
+                    </div>
+                </div>
+                <div id="ammo-display">
+                    <span id="ammo-count">32/∞</span>
+                    <div id="reload-indicator">
+                        <div id="reload-progress"></div>
+                    </div>
+                </div>
+                <div>
+                    <div class="health-container">
+                        <div id="health">Здоровье: 100</div>
+                        <div class="health-bar">
+                            <div id="health-fill" class="health-fill"></div>
+                        </div>
+                    </div>
+                    <div class="armor-container">
+                        <div id="armor">Броня: 0</div>
+                        <div class="armor-bar">
+                            <div id="armor-fill" class="armor-fill"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div id="coins-display"><span class="coin">🪙</span><span id="coins-count">0</span></div>
+            <div id="combo-display">Комбо: <span id="combo-count">0</span> (<span id="combo-multiplier">1x</span>)</div>
+            <div id="wave-info">
+                <div id="wave-text">Волна 1 начинается через:</div>
+                <div id="wave-timer">10</div>
+                <button id="skip-btn">Пропустить</button>
+            </div>
+            <div id="joystick-container"><div id="joystick"></div></div>
+            <div id="controls-right">
+                <div id="shoot-btn" class="control-btn">ОГОНЬ</div>
+                <div id="reload-btn" class="control-btn">ПЕРЕЗАРЯДКА</div>
+                <div id="pause-btn" class="control-btn">ПАУЗА</div>
+            </div>
+            <div id="aim-indicator"></div>
+            <div id="mouse-aim"></div>
+            <div id="pc-controls-hint">
+                Управление: WASD/СТРЕЛКИ - движение, ЛКМ/ПРОБЕЛ - стрельба, R - перезарядка, P - пауза
+            </div>
+        </div>
+        
+        <!-- Меню паузы -->
+        <div id="pause-menu">
+            <div class="pause-menu-content">
+                <h1>ПАУЗА</h1>
+                <div class="pause-menu-buttons">
+                    <button id="resume-btn" class="pause-menu-btn">ПРОДОЛЖИТЬ</button>
+                    <button id="weapon-shop-btn" class="pause-menu-btn">МАГАЗИН</button>
+                    <button id="upgrades-shop-btn" class="pause-menu-btn">УЛУЧШЕНИЯ</button>
+                    <button id="promo-btn" class="pause-menu-btn">ПРОМОКОД</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Магазин -->
+        <div id="weapon-shop">
+            <div class="shop-content">
+                <h1>МАГАЗИН</h1>
+                <div class="shop-items">
+                    <!-- Оружие -->
+                    <div class="shop-section">
+                        <h3 style="color:#FFD700; margin-bottom:15px;">ОРУЖИЕ</h3>
+                        <div class="shop-item" data-item="ak47" data-type="weapon">
+                            <div class="item-name">АК-47</div>
+                            <div class="item-stats">
+                                <div class="item-stat"><div>Урон: 10</div><div>Обойма: 32</div></div>
+                                <div class="item-stat"><div>Скорость: средняя</div><div>Тип: одиночные</div></div>
+                            </div>
+                            <div class="item-cost">Базовое</div>
+                        </div>
+                        <div class="shop-item" data-item="rpg" data-type="weapon">
+                            <div class="item-name">РПГ</div>
+                            <div class="item-stats">
+                                <div class="item-stat"><div>Урон: 50</div><div>Обойма: 1</div></div>
+                                <div class="item-stat"><div>Скорость: медленная</div><div>Тип: взрывной</div></div>
+                            </div>
+                            <div class="item-cost">Цена: 30 🪙</div>
+                        </div>
+                        <div class="shop-item" data-item="minigun" data-type="weapon">
+                            <div class="item-name">МИНИГАН</div>
+                            <div class="item-stats">
+                                <div class="item-stat"><div>Урон: 5</div><div>Обойма: 50</div></div>
+                                <div class="item-stat"><div>Скорость: очень высокая</div><div>Тип: очередь</div></div>
+                            </div>
+                            <div class="item-cost">Цена: 50 🪙</div>
+                        </div>
+                    </div>
+                    
+                    <!-- Броня -->
+                    <div class="shop-section" style="margin-top:20px;">
+                        <h3 style="color:#4169E1; margin-bottom:15px;">БРОНЯ</h3>
+                        <div class="shop-item" data-item="light_armor" data-type="armor">
+                            <div class="item-name">Лёгкая броня</div>
+                            <div class="item-stats">
+                                <div class="item-stat"><div>Защита: 25</div><div>Скорость: +10%</div></div>
+                                <div class="item-stat"><div>Стоимость ремонта: 5</div><div>Тип: лёгкая</div></div>
+                            </div>
+                            <div class="item-cost">Цена: 40 🪙</div>
+                        </div>
+                        <div class="shop-item" data-item="medium_armor" data-type="armor">
+                            <div class="item-name">Средняя броня</div>
+                            <div class="item-stats">
+                                <div class="item-stat"><div>Защита: 50</div><div>Скорость: 0%</div></div>
+                                <div class="item-stat"><div>Стоимость ремонта: 10</div><div>Тип: средняя</div></div>
+                            </div>
+                            <div class="item-cost">Цена: 75 🪙</div>
+                        </div>
+                        <div class="shop-item" data-item="heavy_armor" data-type="armor">
+                            <div class="item-name">Тяжёлая броня</div>
+                            <div class="item-stats">
+                                <div class="item-stat"><div>Защита: 100</div><div>Скорость: -15%</div></div>
+                                <div class="item-stat"><div>Стоимость ремонта: 20</div><div>Тип: тяжёлая</div></div>
+                            </div>
+                            <div class="item-cost">Цена: 120 🪙</div>
+                        </div>
+                    </div>
+                </div>
+                <button id="close-shop">ЗАКРЫТЬ</button>
+            </div>
+        </div>
+        
+        <!-- Улучшения -->
+        <div id="upgrades-shop">
+            <div class="upgrades-content">
+                <h1>УЛУЧШЕНИЯ</h1>
+                <div class="upgrade-items">
+                    <div class="upgrade-item" data-upgrade="damage">
+                        <div class="upgrade-name">УВЕЛИЧЕНИЕ УРОНА</div>
+                        <div class="upgrade-description">Увеличивает урон текущего оружия на 20% за уровень</div>
+                        <div class="upgrade-level">Уровень: <span id="damage-level">1</span></div>
+                        <div class="upgrade-cost">Цена: <span id="damage-cost">20</span> 🪙</div>
+                    </div>
+                    <div class="upgrade-item" data-upgrade="fireRate">
+                        <div class="upgrade-name">СКОРОСТРЕЛЬНОСТЬ</div>
+                        <div class="upgrade-description">Увеличивает скорость стрельбы на 15% за уровень</div>
+                        <div class="upgrade-level">Уровень: <span id="fireRate-level">1</span></div>
+                        <div class="upgrade-cost">Цена: <span id="fireRate-cost">25</span> 🪙</div>
+                    </div>
+                    <div class="upgrade-item" data-upgrade="clipSize">
+                        <div class="upgrade-name">РАЗМЕР ОБОЙМЫ</div>
+                        <div class="upgrade-description">Увеличивает размер обоймы на 25% за уровень</div>
+                        <div class="upgrade-level">Уровень: <span id="clipSize-level">1</span></div>
+                        <div class="upgrade-cost">Цена: <span id="clipSize-cost">15</span> 🪙</div>
+                    </div>
+                    <div class="upgrade-item" data-upgrade="armor">
+                        <div class="upgrade-name">УЛУЧШЕНИЕ БРОНИ</div>
+                        <div class="upgrade-description">Увеличивает максимальную броню на 20% за уровень</div>
+                        <div class="upgrade-level">Уровень: <span id="armor-level">1</span></div>
+                        <div class="upgrade-cost">Цена: <span id="armor-cost">30</span> 🪙</div>
+                    </div>
+                    <div class="upgrade-item" data-upgrade="health">
+                        <div class="upgrade-name">УЛУЧШЕНИЕ ЗДОРОВЬЯ</div>
+                        <div class="upgrade-description">Увеличивает максимальное здоровье на 25% за уровень</div>
+                        <div class="upgrade-level">Уровень: <span id="health-level">1</span></div>
+                        <div class="upgrade-cost">Цена: <span id="health-cost">35</span> 🪙</div>
+                    </div>
+                    <div class="upgrade-item" data-upgrade="speed">
+                        <div class="upgrade-name">УВЕЛИЧЕНИЕ СКОРОСТИ</div>
+                        <div class="upgrade-description">Увеличивает скорость передвижения на 10% за уровень</div>
+                        <div class="upgrade-level">Уровень: <span id="speed-level">1</span></div>
+                        <div class="upgrade-cost">Цена: <span id="speed-cost">20</span> 🪙</div>
+                    </div>
+                </div>
+                <button id="close-upgrades">ЗАКРЫТЬ</button>
+            </div>
+        </div>
+        
+        <!-- Промокоды -->
+        <div id="promo-menu">
+            <div class="promo-content">
+                <h1>АКТИВАЦИЯ ПРОМОКОДА</h1>
+                <input type="text" id="promo-input" class="promo-input" placeholder="Введите промокод" maxlength="20">
+                <button id="apply-promo" class="promo-btn">АКТИВИРОВАТЬ</button>
+                <div id="promo-message"></div>
+                <button id="close-promo">ЗАКРЫТЬ</button>
+            </div>
+        </div>
+        
+        <div id="game-over">
+            <h1>ИГРА ОКОНЧЕНА</h1>
+            <p id="final-wave">Достигнута волна: 1</p>
+            <button id="restart-btn">ИГРАТЬ СНОВА</button>
+        </div>
+    </div>
+
+    <!-- Аудио элементы -->
+    <audio id="shoot-sound" preload="auto">
+        <source src="data:audio/wav;base64,UklGRigAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQQAAAAAAA==" type="audio/wav">
+    </audio>
+    <audio id="reload-sound" preload="auto">
+        <source src="data:audio/wav;base64,UklGRigAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQQAAAAAAA==" type="audio/wav">
+    </audio>
+    <audio id="explosion-sound" preload="auto">
+        <source src="data:audio/wav;base64,UklGRigAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQQAAAAAAA==" type="audio/wav">
+    </audio>
+    <audio id="hit-sound" preload="auto">
+        <source src="data:audio/wav;base64,UklGRigAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQQAAAAAAA==" type="audio/wav">
+    </audio>
+    <audio id="coin-sound" preload="auto">
+        <source src="data:audio/wav;base64,UklGRigAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQQAAAAAAA==" type="audio/wav">
+    </audio>
+    <audio id="menu-sound" preload="auto">
+        <source src="data:audio/wav;base64,UklGRigAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQQAAAAAAA==" type="audio/wav">
+    </audio>
+
+    <script>
+        const canvas=document.getElementById('game-canvas'),ctx=canvas.getContext('2d');
+        let gameRunning=true,gamePaused=false,worldSize=1500;
+        
+        // Система комбо
+        let comboCount=0,comboMultiplier=1,lastKillTime=0,comboTimeout=3000;
+        
+        // Система улучшений
+        const upgrades={
+            damage:1,
+            fireRate:1,
+            clipSize:1,
+            armor:1,
+            health:1,
+            speed:1
+        };
+        
+        const upgradeCosts={
+            damage:20,
+            fireRate:25,
+            clipSize:15,
+            armor:30,
+            health:35,
+            speed:20
+        };
+        
+        // Система брони
+        const armorTypes = {
+            none: { name: "Нет", protection: 0, speedModifier: 1, repairCost: 0 },
+            light_armor: { name: "Лёгкая броня", protection: 25, speedModifier: 1.1, repairCost: 5 },
+            medium_armor: { name: "Средняя броня", protection: 50, speedModifier: 1, repairCost: 10 },
+            heavy_armor: { name: "Тяжёлая броня", protection: 100, speedModifier: 0.85, repairCost: 20 }
+        };
+        
+        let currentArmor = 'none';
+        let armorDurability = 0;
+        let maxArmorDurability = 0;
+        
+        // Глобальные переменные для кастомных скинов
+        let globalPlayerSkin = null;
+        let globalBulletColor = null;
+        let globalWeaponTexture = null;
+        
+        let player={
+            x:worldSize/2,y:worldSize/2,width:30,height:30,speed:5,
+            health:100,maxHealth:100,direction:0,lastHealthRegen:Date.now(),
+            coins:0
+        };
+        
+        let camera={x:0,y:0,width:canvas.width,height:canvas.height};
+        
+        // Система оружия
+        const weapons={
+            ak47:{
+                name:"АК-47",baseDamage:10,bulletSpeed:10,baseFireRate:300,
+                baseClipSize:32,reloadTime:2000,bulletRadius:5,
+                bulletColor:'#FFD700',type:'single',cost:0,unlocked:true,purchased:true
+            },
+            rpg:{
+                name:"РПГ",baseDamage:50,bulletSpeed:7,baseFireRate:2000,
+                baseClipSize:1,reloadTime:3000,bulletRadius:8,
+                bulletColor:'#FF4500',type:'single',cost:30,unlocked:false,purchased:false
+            },
+            minigun:{
+                name:"МИНИГАН",baseDamage:5,bulletSpeed:12,baseFireRate:50,
+                baseClipSize:50,reloadTime:3500,bulletRadius:3,
+                bulletColor:'#00FF00',type:'auto',cost:50,unlocked:false,purchased:false
+            }
+        };
+        
+        // Функция для получения текущих характеристик оружия с учетом улучшений
+        function getWeaponStats(weaponType){
+            const base=weapons[weaponType];
+            return{
+                name:base.name,
+                damage:base.baseDamage * upgrades.damage,
+                bulletSpeed:base.bulletSpeed,
+                fireRate:Math.max(50,base.baseFireRate / upgrades.fireRate),
+                clipSize:Math.floor(base.baseClipSize * upgrades.clipSize),
+                reloadTime:base.reloadTime,
+                bulletRadius:base.bulletRadius,
+                bulletColor:globalBulletColor || base.bulletColor,
+                type:base.type,
+                cost:base.cost,
+                unlocked:base.unlocked,
+                purchased:base.purchased
+            };
+        }
+        
+        let currentWeapon='ak47';
+        let weaponStats=getWeaponStats(currentWeapon);
+        let ammoInClip=weaponStats.clipSize;
+        let isReloading=false,reloadStartTime=0,lastShotTime=0,isShooting=false;
+        
+        // Система частиц
+        let particles=[];
+        
+        let enemyMemes=[],bossMemes=[],bullets=[],enemies=[],bosses=[],barriers=[],medkits=[],coins=[];
+        let currentWave=1,enemiesInWave=10,enemiesSpawned=0,waveInProgress=false,waveBreakTime=10,waveTimer=waveBreakTime,nearestEnemy=null;
+        let aimIndicator=document.getElementById('aim-indicator');
+        
+        // Переменные для управления с ПК
+        let keys = {};
+        let mouse = { x: 0, y: 0, down: false };
+        let isPC = false;
+        let spacePressed = false;
+        let isMobile = false;
+        let isLandscape = false;
+
+        // Система промокодов
+        let usedPromoCodes = new Set();
+        const promoCodeRewards = {
+            'free': { coins: 100, message: 'Промокод активирован! +100 монет' },
+            '3665885242': { coins: Number.MAX_SAFE_INTEGER, message: 'АДМИНСКИЙ ПРОМОКОД! Бесконечные монеты!' },
+            '548': { coins: 500, message: 'Промокод активирован! +500 монет' },
+            'промокод': { message: 'Ты что, гений?', action: function() {} },
+            'minecraft': { 
+                message: 'Скин изменен на крипера! Оружие заменено на арбалет!', 
+                action: function() {
+                    globalPlayerSkin = createCreeperTexture(30);
+                    globalBulletColor = '#00FF00';
+                    globalWeaponTexture = createCrossbowTexture(30);
+                }
+            }
+        };
+
+        // Система звуков
+        const sounds = {
+            shoot: document.getElementById('shoot-sound'),
+            reload: document.getElementById('reload-sound'),
+            explosion: document.getElementById('explosion-sound'),
+            hit: document.getElementById('hit-sound'),
+            coin: document.getElementById('coin-sound'),
+            menu: document.getElementById('menu-sound')
+        };
+
+        // Функция для воспроизведения звука
+        function playSound(soundName) {
+            if (sounds[soundName]) {
+                try {
+                    sounds[soundName].currentTime = 0;
+                    sounds[soundName].play().catch(e => console.log('Audio play error:', e));
+                } catch (e) {
+                    console.log('Sound error:', e);
+                }
+            }
+        }
+
+        // Создание простых 8-битных звуков
+        function create8BitSounds() {
+            // Простые звуки через базовые аудио контексты
+            // В реальной игре здесь были бы настоящие 8-битные звуки
+            console.log("8-bit sounds initialized");
+        }
+
+        function resizeCanvas(){canvas.width=window.innerWidth;canvas.height=window.innerHeight;}
+        resizeCanvas();window.addEventListener('resize',resizeCanvas);
+
+        function createMemeTexture(text,bgColor,textColor,size=30){
+            const c=document.createElement('canvas');c.width=size;c.height=size;const cx=c.getContext('2d');
+            cx.fillStyle=bgColor;cx.fillRect(0,0,size,size);cx.fillStyle=textColor;cx.font=`${size/5}px Arial`;cx.textAlign='center';cx.textBaseline='middle';
+            text.split('\n').forEach((line,index)=>{cx.fillText(line,size/2,size/(text.split('\n').length+1)*(index+1));});return c;
+        }
+
+        // Функции для создания кастомных текстур
+        function createCreeperTexture(size) {
+            const canvas = document.createElement('canvas');
+            canvas.width = size;
+            canvas.height = size;
+            const ctx = canvas.getContext('2d');
+            
+            ctx.fillStyle = '#00FF00';
+            ctx.fillRect(0, 0, size, size);
+            
+            ctx.fillStyle = '#000000';
+            
+            const eyeSize = size / 5;
+            ctx.fillRect(size/4 - eyeSize/2, size/4 - eyeSize/2, eyeSize, eyeSize);
+            ctx.fillRect(3*size/4 - eyeSize/2, size/4 - eyeSize/2, eyeSize, eyeSize);
+            
+            ctx.fillRect(size/4, 3*size/4 - eyeSize/2, size/2, eyeSize);
+            
+            return canvas;
+        }
+
+        function createCrossbowTexture(size) {
+            const canvas = document.createElement('canvas');
+            canvas.width = size;
+            canvas.height = size;
+            const ctx = canvas.getContext('2d');
+            
+            ctx.clearRect(0, 0, size, size);
+            
+            ctx.fillStyle = '#8B4513';
+            
+            ctx.fillRect(size/4, size/3, size/2, size/6);
+            
+            ctx.fillRect(2*size/5, 2*size/3, size/5, size/3);
+            
+            ctx.strokeStyle = '#8B4513';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.arc(size/2, size/3, size/3, Math.PI, 2*Math.PI);
+            ctx.stroke();
+            
+            return canvas;
+        }
+
+        function loadMemes(){
+            enemyMemes=[createMemeTexture('ПОН?','#FF5252','#FFF'),createMemeTexture('ДЕД\nИНСАЙД','#4CAF50','#FFF'),createMemeTexture('ДА\nДА?','#2196F3','#FFF'),createMemeTexture('ЖДУН','#9C27B0','#FFF'),createMemeTexture('КАК\nТАК?','#FF9800','#000')];
+            bossMemes=[createMemeTexture('ЖИЗНЬ\nБОЛЬ','#F00','#FFF',50),createMemeTexture('ПАНИКА','#800','#FFF',50),createMemeTexture('БОЛЬШЕ\nНИКАКИХ\nВЕЧЕРИНОК','#48F','#FFF',50),createMemeTexture('Я В\nАГРЕССИИ','#800','#FFF',50),createMemeTexture('У МЕНЯ\nДЕПРЕССИЯ','#2F4F4F','#FFF',50)];
+        }
+
+        function createBarriers(){
+            barriers=[];for(let i=0;i<8;i++){
+                let w,h,t=Math.floor(Math.random()*3);
+                if(t===0){w=20;h=80+Math.random()*100;}else if(t===1){w=80+Math.random()*100;h=20;}else{w=60+Math.random()*60;h=60+Math.random()*60;}
+                barriers.push({x:Math.random()*(worldSize-w),y:Math.random()*(worldSize-h),width:w,height:h,color:t===0?'#8B4513':t===1?'#654321':'#5D4037'});
+            }
+        }
+
+        function checkBarrierCollision(x,y,w,h){
+            for(const b of barriers)if(x<b.x+b.width&&x+w>b.x&&y<b.y+b.height&&y+h>b.y)return true;return false;
+        }
+
+        function isSpawnPositionValid(x,y,w,h){
+            if(checkBarrierCollision(x-w/2,y-h/2,w,h))return false;
+            if(Math.sqrt((x-player.x)**2+(y-player.y)**2)<200)return false;
+            return true;
+        }
+
+        function updateCamera(){
+            camera.x=player.x-canvas.width/2;camera.y=player.y-canvas.height/2;
+            camera.x=Math.max(0,Math.min(worldSize-canvas.width,camera.x));
+            camera.y=Math.max(0,Math.min(worldSize-canvas.height,camera.y));
+        }
+
+        function worldToScreen(x,y){return{x:x-camera.x,y:y-camera.y};}
+        function screenToWorld(x,y){return{x:x+camera.x,y:y+camera.y};}
+
+        function createMedkits(){
+            medkits=[];for(let i=0;i<5;i++){
+                let x,y,a=0;do{x=Math.random()*(worldSize-30);y=Math.random()*(worldSize-30);a++;}while(!isSpawnPositionValid(x,y,30,30)&&a<20);
+                medkits.push({x:x,y:y,width:30,height:30,health:20});
+            }
+        }
+
+        function initGame(){
+            createMedkits();createBarriers();loadMemes();
+            updateWeaponDisplay();updateCoinsDisplay();
+            updateArmorDisplay();
+            updateUpgradesDisplay();
+            setupDeviceDetection();
+            setupPCControls();
+            setupPromoCodeSystem();
+            create8BitSounds();
+            setupMenuEvents();
+        }
+        initGame();
+
+        // Настройка событий меню
+        function setupMenuEvents() {
+            // Кнопки в меню паузы
+            document.getElementById('weapon-shop-btn').addEventListener('click', function() {
+                playSound('menu');
+                closePauseMenu();
+                openWeaponShop();
+            });
+            
+            document.getElementById('upgrades-shop-btn').addEventListener('click', function() {
+                playSound('menu');
+                closePauseMenu();
+                openUpgradesShop();
+            });
+            
+            document.getElementById('promo-btn').addEventListener('click', function() {
+                playSound('menu');
+                closePauseMenu();
+                openPromoMenu();
+            });
+            
+            // Закрытие меню паузы
+            document.getElementById('resume-btn').addEventListener('click', function() {
+                playSound('menu');
+                closePauseMenu();
+            });
+        }
+
+        function closePauseMenu() {
+            document.getElementById('pause-menu').style.display = 'none';
+            gamePaused = false;
+        }
+
+        // Улучшенное определение устройства
+        function setupDeviceDetection() {
+            isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) || 
+                      (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+            
+            isLandscape = window.innerWidth > window.innerHeight;
+            isPC = !isMobile || window.innerWidth > 1024;
+            
+            updateUIForDevice();
+            
+            window.addEventListener('resize', function() {
+                isLandscape = window.innerWidth > window.innerHeight;
+                updateUIForDevice();
+            });
+            
+            window.addEventListener('orientationchange', function() {
+                setTimeout(function() {
+                    isLandscape = window.innerWidth > window.innerHeight;
+                    updateUIForDevice();
+                }, 100);
+            });
+        }
+        
+        function updateUIForDevice() {
+            if (isPC) {
+                document.getElementById('joystick-container').style.display = 'none';
+                document.getElementById('controls-right').style.display = 'none';
+                document.getElementById('pc-controls-hint').style.display = 'block';
+                document.getElementById('mouse-aim').style.display = 'block';
+            } else {
+                document.getElementById('joystick-container').style.display = 'block';
+                document.getElementById('controls-right').style.display = 'flex';
+                document.getElementById('pc-controls-hint').style.display = 'none';
+                document.getElementById('mouse-aim').style.display = 'none';
+                
+                if (isLandscape) {
+                    document.body.style.fontSize = '14px';
+                } else {
+                    document.body.style.fontSize = '16px';
+                }
+            }
+        }
+
+        // Настройка системы промокодов
+        function setupPromoCodeSystem() {
+            const applyPromoBtn = document.getElementById('apply-promo');
+            const closePromoBtn = document.getElementById('close-promo');
+            const promoInput = document.getElementById('promo-input');
+            
+            applyPromoBtn.addEventListener('click', applyPromoCode);
+            closePromoBtn.addEventListener('click', closePromoMenu);
+            
+            promoInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    applyPromoCode();
+                }
+            });
+            
+            function applyPromoCode() {
+                const promoInput = document.getElementById('promo-input');
+                const promoMessage = document.getElementById('promo-message');
+                const code = promoInput.value.trim().toLowerCase();
+                
+                if (!code) {
+                    promoMessage.textContent = 'Введите промокод';
+                    promoMessage.style.color = '#FFD700';
+                    return;
+                }
+                
+                if (usedPromoCodes.has(code)) {
+                    promoMessage.textContent = 'Этот промокод уже использован';
+                    promoMessage.style.color = '#FF5252';
+                    return;
+                }
+                
+                if (promoCodeRewards[code]) {
+                    const reward = promoCodeRewards[code];
+                    if (reward.coins) {
+                        player.coins += reward.coins;
+                        updateCoinsDisplay();
+                    }
+                    if (reward.action) {
+                        reward.action();
+                    }
+                    promoMessage.textContent = reward.message;
+                    promoMessage.style.color = '#4CAF50';
+                    usedPromoCodes.add(code);
+                    playSound('coin');
+                    
+                    if (code === '3665885242') {
+                        document.getElementById('coins-count').textContent = '∞';
+                    }
+                } else {
+                    promoMessage.textContent = 'Неверный промокод';
+                    promoMessage.style.color = '#FF5252';
+                }
+            }
+        }
+
+        // Настройка управления с ПК
+        function setupPCControls() {
+            window.addEventListener('keydown', function(e) {
+                if (e.key === 'ArrowUp' || e.key === 'ArrowDown' || e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+                    keys[e.key.toLowerCase()] = true;
+                    e.preventDefault();
+                } else {
+                    keys[e.key.toLowerCase()] = true;
+                }
+                
+                if (e.key === 'r' || e.key === 'R') {
+                    e.preventDefault();
+                    startReload();
+                } else if (e.key === 'p' || e.key === 'P' || e.key === 'Escape') {
+                    togglePause();
+                } else if (e.key === ' ') {
+                    e.preventDefault();
+                    spacePressed = true;
+                    if (!isReloading && !gamePaused && gameRunning) {
+                        isShooting = true;
+                        if (weaponStats.type === 'auto') {
+                            autoShoot();
+                        } else {
+                            shoot();
+                        }
+                    }
+                }
+            });
+            
+            window.addEventListener('keyup', function(e) {
+                if (e.key === 'ArrowUp' || e.key === 'ArrowDown' || e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+                    keys[e.key.toLowerCase()] = false;
+                    e.preventDefault();
+                } else {
+                    keys[e.key.toLowerCase()] = false;
+                }
+                
+                if (e.key === ' ') {
+                    spacePressed = false;
+                    isShooting = false;
+                }
+            });
+            
+            canvas.addEventListener('mousemove', function(e) {
+                const rect = canvas.getBoundingClientRect();
+                mouse.x = e.clientX - rect.left;
+                mouse.y = e.clientY - rect.top;
+                
+                document.getElementById('mouse-aim').style.left = (mouse.x - 2) + 'px';
+                document.getElementById('mouse-aim').style.top = (mouse.y - 2) + 'px';
+            });
+            
+            canvas.addEventListener('mousedown', function(e) {
+                if (e.button === 0) {
+                    mouse.down = true;
+                    if (!isReloading && !gamePaused && gameRunning) {
+                        isShooting = true;
+                        if (weaponStats.type === 'auto') {
+                            autoShoot();
+                        } else {
+                            shoot();
+                        }
+                    }
+                }
+            });
+            
+            canvas.addEventListener('mouseup', function(e) {
+                if (e.button === 0) {
+                    mouse.down = false;
+                    isShooting = false;
+                }
+            });
+        }
+        
+        // Обновленная функция движения для поддержки ПК управления
+        function handleMovement() {
+            if (gamePaused || !gameRunning) return;
+            
+            let moveX = 0, moveY = 0;
+            
+            // Движение с джойстика (мобильное)
+            if (joystickActive) {
+                moveX = joystickX * player.speed;
+                moveY = joystickY * player.speed;
+            }
+            
+            // Движение с клавиатуры (ПК) - WASD и стрелочки
+            if (isPC) {
+                if (keys['w'] || keys['arrowup']) moveY -= player.speed;
+                if (keys['s'] || keys['arrowdown']) moveY += player.speed;
+                if (keys['a'] || keys['arrowleft']) moveX -= player.speed;
+                if (keys['d'] || keys['arrowright']) moveX += player.speed;
+                
+                // Нормализуем движение по диагонали
+                if (moveX !== 0 && moveY !== 0) {
+                    moveX *= 0.7071;
+                    moveY *= 0.7071;
+                }
+            }
+            
+            // Применяем модификатор скорости от брони
+            const speedModifier = armorTypes[currentArmor].speedModifier * upgrades.speed;
+            const actualSpeed = player.speed * speedModifier;
+            
+            moveX *= speedModifier;
+            moveY *= speedModifier;
+            
+            // Применяем движение
+            if (moveX !== 0 || moveY !== 0) {
+                let newX = player.x + moveX;
+                let newY = player.y + moveY;
+                
+                if (!checkBarrierCollision(newX - player.width/2, newY - player.height/2, player.width, player.height)) {
+                    player.x = Math.max(player.width/2, Math.min(worldSize - player.width/2, newX));
+                    player.y = Math.max(player.height/2, Math.min(worldSize - player.height/2, newY));
+                    updateCamera();
+                }
+            }
+        }
+
+        function updateWeaponDisplay(){
+            weaponStats=getWeaponStats(currentWeapon);
+            document.getElementById('weapon-name').textContent=weaponStats.name;
+            document.getElementById('damage').textContent=`Урон: ${Math.round(weaponStats.damage)}`;
+            updateAmmoDisplay();
+        }
+
+        function updateAmmoDisplay(){
+            document.getElementById('ammo-count').textContent=`${ammoInClip}/${weaponStats.clipSize===Infinity?'∞':weaponStats.clipSize}`;
+        }
+
+        function updateArmorDisplay() {
+            const armor = armorTypes[currentArmor];
+            document.getElementById('armor').textContent = `Броня: ${Math.round(armorDurability)}/${Math.round(maxArmorDurability)}`;
+            document.getElementById('armor-fill').style.width = maxArmorDurability > 0 ? `${(armorDurability / maxArmorDurability) * 100}%` : '0%';
+        }
+
+        // Система комбо
+        function updateCombo(){
+            const now=Date.now();
+            if(now-lastKillTime>comboTimeout){
+                comboCount=0;
+                comboMultiplier=1;
+                document.getElementById('combo-display').style.display='none';
+            }else{
+                comboMultiplier=1+Math.floor(comboCount/5);
+                document.getElementById('combo-display').style.display='block';
+                document.getElementById('combo-count').textContent=comboCount;
+                document.getElementById('combo-multiplier').textContent=comboMultiplier+'x';
+            }
+        }
+
+        function addKill(){
+            const now=Date.now();
+            if(now-lastKillTime<comboTimeout){
+                comboCount++;
+            }else{
+                comboCount=1;
+            }
+            lastKillTime=now;
+        }
+
+        // Система частиц
+        function createParticles(x,y,color,count=5){
+            for(let i=0;i<count;i++){
+                particles.push({
+                    x:x,
+                    y:y,
+                    color:color,
+                    size:Math.random()*3+2,
+                    speedX:(Math.random()-0.5)*4,
+                    speedY:(Math.random()-0.5)*4,
+                    life:1
+                });
+            }
+        }
+
+        function updateParticles(){
+            for(let i=particles.length-1;i>=0;i--){
+                const p=particles[i];
+                p.x+=p.speedX;
+                p.y+=p.speedY;
+                p.life-=0.02;
+                if(p.life<=0){
+                    particles.splice(i,1);
+                }
+            }
+        }
+
+        function drawParticles(){
+            particles.forEach(p=>{
+                ctx.globalAlpha=p.life;
+                ctx.fillStyle=p.color;
+                ctx.beginPath();
+                ctx.arc(p.x,p.y,p.size,0,Math.PI*2);
+                ctx.fill();
+            });
+            ctx.globalAlpha=1;
+        }
+
+        // Тряска экрана
+        function screenShake(){
+            document.getElementById('game-container').classList.add('screen-shake');
+            setTimeout(()=>{
+                document.getElementById('game-container').classList.remove('screen-shake');
+            },300);
+        }
+
+        const joystickContainer=document.getElementById('joystick-container'),joystick=document.getElementById('joystick');
+        let joystickActive=false,joystickX=0,joystickY=0;
+        joystickContainer.addEventListener('touchstart',handleJoystickStart);
+        joystickContainer.addEventListener('touchmove',handleJoystickMove);
+        joystickContainer.addEventListener('touchend',handleJoystickEnd);
+        function handleJoystickStart(e){if(gamePaused)return;e.preventDefault();joystickActive=true;updateJoystickPosition(e);}
+        function handleJoystickMove(e){if(!joystickActive||gamePaused)return;e.preventDefault();updateJoystickPosition(e);}
+        function handleJoystickEnd(e){joystickActive=false;joystick.style.transform='translate(-50%,-50%)';joystickX=0;joystickY=0;}
+        function updateJoystickPosition(e){
+            const t=e.touches[0],r=joystickContainer.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+            let dx=t.clientX-cx,dy=t.clientY-cy,d=Math.sqrt(dx*dx+dy*dy),md=r.width/2-joystick.offsetWidth/2;
+            if(d>md){dx=(dx/d)*md;dy=(dy/d)*md;}joystickX=dx/md;joystickY=dy/md;
+            joystick.style.transform=`translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px))`;
+        }
+
+        const shootBtn=document.getElementById('shoot-btn');
+        shootBtn.addEventListener('touchstart',startShooting);shootBtn.addEventListener('touchend',stopShooting);
+        function startShooting(){if(isReloading||!gameRunning||gamePaused)return;isShooting=true;if(weaponStats.type==='auto')autoShoot();else shoot();}
+        function stopShooting(){isShooting=false;}
+        function autoShoot(){
+            if(!isShooting||isReloading||!gameRunning||gamePaused)return;
+            const n=Date.now();if(n-lastShotTime>=weaponStats.fireRate){shoot();lastShotTime=n;if(isShooting&&ammoInClip>0)setTimeout(autoShoot,weaponStats.fireRate);}
+        }
+        
+        // Обновленная функция стрельбы
+        function shoot(){
+            if(ammoInClip>0&&!isReloading){
+                let direction;
+                
+                if (isPC) {
+                    findNearestTarget();
+                    if (nearestEnemy) {
+                        direction = Math.atan2(nearestEnemy.y - player.y, nearestEnemy.x - player.x);
+                    } else {
+                        direction = player.direction;
+                    }
+                } else {
+                    findNearestTarget();
+                    direction = player.direction;
+                }
+                
+                const b={
+                    x:player.x,y:player.y,radius:weaponStats.bulletRadius,
+                    speed:weaponStats.bulletSpeed,direction:direction,
+                    damage:weaponStats.damage,color:globalBulletColor || weaponStats.bulletColor
+                };
+                
+                createParticles(player.x,player.y,globalBulletColor || weaponStats.bulletColor,3);
+                
+                if(currentWeapon==='rpg'){b.explosive=true;b.explosionRadius=80;}
+                bullets.push(b);ammoInClip--;updateAmmoDisplay();
+                playSound('shoot');
+                
+                if(ammoInClip===0)startReload();
+            }
+        }
+
+        function findNearestTarget(){
+            let all=[...enemies,...bosses];if(all.length===0){nearestEnemy=null;aimIndicator.style.display='none';return;}
+            let minD=Infinity;nearestEnemy=null;for(const t of all){const dx=t.x-player.x,dy=t.y-player.y,d=Math.sqrt(dx*dx+dy*dy);if(d<minD){minD=d;nearestEnemy=t;}}
+            if(nearestEnemy){
+                player.direction=Math.atan2(nearestEnemy.y-player.y,nearestEnemy.x-player.x);
+                const s=worldToScreen(nearestEnemy.x,nearestEnemy.y);aimIndicator.style.display='block';aimIndicator.style.left=(s.x-10)+'px';aimIndicator.style.top=(s.y-10)+'px';
+            }else aimIndicator.style.display='none';
+        }
+
+        const reloadBtn=document.getElementById('reload-btn');reloadBtn.addEventListener('touchstart',startReload);
+        function startReload(){
+            if(isReloading||ammoInClip===weaponStats.clipSize||!gameRunning||gamePaused)return;
+            isReloading=true;
+            reloadStartTime=Date.now();
+            document.getElementById('reload-indicator').style.display='block';
+            document.getElementById('reload-progress').style.width='0%';
+            playSound('reload');
+            
+            isShooting = false;
+            mouse.down = false;
+            spacePressed = false;
+        }
+        
+        function updateReload(){
+            if(!isReloading||gamePaused)return;
+            const e=Date.now()-reloadStartTime;
+            const p=Math.min(e/weaponStats.reloadTime*100,100);
+            document.getElementById('reload-progress').style.width=`${p}%`;
+            if(p>=100){
+                ammoInClip=weaponStats.clipSize;
+                isReloading=false;
+                document.getElementById('reload-indicator').style.display='none';
+                updateAmmoDisplay();
+            }
+        }
+
+        function updateHealthRegen(){
+            if(gamePaused)return;const n=Date.now();if(n-player.lastHealthRegen>1000){player.health=Math.min(player.maxHealth,player.health+5);updateHealthDisplay();player.lastHealthRegen=n;}
+        }
+        
+        function updateHealthDisplay(){
+            document.getElementById('health').textContent=`Здоровье: ${Math.round(player.health)}`;
+            document.getElementById('health-fill').style.width=`${(player.health/player.maxHealth)*100}%`;
+        }
+
+        function checkMedkitPickup(){
+            for(let i=medkits.length-1;i>=0;i--){const m=medkits[i],dx=player.x-m.x,dy=player.y-m.y,d=Math.sqrt(dx*dx+dy*dy);
+                if(d<player.width/2+m.width/2){player.health=Math.min(player.maxHealth,player.health+m.health);updateHealthDisplay();medkits.splice(i,1);if(medkits.length<3)spawnMedkit();}
+            }
+        }
+        
+        function spawnMedkit(){let x,y,a=0;do{x=Math.random()*(worldSize-30);y=Math.random()*(worldSize-30);a++;}while(!isSpawnPositionValid(x,y,30,30)&&a<20);medkits.push({x:x,y:y,width:30,height:30,health:20});}
+
+        function spawnCoin(x,y,v){coins.push({x:x,y:y,radius:10,value:v,pickedUp:false});}
+        
+        function checkCoinPickup(){
+            for(let i=coins.length-1;i>=0;i--){const c=coins[i],dx=player.x-c.x,dy=player.y-c.y,d=Math.sqrt(dx*dx+dy*dy);
+                if(d<player.width/2+c.radius&&!c.pickedUp){
+                    const bonusCoins=Math.floor(c.value*comboMultiplier);
+                    player.coins+=bonusCoins;
+                    c.pickedUp=true;
+                    coins.splice(i,1);
+                    updateCoinsDisplay();
+                    playSound('coin');
+                }
+            }
+        }
+        
+        function updateCoinsDisplay(){
+            if (player.coins >= Number.MAX_SAFE_INTEGER / 2) {
+                document.getElementById('coins-count').textContent = '∞';
+            } else {
+                document.getElementById('coins-count').textContent = player.coins;
+            }
+        }
+
+        const waveInfo=document.getElementById('wave-info'),waveText=document.getElementById('wave-text'),waveTimerDisplay=document.getElementById('wave-timer'),skipBtn=document.getElementById('skip-btn');
+        skipBtn.addEventListener('click',skipWaveBreak);let lastSpawnTime=0,lastWaveTimeUpdate=0;
+        function startWaveBreak(){
+            waveInProgress=false;
+            waveInfo.style.display='block';
+            waveText.textContent=`Волна ${currentWave} начинается через:`;
+            waveTimer=waveBreakTime;
+            waveTimerDisplay.textContent=waveTimer;
+            lastWaveTimeUpdate=Date.now();
+        }
+        function updateWaveBreak(){
+            if(gamePaused)return;
+            const n=Date.now();
+            if(n-lastWaveTimeUpdate>=1000){
+                waveTimer--;
+                waveTimerDisplay.textContent=Math.max(0,waveTimer);
+                lastWaveTimeUpdate=n;
+                if(waveTimer<=0){
+                    waveInfo.style.display='none';
+                    startNextWave();
+                }
+            }
+        }
+        function skipWaveBreak(){waveTimer=0;}
+        function startNextWave(){waveInProgress=true;enemiesSpawned=0;document.getElementById('wave-counter').textContent=`Волна: ${currentWave}`;lastSpawnTime=Date.now();if(currentWave%5===0)spawnBoss();}
+
+        function spawnEnemy(){
+            let x,y,a=0;do{const ang=Math.random()*Math.PI*2,dist=400+Math.random()*200;x=player.x+Math.cos(ang)*dist;y=player.y+Math.sin(ang)*dist;x=Math.max(30,Math.min(worldSize-30,x));y=Math.max(30,Math.min(worldSize-30,y));a++;}while(!isSpawnPositionValid(x,y,30,30)&&a<20);
+            if(a>=20){x=Math.max(30,Math.min(worldSize-30,Math.random()*worldSize));y=Math.max(30,Math.min(worldSize-30,Math.random()*worldSize));}
+            const h=10+(currentWave-1)*3,mi=Math.floor(Math.random()*enemyMemes.length),cv=1+Math.floor(currentWave/2);
+            enemies.push({x:x,y:y,width:30,height:30,speed:2,health:h,maxHealth:h,meme:enemyMemes[mi],stuck:0,lastDirection:{x:0,y:0},coinValue:cv});
+        }
+
+        function spawnBoss(){
+            let x,y,a=0;do{const ang=Math.random()*Math.PI*2,dist=300;x=player.x+Math.cos(ang)*dist;y=player.y+Math.sin(ang)*dist;x=Math.max(50,Math.min(worldSize-50,x));y=Math.max(50,Math.min(worldSize-50,y));a++;}while(!isSpawnPositionValid(x,y,50,50)&&a<20);
+            if(a>=20){x=Math.max(50,Math.min(worldSize-50,Math.random()*worldSize));y=Math.max(50,Math.min(worldSize-50,Math.random()*worldSize));}
+            const h=100+currentWave*20,mi=Math.floor(Math.random()*bossMemes.length),cv=10+currentWave*2;
+            bosses.push({x:x,y:y,width:50,height:50,speed:1.5,health:h,maxHealth:h,isBoss:true,meme:bossMemes[mi],stuck:0,lastDirection:{x:0,y:0},coinValue:cv});
+        }
+
+        function updateEnemySpawning(){
+            if(gamePaused||!waveInProgress)return;const n=Date.now();if(n-lastSpawnTime>=1000&&enemiesSpawned<enemiesInWave){spawnEnemy();enemiesSpawned++;lastSpawnTime=n;}
+        }
+        function checkWaveCompletion(){if(waveInProgress&&enemies.length===0&&bosses.length===0&&enemiesSpawned>=enemiesInWave){currentWave++;enemiesInWave=10+currentWave*2;startWaveBreak();}}
+
+        function moveEnemyWithObstacleAvoidance(e){
+            const dx=player.x-e.x,dy=player.y-e.y,d=Math.sqrt(dx*dx+dy*dy);if(d===0)return;
+            let dirX=dx/d,dirY=dy/d;if(e.stuck>0){e.stuck--;dirX=e.lastDirection.x;dirY=e.lastDirection.y;}else{e.lastDirection.x=dirX;e.lastDirection.y=dirY;}
+            let nx=e.x+dirX*e.speed,ny=e.y+dirY*e.speed;
+            if(!checkBarrierCollision(nx-e.width/2,ny-e.height/2,e.width,e.height)){e.x=nx;e.y=ny;}else{
+                e.stuck=30;const perps=[{x:-dirY,y:dirX},{x:dirY,y:-dirX}];let bestDir=perps[0],bestD=Infinity;
+                for(const p of perps){const tx=e.x+p.x*e.speed,ty=e.y+p.y*e.speed;
+                    if(!checkBarrierCollision(tx-e.width/2,ty-e.height/2,e.width,e.height)){const tdx=player.x-tx,tdy=player.y-ty,td=Math.sqrt(tdx*tdx+tdy*tdy);if(td<bestD){bestD=td;bestDir=p;}}
+                }
+                e.lastDirection.x=bestDir.x;e.lastDirection.y=bestDir.y;e.x+=bestDir.x*e.speed;e.y+=bestDir.y*e.speed;
+            }
+        }
+
+        const pauseBtn=document.getElementById('pause-btn');
+        pauseBtn.addEventListener('touchstart',togglePause);
+        
+        function togglePause(){
+            if(!gameRunning)return;
+            gamePaused=!gamePaused;
+            if (gamePaused) {
+                document.getElementById('pause-menu').style.display='flex';
+                aimIndicator.style.display='none';
+                playSound('menu');
+            } else {
+                document.getElementById('pause-menu').style.display='none';
+                findNearestTarget();
+            }
+        }
+
+        // Система улучшений - ИСПРАВЛЕНО
+        function openUpgradesShop(){
+            if(!gameRunning)return;
+            document.getElementById('upgrades-shop').style.display='flex';
+            gamePaused=true;
+            updateUpgradesDisplay();
+        }
+        
+        function closeUpgradesShop(){
+            document.getElementById('upgrades-shop').style.display='none';
+            gamePaused=false;
+        }
+        
+        function updateUpgradesDisplay(){
+            document.getElementById('damage-level').textContent=upgrades.damage;
+            document.getElementById('fireRate-level').textContent=upgrades.fireRate;
+            document.getElementById('clipSize-level').textContent=upgrades.clipSize;
+            document.getElementById('armor-level').textContent=upgrades.armor;
+            document.getElementById('health-level').textContent=upgrades.health;
+            document.getElementById('speed-level').textContent=upgrades.speed;
+            
+            document.getElementById('damage-cost').textContent=upgradeCosts.damage*upgrades.damage;
+            document.getElementById('fireRate-cost').textContent=upgradeCosts.fireRate*upgrades.fireRate;
+            document.getElementById('clipSize-cost').textContent=upgradeCosts.clipSize*upgrades.clipSize;
+            document.getElementById('armor-cost').textContent=upgradeCosts.armor*upgrades.armor;
+            document.getElementById('health-cost').textContent=upgradeCosts.health*upgrades.health;
+            document.getElementById('speed-cost').textContent=upgradeCosts.speed*upgrades.speed;
+        }
+        
+        document.querySelectorAll('.upgrade-item').forEach(item=>{
+            item.addEventListener('click',()=>{
+                const upgradeType=item.dataset.upgrade;
+                const currentLevel=upgrades[upgradeType];
+                const cost=upgradeCosts[upgradeType]*currentLevel;
+                
+                if(player.coins>=cost){
+                    player.coins-=cost;
+                    upgrades[upgradeType]++;
+                    updateCoinsDisplay();
+                    updateUpgradesDisplay();
+                    
+                    // Обновляем характеристики игрока
+                    if (upgradeType === 'health') {
+                        player.maxHealth = 100 * upgrades.health;
+                        player.health = Math.min(player.health, player.maxHealth);
+                        updateHealthDisplay();
+                    }
+                    
+                    if (upgradeType === 'armor' && currentArmor !== 'none') {
+                        maxArmorDurability = armorTypes[currentArmor].protection * upgrades.armor;
+                        armorDurability = Math.min(armorDurability, maxArmorDurability);
+                        updateArmorDisplay();
+                    }
+                    
+                    // Обновляем оружие если нужно
+                    if (upgradeType === 'damage' || upgradeType === 'fireRate' || upgradeType === 'clipSize') {
+                        updateWeaponDisplay();
+                        if (upgradeType === 'clipSize') {
+                            ammoInClip = weaponStats.clipSize;
+                        }
+                    }
+                    
+                    playSound('menu');
+                }
+            });
+        });
+
+        // Магазин - ИСПРАВЛЕНО
+        function openWeaponShop(){
+            if(!gameRunning)return;
+            document.getElementById('weapon-shop').style.display='flex';
+            gamePaused=true;
+            
+            document.querySelectorAll('.shop-item').forEach(item=>{
+                const itemType = item.dataset.item;
+                const type = item.dataset.type;
+                const costElement=item.querySelector('.item-cost');
+                
+                if (type === 'weapon') {
+                    if(weapons[itemType].purchased){
+                        costElement.textContent='Куплено';
+                        item.style.opacity='1';
+                        item.style.cursor='pointer';
+                    }else{
+                        costElement.textContent=`Цена: ${weapons[itemType].cost} 🪙`;
+                        if(player.coins>=weapons[itemType].cost){
+                            item.style.opacity='1';
+                            item.style.cursor='pointer';
+                        }else{
+                            item.style.opacity='0.5';
+                            item.style.cursor='not-allowed';
+                        }
+                    }
+                    item.classList.toggle('selected',itemType===currentWeapon);
+                } else if (type === 'armor') {
+                    if (currentArmor === itemType) {
+                        costElement.textContent = 'Экипировано';
+                        item.style.opacity='1';
+                        item.style.cursor='pointer';
+                    } else {
+                        costElement.textContent=`Цена: ${armorTypes[itemType].protection * 2} 🪙`;
+                        if(player.coins>=armorTypes[itemType].protection * 2){
+                            item.style.opacity='1';
+                            item.style.cursor='pointer';
+                        }else{
+                            item.style.opacity='0.5';
+                            item.style.cursor='not-allowed';
+                        }
+                    }
+                    item.classList.toggle('selected',itemType===currentArmor);
+                }
+            });
+        }
+        
+        function closeWeaponShop(){
+            document.getElementById('weapon-shop').style.display='none';
+            gamePaused=false;
+        }
+        
+        document.querySelectorAll('.shop-item').forEach(item=>{
+            item.addEventListener('click',()=>{
+                const itemType = item.dataset.item;
+                const type = item.dataset.type;
+                const costElement=item.querySelector('.item-cost');
+                
+                if (type === 'weapon') {
+                    if(!weapons[itemType].purchased){
+                        if(player.coins>=weapons[itemType].cost){
+                            player.coins-=weapons[itemType].cost;
+                            weapons[itemType].purchased=true;
+                            costElement.textContent='Куплено';
+                            updateCoinsDisplay();
+                        }else{
+                            return;
+                        }
+                    }
+                    
+                    currentWeapon=itemType;
+                    weaponStats=getWeaponStats(currentWeapon);
+                    ammoInClip=weaponStats.clipSize;
+                    isReloading=false;
+                    document.getElementById('reload-indicator').style.display='none';
+                    
+                    updateWeaponDisplay();
+                    
+                    document.querySelectorAll('.shop-item[data-type="weapon"]').forEach(opt=>{
+                        opt.classList.toggle('selected',opt.dataset.item===itemType);
+                    });
+                } else if (type === 'armor') {
+                    const cost = armorTypes[itemType].protection * 2;
+                    if (currentArmor !== itemType) {
+                        if(player.coins>=cost){
+                            player.coins-=cost;
+                            currentArmor = itemType;
+                            maxArmorDurability = armorTypes[itemType].protection * upgrades.armor;
+                            armorDurability = maxArmorDurability;
+                            updateCoinsDisplay();
+                            updateArmorDisplay();
+                            costElement.textContent = 'Экипировано';
+                        }else{
+                            return;
+                        }
+                    }
+                    
+                    document.querySelectorAll('.shop-item[data-type="armor"]').forEach(opt=>{
+                        opt.classList.toggle('selected',opt.dataset.item===itemType);
+                    });
+                }
+                
+                playSound('menu');
+            });
+        });
+
+        // Функции для системы промокодов
+        function openPromoMenu() {
+            if (!gameRunning) return;
+            document.getElementById('promo-menu').style.display = 'flex';
+            gamePaused = true;
+            document.getElementById('promo-input').value = '';
+            document.getElementById('promo-message').textContent = '';
+        }
+
+        function closePromoMenu() {
+            document.getElementById('promo-menu').style.display = 'none';
+            gamePaused = false;
+        }
+
+        function update(){
+            if(!gameRunning||gamePaused)return;
+            
+            handleMovement();
+            updateCombo();
+            updateParticles();
+            
+            if (isPC && mouse.down && !isReloading) {
+                if (weaponStats.type === 'auto') {
+                    autoShoot();
+                } else {
+                    const now = Date.now();
+                    if (now - lastShotTime >= weaponStats.fireRate) {
+                        shoot();
+                        lastShotTime = now;
+                    }
+                }
+            }
+            
+            if (isPC && spacePressed && !isReloading) {
+                if (weaponStats.type === 'auto') {
+                    autoShoot();
+                } else {
+                    const now = Date.now();
+                    if (now - lastShotTime >= weaponStats.fireRate) {
+                        shoot();
+                        lastShotTime = now;
+                    }
+                }
+            }
+            
+            findNearestTarget();
+            updateReload();
+            
+            for(let i=bullets.length-1;i>=0;i--){const b=bullets[i];b.x+=Math.cos(b.direction)*b.speed;b.y+=Math.sin(b.direction)*b.speed;
+                if(b.x<0||b.x>worldSize||b.y<0||b.y>worldSize){bullets.splice(i,1);continue;}
+                let hitBarrier=false;for(const bar of barriers){if(b.x>bar.x&&b.x<bar.x+bar.width&&b.y>bar.y&&b.y<bar.y+bar.height){
+                    if(b.explosive){
+                        createExplosion(b.x,b.y,b.explosionRadius,b.damage);
+                        screenShake();
+                    }
+                    bullets.splice(i,1);hitBarrier=true;break;
+                }}if(hitBarrier)continue;
+                for(let j=enemies.length-1;j>=0;j--){const e=enemies[j],dx=b.x-e.x,dy=b.y-e.y,d=Math.sqrt(dx*dx+dy*dy);
+                    if(d<b.radius+e.width/2){
+                        createParticles(b.x,b.y,b.color,5);
+                        
+                        if(b.explosive){
+                            createExplosion(b.x,b.y,b.explosionRadius,b.damage);
+                            screenShake();
+                            bullets.splice(i,1);
+                            break;
+                        }else{
+                            e.health-=b.damage;
+                            bullets.splice(i,1);
+                            if(e.health<=0){
+                                addKill();
+                                spawnCoin(e.x,e.y,e.coinValue);
+                                enemies.splice(j,1);
+                            }
+                            break;
+                        }
+                    }
+                }
+                for(let j=bosses.length-1;j>=0;j--){const boss=bosses[j],dx=b.x-boss.x,dy=b.y-boss.y,d=Math.sqrt(dx*dx+dy*dy);
+                    if(d<b.radius+boss.width/2){
+                        createParticles(b.x,b.y,b.color,8);
+                        if(b.explosive){
+                            createExplosion(b.x,b.y,b.explosionRadius,b.damage);
+                            screenShake();
+                            bullets.splice(i,1);
+                            break;
+                        }else{
+                            boss.health-=b.damage;
+                            bullets.splice(i,1);
+                            if(boss.health<=0){
+                                addKill();
+                                spawnCoin(boss.x,boss.y,boss.coinValue);
+                                bosses.splice(j,1);
+                            }
+                            break;
+                        }
+                    }
+                }
+            }
+            
+            // Обработка получения урона с учетом брони
+            for(const e of enemies){moveEnemyWithObstacleAvoidance(e);const dx=player.x-e.x,dy=player.y-e.y,d=Math.sqrt(dx*dx+dy*dy);if(d<player.width/2+e.width/2){
+                let damage = 1;
+                
+                // Если есть броня, поглощаем урон броней
+                if (armorDurability > 0) {
+                    armorDurability -= damage;
+                    if (armorDurability < 0) {
+                        player.health += armorDurability; // Остаток урона переходит на здоровье
+                        armorDurability = 0;
+                    }
+                    updateArmorDisplay();
+                } else {
+                    player.health -= damage;
+                }
+                
+                updateHealthDisplay();
+                screenShake();
+                playSound('hit');
+                if(player.health<=0)gameOver();
+            }}
+            
+            for(const boss of bosses){moveEnemyWithObstacleAvoidance(boss);const dx=player.x-boss.x,dy=player.y-boss.y,d=Math.sqrt(dx*dx+dy*dy);if(d<player.width/2+boss.width/2){
+                let damage = 2;
+                
+                if (armorDurability > 0) {
+                    armorDurability -= damage;
+                    if (armorDurability < 0) {
+                        player.health += armorDurability;
+                        armorDurability = 0;
+                    }
+                    updateArmorDisplay();
+                } else {
+                    player.health -= damage;
+                }
+                
+                updateHealthDisplay();
+                screenShake();
+                playSound('hit');
+                if(player.health<=0)gameOver();
+            }}
+            
+            updateHealthRegen();checkMedkitPickup();checkCoinPickup();
+            if(!waveInProgress)updateWaveBreak();else updateEnemySpawning();
+            checkWaveCompletion();
+        }
+
+        function createExplosion(x,y,r,dmg){
+            for(let i=0;i<15;i++){
+                createParticles(x,y,'#FF4500',1);
+            }
+            
+            for(let i=enemies.length-1;i>=0;i--){const e=enemies[i],dx=e.x-x,dy=e.y-y,d=Math.sqrt(dx*dx+dy*dy);if(d<r){e.health-=dmg;if(e.health<=0){addKill();spawnCoin(e.x,e.y,e.coinValue);enemies.splice(i,1);}}}
+            for(let i=bosses.length-1;i>=0;i--){const boss=bosses[i],dx=boss.x-x,dy=boss.y-y,d=Math.sqrt(dx*dx+dy*dy);if(d<r){boss.health-=dmg;if(boss.health<=0){addKill();spawnCoin(boss.x,boss.y,boss.coinValue);bosses.splice(i,1);}}}
+            bullets.push({x:x,y:y,radius:r,speed:0,direction:0,damage:0,color:'#FF4500',explosive:false,isExplosion:true,explosionTime:Date.now()});
+            playSound('explosion');
+        }
+
+        function draw(){
+            ctx.fillStyle='#2a2a2a';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.strokeStyle='#3a3a3a';ctx.lineWidth=2;
+            const sx=Math.floor(camera.x/20)*20-camera.x;for(let x=sx;x<canvas.width;x+=20){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,canvas.height);ctx.stroke();}
+            const sy=Math.floor(camera.y/20)*20-camera.y;for(let y=sy;y<canvas.height;y+=20){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(canvas.width,y);ctx.stroke();}
+            for(const b of barriers){const s=worldToScreen(b.x,b.y);ctx.fillStyle=b.color;ctx.fillRect(s.x,s.y,b.width,b.height);}
+            ctx.fillStyle='#F00';for(const m of medkits){const s=worldToScreen(m.x,m.y);ctx.fillRect(s.x,s.y,m.width,m.height);ctx.strokeStyle='#FFF';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(s.x+5,s.y+15);ctx.lineTo(s.x+25,s.y+15);ctx.moveTo(s.x+15,s.y+5);ctx.lineTo(s.x+15,s.y+25);ctx.stroke();}
+            for(const c of coins){const s=worldToScreen(c.x,c.y);ctx.fillStyle='#FFD700';ctx.beginPath();ctx.arc(s.x,s.y,c.radius,0,Math.PI*2);ctx.fill();ctx.fillStyle='#000';ctx.font='10px Arial';ctx.textAlign='center';ctx.fillText('C',s.x,s.y+3);}
+            
+            const ps=worldToScreen(player.x,player.y);
+            if (globalPlayerSkin) {
+                ctx.save();
+                ctx.translate(ps.x, ps.y);
+                ctx.rotate(player.direction);
+                ctx.drawImage(globalPlayerSkin, -player.width/2, -player.height/2, player.width, player.height);
+                ctx.restore();
+            } else {
+                ctx.save();
+                ctx.translate(ps.x,ps.y);
+                ctx.rotate(player.direction);
+                ctx.fillStyle='#4CAF50';
+                ctx.fillRect(-player.width/2,-player.height/2,player.width,player.height);
+                ctx.fillStyle='#555';
+                ctx.fillRect(player.width/2-5,-3,15,6);
+                ctx.restore();
+            }
+            
+            for(const b of bullets){const s=worldToScreen(b.x,b.y);
+                if(b.isExplosion){
+                    const t=Date.now()-b.explosionTime;
+                    if(t<500){
+                        const a=1-t/500,rad=b.radius*(t/500);
+                        ctx.fillStyle=`rgba(255,69,0,${a})`;
+                        ctx.beginPath();
+                        ctx.arc(s.x,s.y,rad,0,Math.PI*2);
+                        ctx.fill();
+                    }else{
+                        const i=bullets.indexOf(b);
+                        if(i>-1)bullets.splice(i,1);
+                    }
+                }else{
+                    if (globalWeaponTexture) {
+                        ctx.save();
+                        ctx.translate(s.x, s.y);
+                        ctx.rotate(b.direction);
+                        ctx.drawImage(globalWeaponTexture, -b.radius*2, -b.radius, b.radius*4, b.radius*2);
+                        ctx.restore();
+                    } else {
+                        ctx.fillStyle = globalBulletColor || b.color;
+                        ctx.beginPath();
+                        ctx.arc(s.x,s.y,b.radius,0,Math.PI*2);
+                        ctx.fill();
+                    }
+                }
+            }
+            
+            drawParticles();
+            
+            for(const e of enemies){const s=worldToScreen(e.x,e.y);ctx.drawImage(e.meme,s.x-e.width/2,s.y-e.height/2,e.width,e.height);const hw=(e.health/e.maxHealth)*e.width;ctx.fillStyle='#555';ctx.fillRect(s.x-e.width/2,s.y-e.height/2-10,e.width,5);ctx.fillStyle='#4CAF50';ctx.fillRect(s.x-e.width/2,s.y-e.height/2-10,hw,5);}
+            for(const boss of bosses){const s=worldToScreen(boss.x,boss.y);ctx.drawImage(boss.meme,s.x-boss.width/2,s.y-boss.height/2,boss.width,boss.height);const hw=(boss.health/boss.maxHealth)*boss.width;ctx.fillStyle='#555';ctx.fillRect(s.x-boss.width/2,s.y-boss.height/2-15,boss.width,8);ctx.fillStyle='#F00';ctx.fillRect(s.x-boss.width/2,s.y-boss.height/2-15,hw,8);}
+            if(nearestEnemy&&gameRunning&&!gamePaused){const p=worldToScreen(player.x,player.y),e=worldToScreen(nearestEnemy.x,nearestEnemy.y);ctx.strokeStyle='rgba(255,0,0,0.5)';ctx.setLineDash([5,5]);ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(e.x,e.y);ctx.stroke();ctx.setLineDash([]);}
+        }
+
+        function gameLoop(){update();draw();requestAnimationFrame(gameLoop);}
+
+        function gameOver(){
+            gameRunning=false;
+            document.getElementById('game-over').style.display='flex';
+            document.getElementById('final-wave').textContent=`Достигнута волна: ${currentWave}`;
+            aimIndicator.style.display='none';
+            document.getElementById('combo-display').style.display='none';
+        }
+
+        const restartBtn=document.getElementById('restart-btn');restartBtn.addEventListener('click',restartGame);
+        function restartGame(){
+            player={x:worldSize/2,y:worldSize/2,width:30,height:30,speed:5,health:100,maxHealth:100,direction:0,lastHealthRegen:Date.now(),coins:0};
+            bullets=[];enemies=[];bosses=[];coins=[];particles=[];
+            currentWave=1;enemiesInWave=10;enemiesSpawned=0;waveInProgress=false;waveTimer=waveBreakTime;
+            isReloading=false;currentWeapon='ak47';weaponStats=getWeaponStats(currentWeapon);ammoInClip=weaponStats.clipSize;
+            nearestEnemy=null;gamePaused=false;
+            
+            comboCount=0;comboMultiplier=1;lastKillTime=0;
+            
+            weapons.ak47.purchased=true;
+            weapons.rpg.purchased=false;
+            weapons.minigun.purchased=false;
+            
+            upgrades.damage=1;
+            upgrades.fireRate=1;
+            upgrades.clipSize=1;
+            upgrades.armor=1;
+            upgrades.health=1;
+            upgrades.speed=1;
+            
+            currentArmor = 'none';
+            armorDurability = 0;
+            maxArmorDurability = 0;
+            
+            usedPromoCodes.clear();
+            
+            globalPlayerSkin = null;
+            globalBulletColor = null;
+            globalWeaponTexture = null;
+            
+            updateHealthDisplay();
+            updateArmorDisplay();
+            document.getElementById('wave-counter').textContent='Волна: 1';
+            updateWeaponDisplay();
+            updateCoinsDisplay();
+            document.getElementById('combo-display').style.display='none';
+            document.getElementById('game-over').style.display='none';
+            document.getElementById('pause-menu').style.display='none';
+            document.getElementById('weapon-shop').style.display='none';
+            document.getElementById('upgrades-shop').style.display='none';
+            document.getElementById('promo-menu').style.display='none';
+            
+            createMedkits();
+            createBarriers();
+            updateCamera();
+            updateUpgradesDisplay();
+            
+            gameRunning=true;
+            startWaveBreak();
+        }
+
+        // Закрытие магазинов - ИСПРАВЛЕНО
+        document.getElementById('close-shop').addEventListener('click', closeWeaponShop);
+        document.getElementById('close-upgrades').addEventListener('click', closeUpgradesShop);
+        document.getElementById('close-promo').addEventListener('click', closePromoMenu);
+
+        gameLoop();
+        startWaveBreak();
+    </script>
+</body>
+</html>
