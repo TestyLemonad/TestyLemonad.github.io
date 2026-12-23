@@ -50,6 +50,17 @@ export class GameRenderer {
 
     this.camera = { x: WORLD_SIZE / 2, y: WORLD_SIZE / 2, zoom: 1 };
     this.shakeStrength = 0;
+    this._labelFontCache = new Map();
+    this._minimapTick = 0;
+  }
+
+  /** Позиция между прошлым и текущим фиксированным шагом — рендер не дёргается на высоких Гц. */
+  _interpX(entity, alpha) {
+    return alpha >= 1 || !Number.isFinite(entity.prevX) ? entity.x : entity.prevX + (entity.x - entity.prevX) * alpha;
+  }
+
+  _interpY(entity, alpha) {
+    return alpha >= 1 || !Number.isFinite(entity.prevY) ? entity.y : entity.prevY + (entity.y - entity.prevY) * alpha;
   }
 
   resize(touchMode = this.touchMode, sim = null) {
@@ -137,6 +148,7 @@ export class GameRenderer {
   render(sim, options = {}) {
     if (!this.ctx) return;
     const dt = clamp(Number(options.dt) || 1 / 60, 0.001, 0.1);
+    const alpha = clamp(Number(options.alpha ?? 1), 0, 1);
     const time = Number.isFinite(options.time) ? options.time : performance.now() / 1000;
     const touchMode = Boolean(options.touchMode);
     const shakeEnabled = options.shakeEnabled !== false;
@@ -192,7 +204,7 @@ export class GameRenderer {
     this._drawGroundEffectsAndTelegraphs(ctx, sim, view, time);
 
     for (const coin of sim.coinDrops) {
-      if (!coin.magnetized) this._drawCoin(ctx, coin, time);
+      if (!coin.magnetized) this._drawCoin(ctx, coin, time, alpha);
     }
     for (const medkit of sim.medkits) {
       if (medkit.x >= view.minX && medkit.x <= view.maxX && medkit.y >= view.minY && medkit.y <= view.maxY) {
@@ -201,13 +213,13 @@ export class GameRenderer {
     }
 
     this._drawBarriers(ctx, sim.barriers, view);
-    this._drawEnemies(ctx, sim.enemies, view, time);
-    this._drawPlayer(ctx, sim, time);
+    this._drawEnemies(ctx, sim.enemies, view, time, alpha);
+    this._drawPlayer(ctx, sim, time, alpha);
 
     for (const coin of sim.coinDrops) {
-      if (coin.magnetized) this._drawCoin(ctx, coin, time);
+      if (coin.magnetized) this._drawCoin(ctx, coin, time, alpha);
     }
-    this._drawProjectiles(ctx, sim, view);
+    this._drawProjectiles(ctx, sim, view, alpha);
     this._drawParticles(ctx, sim.particles, view);
 
     ctx.restore();
@@ -376,10 +388,10 @@ export class GameRenderer {
     }
   }
 
-  _drawCoin(ctx, coin, time) {
+  _drawCoin(ctx, coin, time, alpha = 1) {
     const bob = Math.sin(time * 7 + coin.id) * 1.3;
     ctx.save();
-    ctx.translate(coin.x, coin.y + bob);
+    ctx.translate(this._interpX(coin, alpha), this._interpY(coin, alpha) + bob);
     if (coin.magnetized) {
       ctx.fillStyle = 'rgba(255, 215, 0, 0.2)';
       ctx.beginPath();
@@ -475,15 +487,17 @@ export class GameRenderer {
     }
   }
 
-  _drawEnemies(ctx, enemies, view, time) {
+  _drawEnemies(ctx, enemies, view, time, alpha = 1) {
     for (const enemy of enemies) {
       if (enemy.dead) continue;
+      const ex = this._interpX(enemy, alpha);
+      const ey = this._interpY(enemy, alpha);
       const halfVisual = enemy.visualSize / 2;
       if (
-        enemy.x + halfVisual < view.minX ||
-        enemy.x - halfVisual > view.maxX ||
-        enemy.y + halfVisual < view.minY ||
-        enemy.y - halfVisual > view.maxY
+        ex + halfVisual < view.minX ||
+        ex - halfVisual > view.maxX ||
+        ey + halfVisual < view.minY ||
+        ey - halfVisual > view.maxY
       ) {
         continue;
       }
@@ -496,21 +510,21 @@ export class GameRenderer {
       // Тень на полу.
       ctx.fillStyle = 'rgba(0,0,0,0.34)';
       ctx.beginPath();
-      ctx.ellipse(enemy.x, enemy.y + halfVisual * 0.62, halfVisual * 0.76, halfVisual * 0.34, 0, 0, Math.PI * 2);
+      ctx.ellipse(ex, ey + halfVisual * 0.62, halfVisual * 0.76, halfVisual * 0.34, 0, 0, Math.PI * 2);
       ctx.fill();
 
       if (enemy.isBoss) {
         ctx.strokeStyle = `rgba(255, 196, 60, ${0.35 + Math.sin(time * 5 + enemy.phase) * 0.12})`;
         ctx.lineWidth = 3 / zoom;
         ctx.beginPath();
-        ctx.arc(enemy.x, enemy.y, enemy.visualSize * 0.58, 0, Math.PI * 2);
+        ctx.arc(ex, ey, enemy.visualSize * 0.58, 0, Math.PI * 2);
         ctx.stroke();
       }
 
       const tilt = Math.sin(time * (enemy.kind === 'runner' ? 10 : 4) + enemy.phase) * (enemy.kind === 'runner' ? 0.14 : 0.06);
       ctx.save();
       ctx.globalAlpha = spawnAlpha;
-      ctx.translate(enemy.x, enemy.y);
+      ctx.translate(ex, ey);
       ctx.rotate(tilt);
       const sprite = this.textures.getEnemySprite(enemy.kind, enemy.variant);
       ctx.drawImage(sprite, -halfVisual, -halfVisual, enemy.visualSize, enemy.visualSize);
@@ -529,8 +543,8 @@ export class GameRenderer {
         const widthScreen = enemy.isBoss ? 88 : clamp(enemy.visualSize * zoom * 0.74, 28, 62);
         const barWidth = widthScreen / zoom;
         const barHeight = 5.5 / zoom;
-        const barX = enemy.x - barWidth / 2;
-        const barY = enemy.y - halfVisual - 9 / zoom - barHeight;
+        const barX = ex - barWidth / 2;
+        const barY = ey - halfVisual - 9 / zoom - barHeight;
 
         ctx.fillStyle = 'rgba(12, 8, 8, 0.85)';
         ctx.fillRect(barX - 1 / zoom, barY - 1 / zoom, barWidth + 2 / zoom, barHeight + 2 / zoom);
@@ -546,32 +560,40 @@ export class GameRenderer {
     const boxHeightScreen = enemy.visualSize * (enemy.isBoss ? 0.56 : 0.58) * zoom;
     const textCenterY = (enemy.isBoss ? 0.045 : 0.035) * enemy.visualSize;
 
-    let fontScreenPx = fitLabelFontSize(
-      lines,
-      boxWidthScreen,
-      boxHeightScreen,
-      enemy.isBoss ? 21 : 17,
-      8,
-    );
+    // Размер шрифта зависит только от подписи, размера и зума: кэшируем, чтобы не
+    // гонять measureText по каждому врагу 60 раз в секунду.
+    const cacheKey = `${enemy.kind}|${lines.join('|')}|${Math.round(zoom * 100)}|${enemy.isBoss ? 1 : 0}`;
+    let fontScreenPx = this._labelFontCache.get(cacheKey);
+    if (fontScreenPx === undefined) {
+      fontScreenPx = fitLabelFontSize(
+        lines,
+        boxWidthScreen,
+        boxHeightScreen,
+        enemy.isBoss ? 21 : 17,
+        8,
+      );
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      for (let attempt = 0; attempt < 6; attempt += 1) {
+        ctx.font = `900 ${fontScreenPx / zoom}px Inter, system-ui, sans-serif`;
+        let widestScreen = 0;
+        for (const line of lines) {
+          widestScreen = Math.max(widestScreen, ctx.measureText(line).width * zoom);
+        }
+        const totalHeightScreen = lines.length * fontScreenPx * 1.06;
+        if ((widestScreen <= boxWidthScreen || fontScreenPx <= 7.5) && totalHeightScreen <= boxHeightScreen * 1.05) {
+          break;
+        }
+        const scaleWidth = widestScreen > boxWidthScreen ? boxWidthScreen / widestScreen : 1;
+        const scaleHeight = totalHeightScreen > boxHeightScreen ? boxHeightScreen / totalHeightScreen : 1;
+        fontScreenPx = Math.max(7.5, fontScreenPx * Math.min(scaleWidth, scaleHeight) * 0.96);
+      }
+      this._labelFontCache.set(cacheKey, fontScreenPx);
+    }
 
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.lineJoin = 'round';
-
-    for (let attempt = 0; attempt < 6; attempt += 1) {
-      ctx.font = `900 ${fontScreenPx / zoom}px Inter, system-ui, sans-serif`;
-      let widestScreen = 0;
-      for (const line of lines) {
-        widestScreen = Math.max(widestScreen, ctx.measureText(line).width * zoom);
-      }
-      const totalHeightScreen = lines.length * fontScreenPx * 1.06;
-      if ((widestScreen <= boxWidthScreen || fontScreenPx <= 7.5) && totalHeightScreen <= boxHeightScreen * 1.05) {
-        break;
-      }
-      const scaleWidth = widestScreen > boxWidthScreen ? boxWidthScreen / widestScreen : 1;
-      const scaleHeight = totalHeightScreen > boxHeightScreen ? boxHeightScreen / totalHeightScreen : 1;
-      fontScreenPx = Math.max(7.5, fontScreenPx * Math.min(scaleWidth, scaleHeight) * 0.96);
-    }
 
     const lineHeight = (fontScreenPx * 1.06) / zoom;
     const startY = textCenterY - ((lines.length - 1) * lineHeight) / 2;
@@ -586,15 +608,17 @@ export class GameRenderer {
     });
   }
 
-  _drawPlayer(ctx, sim, time) {
+  _drawPlayer(ctx, sim, time, alpha = 1) {
     const p = sim.player;
+    const px = this._interpX(p, alpha);
+    const py = this._interpY(p, alpha);
     const zoom = this.camera.zoom;
     const armor = sim.getEquippedArmor();
 
     ctx.save();
     ctx.fillStyle = 'rgba(0,0,0,0.38)';
     ctx.beginPath();
-    ctx.ellipse(p.x, p.y + p.radius * 0.8, p.radius * 1.1, p.radius * 0.5, 0, 0, Math.PI * 2);
+    ctx.ellipse(px, py + p.radius * 0.8, p.radius * 1.1, p.radius * 0.5, 0, 0, Math.PI * 2);
     ctx.fill();
 
     if (armor.current > 0.5) {
@@ -602,12 +626,12 @@ export class GameRenderer {
       ctx.strokeStyle = 'rgba(92, 200, 255, 0.2)';
       ctx.lineWidth = 5 / zoom;
       ctx.beginPath();
-      ctx.arc(p.x, p.y, p.radius + 9, 0, Math.PI * 2);
+      ctx.arc(px, py, p.radius + 9, 0, Math.PI * 2);
       ctx.stroke();
 
       ctx.strokeStyle = '#5cc8ff';
       ctx.beginPath();
-      ctx.arc(p.x, p.y, p.radius + 9, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * ratio);
+      ctx.arc(px, py, p.radius + 9, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * ratio);
       ctx.stroke();
     }
 
@@ -615,7 +639,7 @@ export class GameRenderer {
     ctx.globalAlpha = blink ? 0.62 : 1;
 
     ctx.save();
-    ctx.translate(p.x, p.y);
+    ctx.translate(px, py);
     ctx.rotate(p.direction);
 
     const bodyRadius = p.radius * 1.08;
@@ -751,13 +775,13 @@ export class GameRenderer {
     void zoom;
   }
 
-  _drawProjectiles(ctx, sim, view) {
+  _drawProjectiles(ctx, sim, view, alpha = 1) {
     const zoom = this.camera.zoom;
     for (const bullet of sim.bullets) {
       if (bullet.x < view.minX || bullet.x > view.maxX || bullet.y < view.minY || bullet.y > view.maxY) continue;
       const angle = Math.atan2(bullet.vy, bullet.vx);
       ctx.save();
-      ctx.translate(bullet.x, bullet.y);
+      ctx.translate(this._interpX(bullet, alpha), this._interpY(bullet, alpha));
       ctx.rotate(angle);
 
       if (bullet.type === 'rocket') {
@@ -822,7 +846,7 @@ export class GameRenderer {
     for (const bullet of sim.enemyBullets) {
       if (bullet.x < view.minX || bullet.x > view.maxX || bullet.y < view.minY || bullet.y > view.maxY) continue;
       ctx.save();
-      ctx.translate(bullet.x, bullet.y);
+      ctx.translate(this._interpX(bullet, alpha), this._interpY(bullet, alpha));
       ctx.fillStyle = 'rgba(255, 61, 113, 0.22)';
       ctx.beginPath();
       ctx.arc(0, 0, bullet.radius * 2.1, 0, Math.PI * 2);
@@ -934,6 +958,11 @@ export class GameRenderer {
   _drawMinimap(sim) {
     const ctx = this.minimapCtx;
     if (!ctx || !this.minimapCanvas || this.minimapCanvas.offsetParent === null) return;
+    // Мини-карта обновляется раз в два кадра — на глаз не дёргается, а работаCanvas вдвое меньше.
+    if (sim.status === 'running') {
+      this._minimapTick += 1;
+      if (this._minimapTick % 2 === 0) return;
+    }
     const cssW = this.minimapCanvas.clientWidth || this.minimapCssWidth || 128;
     const cssH = this.minimapCanvas.clientHeight || this.minimapCssHeight || 128;
     const scaleW = (this.minimapCanvas.width || cssW) / Math.max(1, cssW);

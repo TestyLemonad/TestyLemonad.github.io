@@ -1,5 +1,5 @@
 /**
- * DOM-интерфейс TShot: HUD, магазин (оружие / броня / прокачка), промокоды,
+ * DOM-интерфейс TShot: HUD, магазин (оружие / броня / прокачка), скины, ввод кода,
  * пауза, настройки, рекорды, модалки, подсказки и всплывающие цифры урона.
  * Никаких таймеров setTimeout/setInterval для игровых процессов: плашки волн и всплывающий текст
  * живут на игровом времени и поэтому честно замирают на паузе.
@@ -11,10 +11,15 @@ import {
   DIFFICULTIES,
   DIFFICULTY_ORDER,
   PLAYER,
+  SKINS,
+  SKIN_ORDER,
   UPGRADES,
   UPGRADE_ORDER,
   WEAPONS,
   WEAPON_ORDER,
+  getSkin,
+  starterWeaponForSkin,
+  weaponsForSkin,
 } from './config.mjs';
 import {
   getArmorMaxDurability,
@@ -81,6 +86,8 @@ function weaponIconSvg(id) {
     rpg: '<rect x="10" y="25" width="80" height="15" rx="4"/><path d="M90 23l18 9.5L90 42z"/><path d="M10 25L2 19v26l8-6z"/>',
     minigun: '<rect x="14" y="22" width="36" height="22" rx="4"/><rect x="50" y="25" width="52" height="5"/><rect x="50" y="31" width="52" height="5"/><rect x="50" y="37" width="52" height="5"/><rect x="24" y="44" width="12" height="12" rx="2"/>',
     crossbow: '<path d="M12 29h78v8H12z"/><path d="M52 10c28 4 28 40 0 48" fill="none" stroke="currentColor" stroke-width="8"/><path d="M62 15L10 33l52 15" fill="none" stroke="currentColor" stroke-width="2.5"/>',
+    slimegun: '<rect x="12" y="24" width="34" height="18" rx="8"/><rect x="44" y="28" width="56" height="6" rx="3"/><circle cx="90" cy="28" r="5" fill="#7cfc9a"/><circle cx="98" cy="34" r="4" fill="#7cfc9a"/>',
+    creeperBomb: '<rect x="8" y="26" width="76" height="14" rx="6"/><path d="M84 26l20 7-20 7z"/><path d="M16 26v-8h14v8" fill="none" stroke="currentColor" stroke-width="3"/>',
   };
   return `<svg viewBox="0 0 112 62" aria-hidden="true" focusable="false">${paths[id] || paths.ak47}</svg>`;
 }
@@ -151,6 +158,7 @@ export class GameUI {
       menu: el('menuScreen'),
       pause: el('pauseOverlay'),
       shop: el('shopModal'),
+      skins: el('skinModal'),
       promo: el('promoModal'),
       help: el('helpModal'),
       gameover: el('gameoverModal'),
@@ -158,7 +166,8 @@ export class GameUI {
 
     this.weaponSlotsContainer = el('weaponBar');
     this.weaponSlotNodes = new Map();
-    this._buildWeaponBar();
+    this._lastWeaponHudSig = null;
+    this._buildWeaponBar('default');
     this._bindButtons();
     this._bindShopDelegation();
     this._bindFormsAndSettings();
@@ -193,15 +202,16 @@ export class GameUI {
     this.difficultyChoice = DIFFICULTIES[difficultyId] ? difficultyId : 'normal';
     this.sim.startRun({
       difficultyId: this.difficultyChoice,
-      crossbowUnlocked: this.profile.crossbowUnlocked,
+      unlockedSkins: this.profile.unlockedSkins,
       skin: this.profile.skin,
     });
     this.screen = 'game';
     this.stack = [];
     this.shopTab = 'weapons';
     this.clearTransientEffects();
+    this._buildWeaponBar(sim.player.skin);
     this.renderShop(this.shopTab);
-    this.hudSkinButtonsSync();
+    this._syncSkinLabel();
     this.hooks.onInputReset?.();
     this.hooks.onCameraSnap?.();
     this.showWaveBanner(
@@ -218,6 +228,7 @@ export class GameUI {
     this.stack = [];
     this.sim.returnToMenu();
     this.sim.setPlayerSkin(this.profile.skin);
+    this._buildWeaponBar(this.sim.player.skin);
     this.clearTransientEffects();
     this.hooks.onInputReset?.();
     this.hooks.onCameraSnap?.();
@@ -240,6 +251,8 @@ export class GameUI {
     } else if (name === 'promo') {
       setText(el('promoFeedback'), '');
       el('promoFeedback').className = 'promo-feedback';
+    } else if (name === 'skins') {
+      this.renderSkins();
     } else if (name === 'pause') {
       this.renderPauseSummary();
       this.syncSettingsControls();
@@ -359,8 +372,8 @@ export class GameUI {
 
     click('startBtn', () => this.startRun(this.difficultyChoice));
     click('menuHelpBtn', () => this.pushOverlay('help'));
-    click('menuPromoBtn', () => this.pushOverlay('promo'));
-    click('menuSkinBtn', () => this._toggleSkinFromMenu());
+    click('menuCodeBtn', () => this.pushOverlay('promo'));
+    click('menuSkinBtn', () => this.pushOverlay('skins'));
 
     for (const btn of document.querySelectorAll('[data-difficulty]')) {
       btn.addEventListener('click', () => {
@@ -373,6 +386,9 @@ export class GameUI {
 
     // Пауза и HUD.
     click('pauseBtn', () => this.pushOverlay('pause'));
+    click('skinBtn', () => {
+      if (this.screen === 'game' && this.sim.status === 'running') this.pushOverlay('skins');
+    });
     click('shopBtn', () => {
       if (this.screen === 'game' && this.sim.status === 'running') this.pushOverlay('shop');
     });
@@ -397,11 +413,7 @@ export class GameUI {
         this.audio.play('ui');
       } else {
         const def = WEAPONS[id];
-        if (def.promoOnly) {
-          this.toast('Секретное оружие: открывается промокодом', 'info');
-        } else {
-          this.toast(`${def.name} стоит ${def.cost} монет — открываем магазин`, 'info');
-        }
+        this.toast(def.cost ? `${def.name} — ${def.cost} монет в магазине` : `${def.name} — в стартовом наборе скина`, 'info');
         this.pushOverlay('shop', { tab: 'weapons' });
       }
     });
@@ -412,14 +424,15 @@ export class GameUI {
       else this.replaceStack([]);
     });
     click('pauseShopBtn', () => this.pushOverlay('shop'));
-    click('pausePromoBtn', () => this.pushOverlay('promo'));
+    click('pauseSkinBtn', () => this.pushOverlay('skins'));
+    click('pauseCodeBtn', () => this.pushOverlay('promo'));
     click('pauseHelpBtn', () => this.pushOverlay('help'));
     click('restartBtn', () => this.startRun(this.sim.difficultyId));
     click('quitToMenuBtn', () => this.showMenu());
 
     // Шапки модалок и закрытие по клику на затемнение.
     click('closeShopBtn', () => this.popOverlay());
-    click('shopPromoBtn', () => this.pushOverlay('promo'));
+    click('closeSkinBtn', () => this.popOverlay());
     click('closePromoBtn', () => this.popOverlay());
     click('closeHelpBtn', () => this.popOverlay());
     click('helpOkBtn', () => this.popOverlay());
@@ -442,11 +455,18 @@ export class GameUI {
     for (const backdropHost of Object.values(this.overlays)) {
       backdropHost.addEventListener('pointerdown', (event) => {
         if (event.target === backdropHost && this.topOverlay) {
-          const closable = ['pause', 'shop', 'promo', 'help'].includes(this.topOverlay);
+          const closable = ['pause', 'shop', 'skins', 'promo', 'help'].includes(this.topOverlay);
           if (closable) this.popOverlay();
         }
       });
     }
+
+    el('skinGrid').addEventListener('click', (event) => {
+      const button = event.target.closest('button[data-skin]');
+      if (!button || button.disabled) return;
+      this.hooks.onUserGesture?.();
+      this._applySkin(button.dataset.skin);
+    });
 
     // Таблица лидеров/крестики-нолики ссылки не перехватываются JS — обычная навигация.
   }
@@ -493,26 +513,26 @@ export class GameUI {
       const feedback = el('promoFeedback');
 
       if (this.sim.status !== 'running') {
-        // Промокод из главного меню: minecraft открывает арбалет навсегда, остальные — в забеге.
+        // Вне забега код может только открыть скин — остальное работает в игре.
         const code = String(raw || '').trim().toLowerCase();
         if (code === 'minecraft') {
-          const firstTime = !this.profile.crossbowUnlocked;
+          const firstTime = !this.profile.unlockedSkins.includes('creeper');
+          this.sim.unlockSkin('creeper', { equip: true });
+          this.profile.unlockedSkins = [...this.sim.unlockedSkins];
           this.profile.crossbowUnlocked = true;
-          this.profile.skin = 'creeper';
+          this.profile.skin = this.sim.player.skin;
           this.hooks.onSaveProfile?.();
-          this.sim.profileCrossbowUnlocked = true;
-          this.sim.player.skin = 'creeper';
           feedback.textContent = firstTime
-            ? 'Арбалет крипера и скин открыты навсегда! В забеге арбалет уже будет в слоте 5.'
-            : 'Арбалет и скин крипера уже открыты — они ждут тебя в забеге!';
+            ? 'Готово! Скин «Крипер» и его оружие открыты и доступны в игре.'
+            : 'Скин «Крипер» уже открыт — он ждёт тебя в игре.';
           feedback.className = 'promo-feedback is-success';
           this.audio.play('buy');
           inputNode.value = '';
+          this._buildWeaponBar(this.sim.player.skin);
           this.renderMenuProfile();
           return;
         }
-        feedback.textContent =
-          'Коды на монеты и режим песочницы работают во время забега. Начни игру и открой промокод через паузу (Esc).';
+        feedback.textContent = 'Коды на монеты работают во время забега — начни игру и открой «Есть код?» в паузе.';
         feedback.className = 'promo-feedback is-info';
         this.audio.play('error');
         return;
@@ -524,10 +544,13 @@ export class GameUI {
       this.audio.play(result.ok ? 'buy' : 'error');
       if (result.ok) {
         inputNode.value = '';
-        if (result.crossbowUnlocked) {
+        if (result.skinUnlocked) {
+          this.profile.unlockedSkins = [...this.sim.unlockedSkins];
           this.profile.crossbowUnlocked = true;
-          this.profile.skin = 'creeper';
+          this.profile.skin = result.skinUnlocked;
           this.hooks.onSaveProfile?.();
+          this._buildWeaponBar(this.sim.player.skin);
+          this.renderShop(this.shopTab);
         }
         this.renderMenuProfile();
       }
@@ -622,17 +645,69 @@ export class GameUI {
     document.body.classList.toggle('touch-forbidden', settings.touchControls === 'off');
   }
 
-  _toggleSkinFromMenu() {
-    if (!this.profile.crossbowUnlocked) {
-      this.toast('Скин крипера открывается секретным промокодом — подсказка в окне ввода кода', 'info');
-      this.pushOverlay('promo');
-      return;
-    }
-    this.profile.skin = this.profile.skin === 'creeper' ? 'default' : 'creeper';
-    this.sim.player.skin = this.profile.skin;
+  /** Надевает открытый скин и перестраивает всё, что зависит от оружия скина. */
+  _applySkin(skinId) {
+    if (!this.sim.setPlayerSkin(skinId)) return;
+    this.profile.skin = skinId;
     this.hooks.onSaveProfile?.();
+    this._buildWeaponBar(this.sim.player.skin);
+    this.renderShop(this.shopTab);
+    this.renderSkins();
     this.renderMenuProfile();
+    this._syncSkinLabel();
     this.audio.play('ui');
+  }
+
+  /** Клавиша K: перебор открытых скинов. */
+  cycleSkin() {
+    if (this.sim.cycleSkin()) {
+      this.profile.skin = this.sim.player.skin;
+      this.hooks.onSaveProfile?.();
+      this._buildWeaponBar(this.sim.player.skin);
+      this.renderShop(this.shopTab);
+      this._syncSkinLabel();
+      this.audio.play('ui');
+    } else {
+      this.toast('Только один открытый скин', 'info');
+    }
+  }
+
+  renderSkins() {
+    const unlocked = new Set([...(this.profile.unlockedSkins || []), ...this.sim.unlockedSkins]);
+    const current = this.sim.player.skin;
+    const html = SKIN_ORDER.filter((id) => unlocked.has(id))
+      .map((id) => {
+        const def = SKINS[id];
+        const starter = WEAPONS[starterWeaponForSkin(id)];
+        const isCurrent = current === id;
+        return `
+        <article class="shop-item skin-card ${isCurrent ? 'is-equipped' : ''}">
+          <div class="shop-item-icon skin-swatch" style="--item-accent:${def.accent}" aria-hidden="true">
+            <span class="skin-swatch-dot"></span>
+          </div>
+          <div class="shop-item-body">
+            <div class="shop-item-head">
+              <h3>${escapeHtml(def.name)}</h3>
+              <span class="tag">${escapeHtml(weaponsForSkin(id).length)} оружия</span>
+            </div>
+            <p class="shop-item-desc">${escapeHtml(def.description)}</p>
+            <p class="shop-item-compare">Стартовое оружие: ${escapeHtml(starter.name)}</p>
+            <div class="shop-item-actions">
+              ${isCurrent
+                ? '<button type="button" class="btn btn-equipped" disabled>✓ Надето</button>'
+                : `<button type="button" class="btn btn-primary" data-skin="${id}">Надеть</button>`}
+            </div>
+          </div>
+        </article>`;
+      })
+      .join('');
+    el('skinGrid').innerHTML = `<div class="shop-grid">${html}</div>`;
+  }
+
+  _syncSkinLabel() {
+    const label = el('skinBtnLabel');
+    if (label) setText(label, `Скин: ${getSkin(this.sim.player.skin).shortName}`);
+    document.body.classList.toggle('has-creeper-skin', this.sim.player.skin === 'creeper');
   }
 
   _syncDifficultyCards() {
@@ -657,24 +732,9 @@ export class GameUI {
     }
 
     const skinBtn = el('menuSkinBtn');
-    if (this.profile.crossbowUnlocked) {
-      skinBtn.disabled = false;
-      setText(skinBtn, this.profile.skin === 'creeper' ? 'Скин: Крипер (сменить)' : 'Скин: Оператор (сменить)');
-    } else {
-      skinBtn.disabled = false;
-      setText(skinBtn, 'Секретный скин крипера');
-    }
-    setText(
-      el('menuArsenalNote'),
-      this.profile.crossbowUnlocked
-        ? 'Арбалет крипера открыт: слот 5 уже доступен с самого старта забега.'
-        : 'Секретный арбалет и скин крипера открываются промокодом',
-    );
-    this.hudSkinButtonsSync();
-  }
-
-  hudSkinButtonsSync() {
-    document.body.classList.toggle('has-crossbow-unlocked', this.profile.crossbowUnlocked);
+    skinBtn.disabled = false;
+    setText(skinBtn, `Скин: ${getSkin(this.profile.skin).shortName}`);
+    this._syncSkinLabel();
   }
 
   renderPauseSummary() {
@@ -737,39 +797,39 @@ export class GameUI {
   }
 
   _renderWeaponShop() {
+    const skinDef = getSkin(this.sim.player.skin);
     const currentStats = this.sim.getWeaponStats(this.sim.currentWeapon);
-    const html = WEAPON_ORDER.map((id) => {
-      const def = WEAPONS[id];
-      const stats = this.sim.getWeaponStats(id);
-      const owned = this.sim.ownedWeapons.has(id);
-      const equipped = this.sim.currentWeapon === id;
-      const volleyDamage = stats.damage * stats.pellets;
-      const dpsDiff =
-        !equipped && def.promoOnly === false
-          ? Math.round(((stats.cycleDps - currentStats.cycleDps) / Math.max(1, currentStats.cycleDps)) * 100)
-          : 0;
-      const compareLabel = equipped
-        ? 'Сейчас в руках'
-        : owned
-          ? `Сейчас в руках: ${WEAPONS[this.sim.currentWeapon].name}`
-          : def.promoOnly
-            ? 'Секретный дроп из промокода'
+    const html = weaponsForSkin(this.sim.player.skin)
+      .map((id) => {
+        const def = WEAPONS[id];
+        const stats = this.sim.getWeaponStats(id);
+        const owned = this.sim.ownedWeapons.has(id);
+        const equipped = this.sim.currentWeapon === id;
+        const volleyDamage = stats.damage * stats.pellets;
+        const dpsDiff =
+          !equipped && owned
+            ? Math.round(((stats.cycleDps - currentStats.cycleDps) / Math.max(1, currentStats.cycleDps)) * 100)
+            : 0;
+        const compareLabel = equipped
+          ? 'Сейчас в руках'
+          : owned
+            ? `Сейчас в руках: ${WEAPONS[this.sim.currentWeapon].name}`
             : `${stats.cycleDps >= currentStats.cycleDps ? '+' : ''}${dpsDiff}% циклового DPS к текущему`;
 
-      let buttonHtml = '';
-      if (equipped) {
-        buttonHtml = `<button type="button" class="btn btn-equipped" disabled>✓ Экипировано</button>`;
-      } else if (owned) {
-        buttonHtml = `<button type="button" class="btn btn-primary" data-action="weapon" data-id="${id}">Взять в руки</button>`;
-      } else if (def.promoOnly) {
-        buttonHtml = `<button type="button" class="btn btn-ghost" data-action="weapon" data-id="${id}">Только по коду</button>`;
-      } else {
-        const afford = this.sim.canAfford(def.cost);
-        buttonHtml = `<button type="button" class="btn ${afford ? 'btn-buy' : 'btn-disabled-look'}" data-action="weapon" data-id="${id}" aria-label="Купить ${escapeHtml(def.name)} за ${def.cost} монет">Купить · ${def.cost} ${ICON_COIN}</button>`;
-      }
+        let buttonHtml = '';
+        if (equipped) {
+          buttonHtml = `<button type="button" class="btn btn-equipped" disabled>✓ Экипировано</button>`;
+        } else if (owned) {
+          buttonHtml = `<button type="button" class="btn btn-primary" data-action="weapon" data-id="${id}">Взять в руки</button>`;
+        } else if (def.cost === null || def.cost === undefined) {
+          buttonHtml = `<button type="button" class="btn btn-ghost" disabled>В стартовом наборе</button>`;
+        } else {
+          const afford = this.sim.canAfford(def.cost);
+          buttonHtml = `<button type="button" class="btn ${afford ? 'btn-buy' : 'btn-disabled-look'}" data-action="weapon" data-id="${id}" aria-label="Купить ${escapeHtml(def.name)} за ${def.cost} монет">Купить · ${def.cost} ${ICON_COIN}</button>`;
+        }
 
-      return `
-        <article class="shop-item ${equipped ? 'is-equipped' : ''} ${!owned && def.promoOnly ? 'is-secret' : ''}">
+        return `
+        <article class="shop-item ${equipped ? 'is-equipped' : ''}">
           <div class="shop-item-icon" style="--item-accent:${def.color}">${weaponIconSvg(id)}</div>
           <div class="shop-item-body">
             <div class="shop-item-head">
@@ -787,9 +847,11 @@ export class GameUI {
             <div class="shop-item-actions">${buttonHtml}</div>
           </div>
         </article>`;
-    }).join('');
+      })
+      .join('');
 
-    el('shopPanelWeapons').innerHTML = `<div class="shop-grid">${html}</div>`;
+    el('shopPanelWeapons').innerHTML =
+      `<p class="shop-note-line">Оружие скина «${escapeHtml(skinDef.name)}» — чужое оружие скрыто.</p><div class="shop-grid">${html}</div>`;
   }
 
   _renderArmorShop() {
@@ -947,22 +1009,30 @@ export class GameUI {
       setBarScale(this.bossFill, boss.health / boss.maxHealth);
     }
 
-    // Оружие, слоты и перезарядка.
-    for (const [id, nodes] of this.weaponSlotNodes) {
-      const owned = sim.ownedWeapons.has(id);
-      const equipped = sim.currentWeapon === id;
-      nodes.button.classList.toggle('is-equipped', equipped);
-      nodes.button.classList.toggle('is-unowned', !owned);
-      nodes.button.classList.toggle('is-secret-locked', !owned && Boolean(WEAPONS[id].promoOnly));
-      nodes.button.setAttribute('aria-pressed', String(equipped));
-      const stats = sim.getWeaponStats(id);
-      const ammo = sim.ammo[id] ?? stats.clipSize;
-      setText(nodes.ammo, owned ? `${ammo}/${stats.clipSize}` : WEAPONS[id].promoOnly ? 'секр.' : String(WEAPONS[id].cost));
-      nodes.button.title = owned
-        ? `${WEAPONS[id].name} (${[...WEAPON_ORDER].indexOf(id) + 1})`
-        : WEAPONS[id].promoOnly
-          ? `${WEAPONS[id].name} — открывается промокодом`
+    // Оружие, слоты и перезарядка. Слоты пересобираются только при смене скина/патронов/владельца,
+    // а не каждый кадр — getWeaponStats не аллоцируется впустую 60 раз в секунду.
+    const weaponSig = [
+      sim.player.skin,
+      sim.currentWeapon,
+      [...sim.ownedWeapons].sort().join(','),
+      WEAPON_ORDER.map((id) => sim.ammo[id] ?? 0).join(','),
+      UPGRADE_ORDER.map((key) => sim.upgrades[key] || 0).join(','),
+    ].join('|');
+    if (weaponSig !== this._lastWeaponHudSig) {
+      this._lastWeaponHudSig = weaponSig;
+      for (const [id, nodes] of this.weaponSlotNodes) {
+        const owned = sim.ownedWeapons.has(id);
+        const equipped = sim.currentWeapon === id;
+        nodes.button.classList.toggle('is-equipped', equipped);
+        nodes.button.classList.toggle('is-unowned', !owned);
+        nodes.button.setAttribute('aria-pressed', String(equipped));
+        const stats = sim.getWeaponStats(id);
+        const ammo = sim.ammo[id] ?? stats.clipSize;
+        setText(nodes.ammo, owned ? `${ammo}/${stats.clipSize}` : String(WEAPONS[id].cost ?? '—'));
+        nodes.button.title = owned
+          ? `${WEAPONS[id].name} (${[...weaponsForSkin(sim.player.skin)].indexOf(id) + 1})`
           : `${WEAPONS[id].name} — купить за ${WEAPONS[id].cost} монет в магазине`;
+      }
     }
 
     this.reloadWrap.classList.toggle('is-active', sim.reload.active);
@@ -1079,9 +1149,11 @@ export class GameUI {
 
   // ─────────────────────── События симуляции → HUD/звук/эффекты ───────────────────────
 
-  _buildWeaponBar() {
+  _buildWeaponBar(skinId = this.sim.player.skin) {
     this.weaponSlotsContainer.innerHTML = '';
-    WEAPON_ORDER.forEach((id, index) => {
+    this.weaponSlotNodes = new Map();
+    this._lastWeaponHudSig = null;
+    weaponsForSkin(skinId).forEach((id, index) => {
       const def = WEAPONS[id];
       const button = document.createElement('button');
       button.type = 'button';
