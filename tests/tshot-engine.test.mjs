@@ -1280,9 +1280,18 @@ test('подписи врагов — актуальные мемы 2026 год�
     }
   }
   const all = Object.values(ENEMY_LABELS).flat();
-  for (const current of ['6-7', 'ЧЕРЕМША', 'БУРМАЛДА', 'БЕКРУМС', 'ОКАК!', 'ВОЗДУХАН']) {
+  for (const current of ['ЧЕРЕМША', 'БУРМАЛДА', 'БЕКРУМС', 'ВОЗДУХАН']) {
     assert.ok(all.includes(current), `актуальный мем «${current}» на месте`);
   }
+  // «6-7» только у босса: дублирования нет.
+  assert.equal(all.filter((label) => label === '6-7').length, 1);
+  assert.ok(ENEMY_LABELS.boss.includes('6-7'));
+  assert.ok(!ENEMY_LABELS.grunt.includes('6-7'));
   assert.ok(all.some((label) => label.includes('МОЖНО.') && label.includes('ЗАЧЕМ?')), 'у босса есть «Можно. А зачем?»');
   assert.ok(!all.some((label) => /ЖДУН|ДЕД|ПОН\?/.test(label)), 'устаревшие мемы убраны');
+  // Брейнрот, Плаксик и собачка убраны.
+  assert.ok(
+    !all.some((label) => /ТРАЛАЛЕО|КАПУЧИНО|ОКАК|ПЛАКСИК|СОБАЧКА/.test(label)),
+    'брейнрота, Плаксика и собачки больше нет',
+  );
 });
