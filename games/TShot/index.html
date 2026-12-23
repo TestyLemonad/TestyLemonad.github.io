@@ -123,6 +123,16 @@
               <span class="hud-btn-text">Магазин</span>
             </button>
             <button
+              id="skinBtn"
+              type="button"
+              class="hud-btn skin-hud-btn"
+              title="Скин (K) — смена скина и оружия"
+              aria-label="Сменить скин"
+            >
+              <svg class="ui-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c1.2-3.6 4-5.4 7.5-5.4s6.3 1.8 7.5 5.4"/></svg>
+              <span class="hud-btn-text" id="skinBtnLabel">Скин</span>
+            </button>
+            <button
               id="soundBtn"
               type="button"
               class="hud-btn icon-btn"
@@ -174,7 +184,7 @@
       </div>
 
       <p id="desktopHint" class="desktop-hint">
-        WASD / Стрелки — движение · ЛКМ — в курсор · Space — автоприцел · B — магазин · R — перезарядка · 1–5 / Q / E / колесо — оружие
+        WASD / Стрелки — движение · ЛКМ — в курсор · Space — автоприцел · B — магазин · R — перезарядка · 1–4 / Q / E / колесо — оружие · K — скин
       </p>
 
       <div id="weaponBar" class="weapon-bar" role="group" aria-label="Слоты оружия"></div>
@@ -259,14 +269,8 @@
             </button>
             <div class="menu-secondary-grid">
               <button id="menuHelpBtn" type="button" class="btn btn-ghost">Как играть</button>
-              <button id="menuPromoBtn" type="button" class="btn btn-ghost">Промокод</button>
+              <button id="menuSkinBtn" type="button" class="btn btn-skin">Скин</button>
             </div>
-            <button id="menuSkinBtn" type="button" class="btn btn-skin">
-              Скин крипера (секрет)
-            </button>
-            <p id="menuArsenalNote" class="arsenal-note">
-              Секретный арбалет и скин крипера открываются промокодом
-            </p>
           </div>
         </div>
 
@@ -331,6 +335,7 @@
 
           <div class="menu-links">
             <a href="/games/" class="catalog-link">← В каталог игр</a>
+            <button id="menuCodeBtn" type="button" class="catalog-link code-link">Есть код?</button>
           </div>
         </div>
       </div>
@@ -362,7 +367,7 @@
           </button>
           <div class="two-col-buttons">
             <button id="pauseShopBtn" type="button" class="btn btn-buy">Магазин (B)</button>
-            <button id="pausePromoBtn" type="button" class="btn btn-ghost">Промокод</button>
+            <button id="pauseSkinBtn" type="button" class="btn btn-ghost">Скин (K)</button>
           </div>
         </div>
 
@@ -399,6 +404,7 @@
             Выйти в главное меню
           </button>
           <a href="/games/" class="catalog-link centered-link">← Каталог игр</a>
+          <button id="pauseCodeBtn" type="button" class="catalog-link centered-link code-link">Есть код?</button>
         </div>
       </div>
     </div>
@@ -419,9 +425,6 @@
             <span class="shop-wallet"><i class="coin-dot coin-dot-md" aria-hidden="true"></i><strong id="shopCoins">0</strong></span>
           </div>
           <div class="modal-header-actions">
-            <button id="shopPromoBtn" type="button" class="btn btn-ghost btn-compact">
-              Промокод
-            </button>
             <button
               id="closeShopBtn"
               type="button"
@@ -502,7 +505,38 @@
       </div>
     </div>
 
-    <!-- Промокод -->
+    <!-- Выбор скина: видны только открытые скины -->
+    <div
+      id="skinModal"
+      class="overlay"
+      hidden
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="skinTitle"
+    >
+      <div class="modal-card shop-modal-card">
+        <div class="modal-header">
+          <h2 id="skinTitle" class="modal-title">Скин</h2>
+          <button
+            id="closeSkinBtn"
+            type="button"
+            class="close-btn"
+            aria-label="Закрыть выбор скина"
+          >
+            ✕
+          </button>
+        </div>
+        <p class="shop-note-line">
+          У каждого скина своё оружие: показывать и экипировать можно только оружие надетого скина.
+        </p>
+        <div id="skinGrid" class="skin-grid"></div>
+        <div class="modal-footer-note">
+          Скин можно сменить прямо в игре — кнопкой <b>Скин</b> или клавишей <b>K</b>.
+        </div>
+      </div>
+    </div>
+
+    <!-- Ввод кода (без рекламы: сюда попадают только те, у кого код есть) -->
     <div
       id="promoModal"
       class="overlay"
@@ -513,18 +547,18 @@
     >
       <div class="modal-card small-card">
         <div class="modal-header">
-          <h2 id="promoTitle" class="modal-title">Промокод</h2>
+          <h2 id="promoTitle" class="modal-title">Код</h2>
           <button
             id="closePromoBtn"
             type="button"
             class="close-btn"
-            aria-label="Закрыть окно промокода"
+            aria-label="Закрыть окно кода"
           >
             ✕
           </button>
         </div>
         <form id="promoForm" class="promo-form" action="#" method="get">
-          <label for="promoInput">Введи секретный код</label>
+          <label for="promoInput">Введи код</label>
           <input
             id="promoInput"
             type="text"
@@ -532,11 +566,8 @@
             autocomplete="off"
             autocapitalize="off"
             spellcheck="false"
-            placeholder="Например, free"
+            placeholder="Код"
           />
-          <p class="promo-hint">
-            Подсказка: один код — название кубической игры с зелёным шипящим сюрпризом, а несколько маленьких бонусов спрятаны под простыми словами.
-          </p>
           <p id="promoFeedback" class="promo-feedback" role="status" aria-live="polite"></p>
           <button type="submit" class="btn btn-buy btn-full">Применить</button>
         </form>
@@ -582,7 +613,7 @@
                 <li><b>ЛКМ</b> — стрельба в точку курсора. Стены и ящики блокируют пули.</li>
                 <li><b>Пробел</b> — стрельба с авто-прицелом по ближайшему видимому мему.</li>
                 <li><b>R</b> — перезарядка (заканчивается автоматически), <b>B</b> — магазин.</li>
-                <li><b>1–5</b>, <b>Q / E</b> или колесо мыши — выбор оружия. <b>Esc / P</b> — пауза.</li>
+                <li><b>1–4</b>, <b>Q / E</b> или колесо мыши — выбор оружия надетого скина. <b>K</b> — сменить скин. <b>Esc / P</b> — пауза.</li>
               </ul>
             </section>
             <section>
@@ -592,6 +623,14 @@
                 <li>Правая кнопка <b>ОГОНЬ</b> стреляет в ближайшего видимого врага. Можно вести джойстик одним пальцем и жать ОГОНЬ другим одновременно!</li>
                 <li>Кнопка <b>⟳</b> перезаряжает вручную; магазин и пауза — сверху справа.</li>
                 <li>Если кнопки не появились — включи «Сенсорные кнопки: Всегда» в настройках меню.</li>
+              </ul>
+            </section>
+            <section>
+              <h3>Скины и оружие</h3>
+              <ul>
+                <li>Скин меняется прямо во время игры: кнопка <b>Скин</b> сверху или клавиша <b>K</b>.</li>
+                <li>У каждого скина свой набор оружия: чужое оружие скрыто и не экипируется, пока не наденешь его скин.</li>
+                <li>При смене скина в руки автоматически берётся стартовое оружие нового скина.</li>
               </ul>
             </section>
             <section>

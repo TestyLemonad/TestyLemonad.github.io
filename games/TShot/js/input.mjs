@@ -153,8 +153,12 @@ export class InputManager {
           event.preventDefault();
           this.onAction('toggleHelp');
           break;
+        case 'KeyK':
+          event.preventDefault();
+          this.onAction('cycleSkin');
+          break;
         default: {
-          if (/^Digit[1-5]$/.test(event.code)) {
+          if (/^Digit[1-9]$/.test(event.code)) {
             event.preventDefault();
             this.onAction('weaponSlot', Number(event.code.slice(5)) - 1);
             this.onActivity('keyboard');

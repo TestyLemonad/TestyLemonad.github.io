@@ -74,6 +74,12 @@ export class FixedStepClock {
     this.accumulator = 0;
   }
 
+  /** Доля шага, уже накопленная между двумя тиками: для интерполяции рендера. */
+  get alpha() {
+    if (!(this.step > 0)) return 1;
+    return clamp(this.accumulator / this.step, 0, 1);
+  }
+
   advance(frameDeltaSeconds, onStep) {
     if (!Number.isFinite(frameDeltaSeconds) || frameDeltaSeconds <= 0) return 0;
     this.accumulator += Math.min(frameDeltaSeconds, this.maxFrameDelta);
