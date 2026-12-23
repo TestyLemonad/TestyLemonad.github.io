@@ -398,6 +398,7 @@ export class GameSimulation {
         damage: stats.damage,
         color: stats.color,
         type: stats.type,
+        weaponId: this.currentWeapon,
         life: stats.range / stats.projectileSpeed,
         maxRange: stats.range,
         traveled: 0,

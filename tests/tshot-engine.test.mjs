@@ -1239,3 +1239,29 @@ test('записанный рекорд переживает «закрытие 
   assert.equal(reloaded.skin, 'creeper');
   assert.deepEqual(reloaded.unlockedSkins, ['default', 'creeper']);
 });
+
+test('снаряды новых оружий крипера помечены weaponId для отдельных моделей', () => {
+  const sim = makeSim({ seed: 2 });
+  freezeWaveSpawning(sim);
+  sim.unlockSkin('creeper', { equip: true });
+  sim.weaponCooldown = 0;
+  sim.reload.active = false;
+  assert.equal(sim.tryShoot(0), true);
+  assert.equal(sim.bullets.length, 1);
+  assert.equal(sim.bullets[0].weaponId, 'crossbow');
+
+  sim.coins = WEAPONS.creeperBomb.cost;
+  assert.equal(sim.buyOrEquipWeapon('creeperBomb').ok, true);
+  sim.weaponCooldown = 0;
+  sim.reload.active = false;
+  assert.equal(sim.tryShoot(0), true);
+  assert.equal(sim.bullets.at(-1).weaponId, 'creeperBomb');
+  assert.equal(sim.bullets.at(-1).type, 'rocket');
+
+  sim.coins = WEAPONS.slimegun.cost;
+  assert.equal(sim.buyOrEquipWeapon('slimegun').ok, true);
+  sim.weaponCooldown = 0;
+  sim.reload.active = false;
+  assert.equal(sim.tryShoot(0), true);
+  assert.equal(sim.bullets.at(-1).weaponId, 'slimegun');
+});

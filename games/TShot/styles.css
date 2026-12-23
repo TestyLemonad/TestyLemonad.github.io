@@ -1886,19 +1886,6 @@ body:not(.is-touch) .touch-controls {
   font-family: inherit;
 }
 
-.code-link {
-  margin-left: auto;
-  font-size: 12px;
-  font-weight: 600;
-  color: rgba(255, 247, 237, 0.45);
-  padding: 6px 2px;
-}
-
-.code-link:hover {
-  color: rgba(255, 247, 237, 0.8);
-  text-decoration: underline;
-}
-
 @media (max-width: 759px) {
   .menu-card {
     grid-template-columns: 1fr;

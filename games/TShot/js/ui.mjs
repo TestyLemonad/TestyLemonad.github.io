@@ -372,7 +372,7 @@ export class GameUI {
 
     click('startBtn', () => this.startRun(this.difficultyChoice));
     click('menuHelpBtn', () => this.pushOverlay('help'));
-    click('menuCodeBtn', () => this.pushOverlay('promo'));
+    click('menuPromoBtn', () => this.pushOverlay('promo'));
     click('menuSkinBtn', () => this.pushOverlay('skins'));
 
     for (const btn of document.querySelectorAll('[data-difficulty]')) {
@@ -425,7 +425,7 @@ export class GameUI {
     });
     click('pauseShopBtn', () => this.pushOverlay('shop'));
     click('pauseSkinBtn', () => this.pushOverlay('skins'));
-    click('pauseCodeBtn', () => this.pushOverlay('promo'));
+    click('pausePromoBtn', () => this.pushOverlay('promo'));
     click('pauseHelpBtn', () => this.pushOverlay('help'));
     click('restartBtn', () => this.startRun(this.sim.difficultyId));
     click('quitToMenuBtn', () => this.showMenu());
@@ -532,7 +532,7 @@ export class GameUI {
           this.renderMenuProfile();
           return;
         }
-        feedback.textContent = 'Коды на монеты работают во время забега — начни игру и открой «Есть код?» в паузе.';
+        feedback.textContent = 'Коды на монеты работают во время забега — начни игру и открой «Промокод» в паузе.';
         feedback.className = 'promo-feedback is-info';
         this.audio.play('error');
         return;

@@ -270,6 +270,7 @@
             <div class="menu-secondary-grid">
               <button id="menuHelpBtn" type="button" class="btn btn-ghost">Как играть</button>
               <button id="menuSkinBtn" type="button" class="btn btn-skin">Скин</button>
+              <button id="menuPromoBtn" type="button" class="btn btn-ghost">Промокод</button>
             </div>
           </div>
         </div>
@@ -335,7 +336,6 @@
 
           <div class="menu-links">
             <a href="/games/" class="catalog-link">← В каталог игр</a>
-            <button id="menuCodeBtn" type="button" class="catalog-link code-link">Есть код?</button>
           </div>
         </div>
       </div>
@@ -403,8 +403,8 @@
           <button id="quitToMenuBtn" type="button" class="btn btn-danger-outline">
             Выйти в главное меню
           </button>
+          <button id="pausePromoBtn" type="button" class="btn btn-ghost btn-full">Промокод</button>
           <a href="/games/" class="catalog-link centered-link">← Каталог игр</a>
-          <button id="pauseCodeBtn" type="button" class="catalog-link centered-link code-link">Есть код?</button>
         </div>
       </div>
     </div>
@@ -547,18 +547,18 @@
     >
       <div class="modal-card small-card">
         <div class="modal-header">
-          <h2 id="promoTitle" class="modal-title">Код</h2>
+          <h2 id="promoTitle" class="modal-title">Промокод</h2>
           <button
             id="closePromoBtn"
             type="button"
             class="close-btn"
-            aria-label="Закрыть окно кода"
+            aria-label="Закрыть окно промокода"
           >
             ✕
           </button>
         </div>
         <form id="promoForm" class="promo-form" action="#" method="get">
-          <label for="promoInput">Введи код</label>
+          <label for="promoInput">Введи промокод</label>
           <input
             id="promoInput"
             type="text"
@@ -566,7 +566,7 @@
             autocomplete="off"
             autocapitalize="off"
             spellcheck="false"
-            placeholder="Код"
+            placeholder="Промокод"
           />
           <p id="promoFeedback" class="promo-feedback" role="status" aria-live="polite"></p>
           <button type="submit" class="btn btn-buy btn-full">Применить</button>
