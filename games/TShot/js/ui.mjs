@@ -209,7 +209,7 @@ export class GameUI {
     this.stack = [];
     this.shopTab = 'weapons';
     this.clearTransientEffects();
-    this._buildWeaponBar(sim.player.skin);
+    this._buildWeaponBar(this.sim.player.skin);
     this.renderShop(this.shopTab);
     this._syncSkinLabel();
     this.hooks.onInputReset?.();
