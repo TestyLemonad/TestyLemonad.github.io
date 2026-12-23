@@ -10,6 +10,8 @@ import {
   SKIN_ORDER,
   UPGRADES,
   UPGRADE_ORDER,
+  ENEMY_LABELS,
+  ENEMY_TYPES,
   WAVE_BREAK_TIME,
   WAVE_RULES,
   WEAPONS,
@@ -1264,4 +1266,23 @@ test('снаряды новых оружий крипера помечены wea
   sim.reload.active = false;
   assert.equal(sim.tryShoot(0), true);
   assert.equal(sim.bullets.at(-1).weaponId, 'slimegun');
+});
+
+test('подписи врагов — актуальные мемы 2026 года и помещаются в плашку', () => {
+  for (const kind of Object.keys(ENEMY_TYPES)) {
+    const labels = ENEMY_LABELS[kind];
+    assert.ok(Array.isArray(labels) && labels.length >= 5, `${kind}: минимум 5 подписей`);
+    for (const label of labels) {
+      assert.equal(typeof label, 'string');
+      for (const line of label.split('\n')) {
+        assert.ok(line.length >= 1 && line.length <= 11, `${kind}: строка «${line}» не помещается в плашку`);
+      }
+    }
+  }
+  const all = Object.values(ENEMY_LABELS).flat();
+  for (const current of ['6-7', 'ЧЕРЕМША', 'БУРМАЛДА', 'БЕКРУМС', 'ОКАК!', 'ВОЗДУХАН']) {
+    assert.ok(all.includes(current), `актуальный мем «${current}» на месте`);
+  }
+  assert.ok(all.some((label) => label.includes('МОЖНО.') && label.includes('ЗАЧЕМ?')), 'у босса есть «Можно. А зачем?»');
+  assert.ok(!all.some((label) => /ЖДУН|ДЕД|ПОН\?/.test(label)), 'устаревшие мемы убраны');
 });
