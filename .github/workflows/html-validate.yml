@@ -22,5 +22,7 @@ jobs:
         run: node --test tests/builder-pranks.test.cjs
       - name: Test TShot engine and balance
         run: node --test tests/tshot-engine.test.mjs
+      - name: Test TShot offline mode and module versions
+        run: node --test tests/tshot-pwa.test.cjs
       - name: Validate HTML
         run: npx --yes html-validate@8 "**/*.html"

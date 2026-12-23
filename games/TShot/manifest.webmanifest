@@ -1,0 +1,23 @@
+{
+  "id": "/games/TShot/",
+  "name": "TShot — Мемная арена",
+  "short_name": "TShot",
+  "description": "Мемный аренный шутер: волны, боссы, броня, прокачка и тач-управление. Работает без интернета.",
+  "lang": "ru",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "background_color": "#050200",
+  "theme_color": "#050200",
+  "categories": ["games"],
+  "icons": [
+    { "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "./icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    {
+      "src": "./icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

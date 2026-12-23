@@ -1,3 +1,4 @@
+const { execFileSync } = require('node:child_process');
 const { createHash } = require('node:crypto');
 const { readFileSync, readdirSync, writeFileSync } = require('node:fs');
 const path = require('node:path');
@@ -27,3 +28,6 @@ function updateDirectory(directory) {
 
 updateDirectory(root);
 console.log(`Snow script version: ${version}; updated HTML files: ${updated}`);
+
+// snow.js входит в офлайн-копию TShot, поэтому её релиз тоже меняется.
+execFileSync(process.execPath, [path.join(__dirname, 'update-tshot-version.cjs')], { stdio: 'inherit' });
