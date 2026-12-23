@@ -757,6 +757,69 @@ export class GameRenderer {
         ctx.lineTo(28, 0);
         ctx.stroke();
       }
+    } else if (weaponId === 'slimegun') {
+      // Слизневой пулемёт: зелёное «пузырёвое» тело, два слизневых ствола и бак с каплями.
+      ctx.fillStyle = '#2f7a3d';
+      roundedRect(ctx, -15, -6, 20, 12, 3);
+      ctx.fill();
+      ctx.fillStyle = '#3fae5a';
+      roundedRect(ctx, -2, -11, 27, 22, 6);
+      ctx.fill();
+      ctx.fillStyle = '#5cc96f';
+      roundedRect(ctx, -2, -11, 27, 9, 5);
+      ctx.fill();
+      ctx.fillStyle = '#b7e8c2';
+      roundedRect(ctx, 12, -9, 24, 5, 2);
+      ctx.fill();
+      roundedRect(ctx, 12, -3, 24, 5, 2);
+      ctx.fill();
+      ctx.fillStyle = '#7cfc9a';
+      ctx.beginPath();
+      ctx.arc(38, -6.5, 3.4, 0, Math.PI * 2);
+      ctx.arc(38, -0.5, 3.4, 0, Math.PI * 2);
+      ctx.fill();
+      // Бак с каплями под стволом.
+      ctx.fillStyle = '#4cbf6a';
+      ctx.beginPath();
+      ctx.arc(6, 13, 7.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#d8ffe2';
+      ctx.beginPath();
+      ctx.arc(3.5, 10.5, 2.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(-10, 9, 2.4, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (weaponId === 'creeperBomb') {
+      // Крипер-бомба: зелёная шипящая трубка с бомбой-«мордашкой» на конце.
+      ctx.fillStyle = '#2f7a3d';
+      roundedRect(ctx, -18, -7, 44, 14, 3);
+      ctx.fill();
+      ctx.fillStyle = '#4cbf6a';
+      ctx.fillRect(-18, -7, 44, 4);
+      ctx.fillStyle = '#1e5226';
+      ctx.fillRect(-8, -7, 4, 14);
+      ctx.fillRect(12, -7, 4, 14);
+      // Бомба с глазами крипера.
+      ctx.fillStyle = '#565656';
+      roundedRect(ctx, 20, -10, 18, 20, 5);
+      ctx.fill();
+      ctx.fillStyle = '#111111';
+      ctx.fillRect(24, -6, 4, 4);
+      ctx.fillRect(31, -6, 4, 4);
+      ctx.fillRect(27, 1, 5, 5);
+      if (!reloading) {
+        ctx.strokeStyle = '#ffd34e';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(29, -10);
+        ctx.quadraticCurveTo(31, -16, 34, -17);
+        ctx.stroke();
+        ctx.fillStyle = '#ffe98a';
+        ctx.beginPath();
+        ctx.arc(34, -17, 2.6, 0, Math.PI * 2);
+        ctx.fill();
+      }
     } else {
       // АК-47
       ctx.fillStyle = '#8a552d';
@@ -784,7 +847,43 @@ export class GameRenderer {
       ctx.translate(this._interpX(bullet, alpha), this._interpY(bullet, alpha));
       ctx.rotate(angle);
 
-      if (bullet.type === 'rocket') {
+      if (bullet.weaponId === 'slimegun') {
+        // Слизневая капля: пузырящийся шарик с коротким «хвостом».
+        ctx.strokeStyle = 'rgba(124, 252, 154, 0.55)';
+        ctx.lineWidth = bullet.radius * 1.2;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(-14, 0);
+        ctx.lineTo(-2, 0);
+        ctx.stroke();
+        ctx.fillStyle = '#4cbf6a';
+        ctx.beginPath();
+        ctx.arc(0, 0, bullet.radius + 1.6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#7cfc9a';
+        ctx.beginPath();
+        ctx.arc(0.5, 0.5, bullet.radius * 0.75, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#eaffef';
+        ctx.beginPath();
+        ctx.arc(-1.6, -1.6, bullet.radius * 0.32, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (bullet.weaponId === 'creeperBomb') {
+        // Шипящая бомба крипера: тёмная капсула с искрой сзади.
+        ctx.fillStyle = 'rgba(255, 215, 0, 0.4)';
+        ctx.beginPath();
+        ctx.arc(-9, 0, 6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#565656';
+        roundedRect(ctx, -7, -5.5, 16, 11, 4);
+        ctx.fill();
+        ctx.fillStyle = '#111111';
+        ctx.fillRect(-4, -3, 3, 3);
+        ctx.fillRect(1, -3, 3, 3);
+        ctx.fillStyle = '#4cbf6a';
+        roundedRect(ctx, 7, -5.5, 5, 11, 2);
+        ctx.fill();
+      } else if (bullet.type === 'rocket') {
         ctx.fillStyle = 'rgba(255, 123, 41, 0.35)';
         ctx.beginPath();
         ctx.arc(-10, 0, 13, 0, Math.PI * 2);
