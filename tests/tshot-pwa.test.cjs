@@ -123,7 +123,20 @@ test('manifest is linked and its icons exist', () => {
     const png = readFileSync(path.join(game, src));
     assert.equal(`${png.readUInt32BE(16)}x${png.readUInt32BE(20)}`, sizes, src);
   }
-  assert.ok(existsSync(path.join(game, html.match(/rel="apple-touch-icon" href="([^"]+)"/)[1])));
+  assert.deepEqual(
+    manifest.icons.filter(({ purpose }) => purpose === 'maskable').map(({ src }) => src),
+    ['./icons/icon-maskable-512.png'],
+  );
+  for (const [tag, size] of [
+    ['apple-touch-icon', 180],
+    ['icon', 32],
+  ]) {
+    const [, href] = html.match(new RegExp(`<link rel="${tag}"[^>]*sizes="${size}x${size}"[^>]*href="([^"]+)"`));
+    const png = readFileSync(path.join(game, href));
+    assert.equal(`${png.readUInt32BE(16)}x${png.readUInt32BE(20)}`, `${size}x${size}`, href);
+  }
+  assert.ok(existsSync(path.join(game, 'icon.png')), 'иконка с фоном из main');
+  assert.ok(existsSync(path.join(game, 'icon_no_bg.png')), 'иконка без фона из main');
 });
 
 test('the whole game loads from the offline copy when there is no network', async () => {

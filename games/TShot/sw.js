@@ -8,7 +8,7 @@
  */
 
 // Две константы ниже генерирует scripts/update-tshot-version.cjs — не править вручную.
-const RELEASE = '7c0adfb870b5';
+const RELEASE = 'ca0f8ff21b5e';
 const PRECACHE = {
   './styles.css?v=f5ac6d7239d6': 'sha256-9axtcjnWc/Cxg33dL66XJf202UYvv0aLb0fng661qe4=',
   './js/audio.mjs?v=2ddf48412eb4': 'sha256-Ld9IQS607IhwI5VNsZLDkcEqDWc3sNUO8F7rA+k+pRA=',
@@ -26,7 +26,7 @@ const PRECACHE = {
   './js/world.mjs?v=ef33b0529fcc': 'sha256-7zOwUp/Mv12GbTOKAUQHQDO1aOi1sQEU5Qw9E1Sk38k=',
   '/assets/snow.js?v=0be87fd056a8': 'sha256-C+h/0Fao2cVbrl/URUhTsi0v0dterN8mNXwDolcEMvM=',
   '/minecraft.ttf': 'sha256-CXjvuDYfHHVti61tAJiSQMgmsQ1LtYiIH4zA1GJPk/w=',
-  './': 'sha256-SeGeFRZbK3yZKhMHaGqFVTfwtwMCWmExeOoVZB9wQT0=',
+  './': 'sha256-2cvuRFh1yjp0Y3SKk/YK2xQ1OoML9tWkS1nnlUA0D34=',
 };
 
 const CACHE_PREFIX = 'tshot-';
