@@ -17,12 +17,12 @@
 
         <meta
             name="description"
-            content="Браузерные игры TestyLemonad: крестики-нолики с ботом и способностями, локальная игра на двоих и 3D-песочница Miheytale."
+            content="Браузерные игры TestyLemonad: мемный шутер TShot, крестики-нолики с ботом и способностями, локальная игра на двоих и 3D-песочница Miheytale."
         />
         <meta property="og:title" content="Игры · TestyLemonad" />
         <meta
             property="og:description"
-            content="Браузерные игры TestyLemonad: крестики-нолики с ботом, способностями и локальной игрой на двоих, а также 3D-песочница Miheytale."
+            content="Браузерные игры TestyLemonad: мемный шутер TShot, крестики-нолики с ботом и способностями, а также 3D-песочница Miheytale."
         />
         <meta property="og:type" content="website" />
         <meta property="og:url" content="https://testylemonad.ru/games/" />
@@ -34,7 +34,7 @@
         <meta name="twitter:title" content="Игры · TestyLemonad" />
         <meta
             name="twitter:description"
-            content="Крестики-нолики с ботом, способностями и локальной игрой на двоих, а также 3D-песочница Miheytale."
+            content="Мемный шутер TShot, крестики-нолики с ботом и способностями, а также 3D-песочница Miheytale."
         />
         <meta
             name="twitter:image"
@@ -445,6 +445,135 @@
                 font-size: clamp(18px, 3vw, 28px);
                 letter-spacing: -0.08em;
             }
+
+            /* Превью TShot: мемная арена в Lemon-стиле */
+            .tshot-preview {
+                position: relative;
+                background-color: #130e09;
+                background-image:
+                    radial-gradient(
+                        circle at 50% 50%,
+                        rgba(255, 215, 0, 0.14),
+                        transparent 55%
+                    ),
+                    linear-gradient(
+                        rgba(255, 215, 0, 0.07) 1px,
+                        transparent 1px
+                    ),
+                    linear-gradient(
+                        90deg,
+                        rgba(255, 215, 0, 0.07) 1px,
+                        transparent 1px
+                    );
+                background-size:
+                    100% 100%,
+                    28px 28px,
+                    28px 28px;
+            }
+            .tshot-crate {
+                position: absolute;
+                border-radius: 5px;
+                background: linear-gradient(145deg, #8d5c37, #5c3a21);
+                border: 2px solid #2c1b11;
+                box-shadow: 0 5px 10px rgba(0, 0, 0, 0.4);
+            }
+            .tshot-meme {
+                position: absolute;
+                display: grid;
+                place-items: center;
+                border-radius: 11px;
+                font-weight: 900;
+                line-height: 1.05;
+                color: #fffdf7;
+                text-align: center;
+                text-shadow:
+                    0 1px 0 #000,
+                    0 0 4px rgba(0, 0, 0, 0.85);
+                box-shadow: 0 6px 14px rgba(0, 0, 0, 0.45);
+            }
+            .tshot-meme-one {
+                width: 54px;
+                height: 54px;
+                top: 20%;
+                right: 21%;
+                font-size: 10px;
+                transform: rotate(8deg);
+                background: linear-gradient(160deg, #f04452, #a9162c);
+                border: 3px solid rgba(255, 255, 255, 0.8);
+            }
+            .tshot-meme-two {
+                width: 46px;
+                height: 46px;
+                top: 24%;
+                left: 16%;
+                font-size: 10px;
+                transform: rotate(-10deg);
+                background: linear-gradient(160deg, #0ea5e9, #1e3a8a);
+                border: 3px solid #7dd3fc;
+            }
+            .tshot-meme-boss {
+                width: 72px;
+                height: 66px;
+                bottom: 16%;
+                right: 10%;
+                font-size: 11px;
+                transform: rotate(-4deg);
+                background: linear-gradient(160deg, #dc2626, #5c0f17);
+                border: 4px solid #fbbf24;
+            }
+            .tshot-player {
+                position: absolute;
+                left: 44%;
+                top: 48%;
+                width: 34px;
+                height: 34px;
+                margin-left: -17px;
+                margin-top: -17px;
+                border-radius: 50%;
+                background: radial-gradient(
+                    circle at 35% 35%,
+                    #7ef2b0,
+                    #2d9d58
+                );
+                border: 3px solid #102a1b;
+                box-shadow:
+                    0 0 0 6px rgba(92, 200, 255, 0.22),
+                    0 6px 16px rgba(0, 0, 0, 0.5);
+            }
+            .tshot-player::after {
+                content: '';
+                position: absolute;
+                left: 25px;
+                top: 12px;
+                width: 30px;
+                height: 7px;
+                border-radius: 3px;
+                background: linear-gradient(90deg, #8a552d 40%, #2e333d 40%);
+                transform: rotate(-28deg);
+                transform-origin: left center;
+            }
+            .tshot-hp-pill {
+                position: absolute;
+                left: 14px;
+                top: 12px;
+                padding: 3px 8px;
+                border-radius: 999px;
+                font-size: 10px;
+                font-weight: 800;
+                color: #ffe066;
+                background: rgba(10, 6, 2, 0.8);
+                border: 1px solid rgba(255, 215, 0, 0.35);
+            }
+            .tshot-crosshair {
+                position: absolute;
+                left: 61%;
+                top: 35%;
+                width: 22px;
+                height: 22px;
+                border-radius: 50%;
+                border: 2px solid #ffd700;
+                box-shadow: 0 0 12px rgba(255, 215, 0, 0.6);
+            }
         </style>
         <script defer src="/assets/snow.js?v=0be87fd056a8"></script>
     </head>
@@ -653,9 +782,9 @@
                                             ><span>X</span>
                                         </div>
                                         <div class="tic-tac-toe-symbols">
-                                            <strong>Tic-tac-toe</strong>
-                                            <span>* Классика</span>
-                                            <span>* Игра со способностями</span>
+                                            <strong>3 × 3</strong>
+                                            <span>Классика</span>
+                                            <span>Игра со способностями</span>
                                         </div>
                                     </div>
                                     <div
@@ -685,6 +814,83 @@
                                         </p>
                                         <a
                                             href="/games/tic-tac-toe/"
+                                            class="btn-glow flex items-center justify-center bg-white text-black py-3 rounded-xl font-bold hover:bg-yellow-400 transition-all"
+                                            >Играть</a
+                                        >
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- TShot -->
+                            <div
+                                class="game-card glass-card p-2 rounded-[2rem] group"
+                            >
+                                <div
+                                    class="p-4 flex flex-col h-full relative z-10"
+                                >
+                                    <div
+                                        class="tshot-preview w-full aspect-video rounded-[1.5rem] mb-6 overflow-hidden relative border border-white/5"
+                                        aria-hidden="true"
+                                    >
+                                        <span class="tshot-hp-pill"
+                                            >Волна 5 · 🪙 128</span
+                                        >
+                                        <div
+                                            class="tshot-crate"
+                                            style="
+                                                width: 52px;
+                                                height: 26px;
+                                                left: 27%;
+                                                bottom: 22%;
+                                            "
+                                        ></div>
+                                        <div
+                                            class="tshot-crate"
+                                            style="
+                                                width: 26px;
+                                                height: 44px;
+                                                right: 34%;
+                                                bottom: 34%;
+                                            "
+                                        ></div>
+                                        <div class="tshot-meme tshot-meme-two">
+                                            БУМ!
+                                        </div>
+                                        <div class="tshot-meme tshot-meme-one">
+                                            ДЕД<br />ИНСАЙД
+                                        </div>
+                                        <div class="tshot-meme tshot-meme-boss">
+                                            ЖИЗНЬ<br />БОЛЬ
+                                        </div>
+                                        <div class="tshot-player"></div>
+                                        <div class="tshot-crosshair"></div>
+                                    </div>
+                                    <div
+                                        class="px-3 pb-4 flex flex-col flex-grow"
+                                    >
+                                        <div
+                                            class="flex justify-between items-start mb-2"
+                                        >
+                                            <h3
+                                                class="text-2xl font-bold text-white"
+                                            >
+                                                TShot
+                                            </h3>
+                                            <span
+                                                class="text-[10px] bg-yellow-400/10 text-yellow-400 px-2 py-1 rounded border border-yellow-400/20 uppercase font-bold"
+                                                >Шутер · Арена</span
+                                            >
+                                        </div>
+                                        <p
+                                            class="text-orange-100/65 text-base mb-6 flex-grow"
+                                        >
+                                            Мемный аренный шутер на волны
+                                            выживания: боссы каждые 5 волн,
+                                            оружие, броня, прокачка, промокоды и
+                                            управление на ПК и телефоне.
+                                        </p>
+                                        <a
+                                            href="/games/TShot/"
                                             class="btn-glow flex items-center justify-center bg-white text-black py-3 rounded-xl font-bold hover:bg-yellow-400 transition-all"
                                             >Играть</a
                                         >

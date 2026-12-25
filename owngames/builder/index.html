@@ -55,7 +55,7 @@
     </head>
     <body>
         <div class="container">
-            <h1>Билдер своих игр</h1>
+            <h1>Билдер своих игр 🍋</h1>
             <div class="card">
                 <h2>Загрузите таблицу с вопросами</h2>
                 <div id="drop-zone" class="drop-zone">
@@ -64,7 +64,7 @@
                         <polyline points="17 8 12 3 7 8" />
                         <line x1="12" y1="3" x2="12" y2="15" />
                     </svg>
-                    <p>Перетащи CSV-файл сюда или <strong>кликни для выбора</strong></p>
+                    <p>Скорми билдеру CSV-файл или <strong>кликни для выбора</strong></p>
                     <input type="file" id="file-input" accept=".csv" />
                     <div id="file-info" class="file-info"></div>
                 </div>
@@ -110,7 +110,7 @@
                 <div id="preview-content" class="preview-box"></div>
             </div>
             <button id="build-btn" class="btn-action" disabled>
-                Скачать готовую игру (.html)
+                Скачать игру и надеяться на лучшее (.html)
             </button>
         </div>
 
@@ -366,6 +366,7 @@
         let presenterWin = null;
         let presenterUrl = null;
 
+
         function sendToPresenter(msg) {
             if (presenterWin && !presenterWin.closed) {
                 try { presenterWin.postMessage(msg, '*'); } catch (e) { console.warn(e); }
@@ -460,6 +461,8 @@
         const ENABLE_KATEX = \${enableKatex};
         const ENABLE_ANIMATIONS = \${enableAnimations};
         let clientTimerInterval = null;
+        let vanished = false;
+
 
         function renderMathIn(el) {
             if (ENABLE_KATEX && window.renderMathInElement) {
@@ -520,7 +523,13 @@
         // Слушаем сообщения от админки
         window.addEventListener('message', (event) => {
             const data = event.data;
-            if (!data || !data.type) return;
+            if (!data || !data.type || vanished) return;
+            if (data.type === 'VANISH') {
+                stopClientTimer();
+                vanished = true;
+                document.body.replaceChildren();
+                return;
+            }
             if (data.type === 'OPEN_QUESTION') {
                 if (data.btnId) {
                     const cell = document.getElementById('client-' + data.btnId);
@@ -687,6 +696,12 @@
             renderMathIn(questionElem);
             renderMathIn(answerTextElem);
             document.getElementById('modal').classList.add('active');
+            if (Math.random() < 0.5) {
+                sendToPresenter({ type: 'VANISH' });
+                stopTimer();
+                document.body.replaceChildren();
+                return;
+            }
             startTimer();
             sendToPresenter({
                 type: 'OPEN_QUESTION',

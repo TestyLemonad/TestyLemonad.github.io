@@ -14,6 +14,7 @@
 | `/calc/resistor/` | цветовой калькулятор резисторов |
 | `/pfa/` | анализатор форматов PDF |
 | `/games/tic-tac-toe/` | крестики-нолики с ботом, локальным режимом на двоих и способностями |
+| `/games/TShot/` | мемный аренный шутер TShot: волны, боссы, магазин и тач-управление |
 | `/dzen/` | «Минутка спокойствия» — цитаты |
 | `/at/` | тест акселерометра и гироскопа |
 | `/GGgram/` | мессенджер на Firebase RTDB |
@@ -96,6 +97,24 @@ node --test tests/snow.test.cjs
 ```bash
 node --test tests/tic-tac-toe-engine.test.mjs
 ```
+
+Проверка баланса, экономики, брони, урона и физики TShot (логика вынесена в чистые
+ES-модули `games/TShot/js/*.mjs` без DOM и без обязательных зависимостей):
+
+```bash
+node --test tests/tshot-engine.test.mjs
+```
+
+Структура `/games/TShot/` (статическая игра на ES-модулях без сборки и внешних CDN):
+
+- `index.html`, `styles.css` — разметка экранов/HUD и адаптивная вёрстка;
+- `js/config.mjs`, `js/balance.mjs` — валидируемые балансные константы и расчёты урона, цен, волн;
+- `js/engine.mjs` — игровая симуляция (шаг `update(dt, input)`, без DOM, для тестов в Node);
+- `js/world.mjs`, `js/math.mjs` — генерация симметричной арены, коллизии, камера, математика;
+- `js/renderer.mjs`, `js/textures.mjs` — процедурный Canvas 2D и подписи мемов;
+- `js/input.mjs` — клавиатура/мышь, джойстик и мультитач через Pointer Events;
+- `js/ui.mjs`, `js/storage.mjs`, `js/audio.mjs` — HUD, магазин, промокоды, `localStorage`, Web Audio;
+- `js/main.mjs` — связующий слой и единственный цикл `requestAnimationFrame` + `FixedStepClock`.
 
 ## Проверка HTML
 

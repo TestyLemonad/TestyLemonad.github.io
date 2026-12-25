@@ -1,0 +1,653 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#050200" />
+    <meta name="robots" content="index, follow" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+
+    <link rel="canonical" href="https://testylemonad.ru/games/TShot/" />
+    <link rel="icon" type="image/png" href="/TestyLemonad.png" />
+    <title>TShot — Мемная арена · TestyLemonad</title>
+    <meta
+      name="description"
+      content="TShot — мемный шутер на выживание в волнах. Оружие, броня, прокачка, боссы, песочница и полноценное управление на ПК и телефоне."
+    />
+    <meta property="og:title" content="TShot — Мемная арена · TestyLemonad" />
+    <meta
+      property="og:description"
+      content="Отбивайся от толп мемов, собирай монеты, покупай оружие и броню и переживи боссов! Играй с клавиатуры и мыши или на тачскрине."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://testylemonad.ru/games/TShot/" />
+    <meta
+      property="og:image"
+      content="https://testylemonad.ru/TestyLemonad.png"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="TShot — Мемная арена · TestyLemonad" />
+    <meta
+      name="twitter:description"
+      content="Мемный аренный шутер: волны, боссы, броня, прокачка и тач-управление."
+    />
+    <meta
+      name="twitter:image"
+      content="https://testylemonad.ru/TestyLemonad.png"
+    />
+
+    <link rel="stylesheet" href="./styles.css" />
+    <script defer src="/assets/snow.js?v=0be87fd056a8"></script>
+  </head>
+  <body>
+    <noscript>
+      <div class="noscript-box">
+        <h1>TShot</h1>
+        <p>Для игры нужен включённый JavaScript в браузере.</p>
+        <p><a href="/games/">Вернуться в каталог игр</a></p>
+      </div>
+    </noscript>
+
+    <canvas id="gameCanvas" role="img" aria-label="Игровое поле TShot"></canvas>
+
+    <!-- Затемнение краёв при уроне, всплывающие цифры, баннеры волн и уведомления -->
+    <div id="damageVignette" class="damage-vignette" aria-hidden="true"></div>
+    <div id="floatLayer" class="float-layer" aria-hidden="true"></div>
+    <div id="waveBanner" class="wave-banner kind-info" aria-live="polite">
+      <strong id="waveBannerTitle">Волна 1</strong>
+      <span id="waveBannerSubtitle">Приготовься!</span>
+    </div>
+    <div id="toastHost" class="toast-host" role="status" aria-live="polite"></div>
+
+    <!-- Внутриигровой HUD -->
+    <div id="gameHud" class="game-hud" hidden>
+      <div id="hudTop" class="hud-top">
+        <div class="hud-vitals" role="group" aria-label="Здоровье и броня">
+          <div class="bar-row">
+            <span class="bar-label">HP</span>
+            <div class="bar-track hp-track" role="img" aria-label="Здоровье">
+              <i id="hudHpFill" class="bar-fill hp-fill"></i>
+              <span id="hudHpText" class="bar-value">100 / 100</span>
+            </div>
+          </div>
+          <div id="hudArmorRow" class="bar-row armor-row">
+            <span class="bar-label armor-label-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg>
+            </span>
+            <div class="bar-track armor-track" role="img" aria-label="Прочность брони">
+              <i id="hudArmorFill" class="bar-fill armor-fill"></i>
+              <span id="hudArmorText" class="bar-value armor-value">Нет брони</span>
+            </div>
+          </div>
+          <div class="hud-chips">
+            <span class="chip coin-chip" title="Монеты этого забега: на них покупают оружие, броню и улучшения">
+              <i class="coin-dot coin-dot-md" aria-hidden="true"></i><strong id="hudCoins">0</strong>
+            </span>
+            <span
+              class="chip medkit-chip"
+              title="Аптечек сейчас лежит на карте (зелёные кресты на мини-карте). Подбеги, чтобы вылечиться на +32 HP"
+            >
+              <i class="med-cross-icon" aria-hidden="true"></i><strong id="medkitCountText">3</strong>
+            </span>
+            <span id="hudSandboxBadge" class="chip sandbox-chip" title="Режим песочницы: бесконечные монеты, рекорды не сохраняются" hidden>∞</span>
+          </div>
+        </div>
+
+        <div id="hudWaveBox" class="hud-wave-box" aria-live="off">
+          <div class="wave-box-row">
+            <strong id="wavePill">Подготовка</strong>
+            <span id="waveTimerText">через 4 с</span>
+          </div>
+          <div class="wave-track">
+            <i id="waveProgressFill" class="wave-fill"></i>
+          </div>
+          <div id="comboBadge" class="combo-badge" hidden>
+            <span id="comboText">×1.5</span>
+            <div class="combo-track"><i id="comboTimeFill"></i></div>
+          </div>
+        </div>
+
+        <div class="hud-right">
+          <div class="hud-buttons">
+            <button
+              id="shopBtn"
+              type="button"
+              class="hud-btn shop-hud-btn"
+              title="Магазин (B) — оружие, броня и улучшения"
+              aria-label="Открыть магазин"
+            >
+              <svg class="ui-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2.5 3.5h2.8l2.6 11.2h10.6l2-7.7H6.2"/></svg>
+              <span class="hud-btn-text">Магазин</span>
+            </button>
+            <button
+              id="soundBtn"
+              type="button"
+              class="hud-btn icon-btn"
+              title="Звук (M)"
+              aria-label="Переключить звук"
+            >
+              <svg class="ui-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 010 7M18.5 5.5a9 9 0 010 13"/></svg>
+            </button>
+            <button
+              id="pauseBtn"
+              type="button"
+              class="hud-btn icon-btn"
+              title="Пауза (Esc / P)"
+              aria-label="Пауза"
+            >
+              <svg class="ui-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4.2" height="14" rx="1"/><rect x="13.8" y="5" width="4.2" height="14" rx="1"/></svg>
+            </button>
+          </div>
+          <canvas
+            id="minimap"
+            class="minimap"
+            role="img"
+            width="128"
+            height="128"
+            aria-label="Мини-карта арены"
+          ></canvas>
+        </div>
+      </div>
+
+      <div id="bossBarWrap" class="boss-bar-wrap" hidden>
+        <div class="boss-bar-head">
+          <strong id="bossBarName">Босс</strong>
+          <span id="bossHpText">0 / 0</span>
+        </div>
+        <div class="boss-track"><i id="bossHpFill" class="boss-fill"></i></div>
+      </div>
+
+      <div id="breakBarWrap" class="break-bar-wrap" hidden>
+        <p id="breakBarText" class="break-kicker">Передышка</p>
+        <p id="breakRewardText" class="break-reward">Следующая волна придёт автоматически</p>
+        <button id="skipBreakBtn" type="button" class="btn btn-primary btn-compact">
+          Начать волну сейчас
+        </button>
+      </div>
+
+      <div id="reloadStatus" class="reload-status" hidden>
+        <span id="reloadText">Перезарядка</span>
+        <div class="reload-track"><i id="reloadFill" class="reload-fill"></i></div>
+      </div>
+
+      <p id="desktopHint" class="desktop-hint">
+        WASD / Стрелки — движение · ЛКМ — в курсор · Space — автоприцел · B — магазин · R — перезарядка · 1–5 / Q / E / колесо — оружие
+      </p>
+
+      <div id="weaponBar" class="weapon-bar" role="group" aria-label="Слоты оружия"></div>
+
+      <!-- Сенсорное управление: показывается классом body.is-touch (никаких inline display). -->
+      <div id="touchControls" class="touch-controls" role="group" aria-label="Сенсорное управление">
+        <div id="joystick" class="joystick" role="group" aria-label="Джойстик движения">
+          <div class="joystick-ring" aria-hidden="true">
+            <div id="joystickKnob" class="joystick-knob"></div>
+          </div>
+        </div>
+        <div class="touch-buttons">
+          <button
+            id="touchReloadBtn"
+            type="button"
+            class="touch-btn touch-reload-btn"
+            aria-label="Перезарядить оружие"
+          >
+            ⟳<span class="touch-btn-sub">Перезар.</span>
+          </button>
+          <button
+            id="touchShootBtn"
+            type="button"
+            class="touch-btn touch-shoot-btn"
+            aria-label="Огонь (автоприцел)"
+          >
+            ОГОНЬ
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Главное меню -->
+    <section id="menuScreen" class="overlay menu-overlay" aria-labelledby="menuTitle">
+      <div class="menu-card modal-card">
+        <div class="menu-main-col">
+          <p class="brand-kicker">testylemonad.ru · переработанная классика</p>
+          <h1 id="menuTitle" class="game-logo">TShot</h1>
+          <p class="game-subtitle">
+            Мемная арена на выживание: волны врагов, боссы каждые 5 волн, броня, магазин и честный баланс.
+          </p>
+
+          <div class="difficulty-block" role="group" aria-label="Сложность">
+            <p class="section-label">Выбери сложность</p>
+            <div class="difficulty-grid">
+              <button
+                type="button"
+                class="difficulty-card difficulty-easy"
+                data-difficulty="easy"
+                aria-pressed="false"
+              >
+                <strong>Легко</strong>
+                <span>Мягче враги, больше монет</span>
+              </button>
+              <button
+                type="button"
+                class="difficulty-card difficulty-normal is-selected"
+                data-difficulty="normal"
+                aria-pressed="true"
+              >
+                <strong>Нормально</strong>
+                <span>Базовый баланс</span>
+              </button>
+              <button
+                type="button"
+                class="difficulty-card difficulty-hard"
+                data-difficulty="hard"
+                aria-pressed="false"
+              >
+                <strong>Хардкор</strong>
+                <span>Злые мемы, очки ×1.4</span>
+              </button>
+            </div>
+            <p id="difficultyHint" class="difficulty-hint">
+              Сбалансированное давление волн, экономики и аптечек.
+            </p>
+          </div>
+
+          <div class="menu-cta-stack">
+            <button id="startBtn" type="button" class="btn btn-start" data-autofocus>
+              ▶ Играть
+            </button>
+            <div class="menu-secondary-grid">
+              <button id="menuHelpBtn" type="button" class="btn btn-ghost">Как играть</button>
+              <button id="menuPromoBtn" type="button" class="btn btn-ghost">Промокод</button>
+            </div>
+            <button id="menuSkinBtn" type="button" class="btn btn-skin">
+              Скин крипера (секрет)
+            </button>
+            <p id="menuArsenalNote" class="arsenal-note">
+              Секретный арбалет и скин крипера открываются промокодом
+            </p>
+          </div>
+        </div>
+
+        <div class="menu-side-col">
+          <div class="menu-panel">
+            <h2 class="panel-title">Настройки</h2>
+            <div class="settings-list">
+              <label class="check-row">
+                <input type="checkbox" data-setting-check="sound" checked />
+                <span>Звуковые эффекты</span>
+              </label>
+              <label class="check-row">
+                <input type="checkbox" data-setting-check="shake" checked />
+                <span>Тряска камеры</span>
+              </label>
+              <label class="check-row">
+                <input type="checkbox" data-setting-check="autoFire" />
+                <span>Автострельба по ближним целям</span>
+              </label>
+              <div class="select-row">
+                <label for="touchSelectMenu">Сенсорные кнопки</label>
+                <select id="touchSelectMenu" data-touch-mode>
+                  <option value="auto">Авто (по вводу)</option>
+                  <option value="on">Всегда показывать</option>
+                  <option value="off">Скрыть</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="menu-panel">
+            <h2 class="panel-title">Рекорды</h2>
+            <table class="records-table">
+              <caption class="sr-only">Лучшие результаты по уровням сложности</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Сложность</th>
+                  <th scope="col">Волна</th>
+                  <th scope="col">Очки</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr id="record-easy">
+                  <td>Легко</td>
+                  <td data-best-wave>—</td>
+                  <td data-best-score>—</td>
+                </tr>
+                <tr id="record-normal">
+                  <td>Нормально</td>
+                  <td data-best-wave>—</td>
+                  <td data-best-score>—</td>
+                </tr>
+                <tr id="record-hard">
+                  <td>Хардкор</td>
+                  <td data-best-wave>—</td>
+                  <td data-best-score>—</td>
+                </tr>
+              </tbody>
+            </table>
+            <p class="records-footnote">Забеги в режиме песочницы рекорды не портят.</p>
+          </div>
+
+          <div class="menu-links">
+            <a href="/games/" class="catalog-link">← В каталог игр</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Пауза -->
+    <div
+      id="pauseOverlay"
+      class="overlay"
+      hidden
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="pauseTitle"
+    >
+      <div class="modal-card small-card">
+        <h2 id="pauseTitle" class="modal-title">Пауза</h2>
+        <p class="muted-line">Перезарядка, волны и комбо остановлены — спокойно осмотрись и закупись.</p>
+
+        <div class="pause-stats">
+          <span id="pauseWaveSummary">Волна 1</span>
+          <span id="pauseDiffSummary">Нормально</span>
+          <span id="pauseKillsSummary">Убийств: 0</span>
+          <span id="pauseScoreSummary">Очки: 0</span>
+        </div>
+
+        <div class="modal-button-stack">
+          <button id="resumeBtn" type="button" class="btn btn-primary" data-autofocus>
+            ▶ Продолжить (Esc)
+          </button>
+          <div class="two-col-buttons">
+            <button id="pauseShopBtn" type="button" class="btn btn-buy">Магазин (B)</button>
+            <button id="pausePromoBtn" type="button" class="btn btn-ghost">Промокод</button>
+          </div>
+        </div>
+
+        <div class="settings-list pause-settings">
+          <label class="check-row">
+            <input type="checkbox" data-setting-check="sound" checked />
+            <span>Звук</span>
+          </label>
+          <label class="check-row">
+            <input type="checkbox" data-setting-check="shake" checked />
+            <span>Тряска камеры</span>
+          </label>
+          <label class="check-row">
+            <input type="checkbox" data-setting-check="autoFire" />
+            <span>Автострельба</span>
+          </label>
+          <div class="select-row">
+            <label for="touchSelectPause">Сенсорные кнопки</label>
+            <select id="touchSelectPause" data-touch-mode>
+              <option value="auto">Авто</option>
+              <option value="on">Вкл.</option>
+              <option value="off">Выкл.</option>
+            </select>
+          </div>
+        </div>
+        <p class="muted-line tiny-note">Режим сенсорных кнопок сейчас: <span id="pauseTouchModeLabel">авто</span></p>
+
+        <div class="modal-button-stack">
+          <div class="two-col-buttons">
+            <button id="pauseHelpBtn" type="button" class="btn btn-ghost">Правила</button>
+            <button id="restartBtn" type="button" class="btn btn-ghost">Заново</button>
+          </div>
+          <button id="quitToMenuBtn" type="button" class="btn btn-danger-outline">
+            Выйти в главное меню
+          </button>
+          <a href="/games/" class="catalog-link centered-link">← Каталог игр</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Магазин -->
+    <div
+      id="shopModal"
+      class="overlay"
+      hidden
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="shopTitle"
+    >
+      <div class="modal-card shop-modal-card">
+        <div class="modal-header">
+          <div class="shop-title-block">
+            <h2 id="shopTitle" class="modal-title">Магазин</h2>
+            <span class="shop-wallet"><i class="coin-dot coin-dot-md" aria-hidden="true"></i><strong id="shopCoins">0</strong></span>
+          </div>
+          <div class="modal-header-actions">
+            <button id="shopPromoBtn" type="button" class="btn btn-ghost btn-compact">
+              Промокод
+            </button>
+            <button
+              id="closeShopBtn"
+              type="button"
+              class="close-btn"
+              aria-label="Закрыть магазин"
+            >
+              ✕
+            </button>
+          </div>
+        </div>
+
+        <p class="shop-note-line">
+          Игра на паузе: закупайся спокойно. Броня и оружие сохраняются в этом забеге.
+        </p>
+        <p id="shopSandboxBadge" class="sandbox-banner" hidden></p>
+
+        <div class="shop-tabs" role="tablist" aria-label="Разделы магазина">
+          <button
+            id="shopTabWeapons"
+            type="button"
+            class="shop-tab is-active"
+            role="tab"
+            aria-selected="true"
+            aria-controls="shopPanelWeapons"
+            data-shop-tab="weapons"
+          >
+            Оружие
+          </button>
+          <button
+            id="shopTabArmor"
+            type="button"
+            class="shop-tab"
+            role="tab"
+            aria-selected="false"
+            aria-controls="shopPanelArmor"
+            tabindex="-1"
+            data-shop-tab="armor"
+          >
+            Броня
+          </button>
+          <button
+            id="shopTabUpgrades"
+            type="button"
+            class="shop-tab"
+            role="tab"
+            aria-selected="false"
+            aria-controls="shopPanelUpgrades"
+            tabindex="-1"
+            data-shop-tab="upgrades"
+          >
+            Прокачка
+          </button>
+        </div>
+
+        <div class="shop-scroll">
+          <div
+            id="shopPanelWeapons"
+            role="tabpanel"
+            aria-labelledby="shopTabWeapons"
+          ></div>
+          <div
+            id="shopPanelArmor"
+            role="tabpanel"
+            aria-labelledby="shopTabArmor"
+            hidden
+          ></div>
+          <div
+            id="shopPanelUpgrades"
+            role="tabpanel"
+            aria-labelledby="shopTabUpgrades"
+            hidden
+          ></div>
+        </div>
+
+        <div class="modal-footer-note">
+          Нажми <b>Esc</b> или <b>✕</b>, чтобы вернуться туда, откуда открыл магазин.
+        </div>
+      </div>
+    </div>
+
+    <!-- Промокод -->
+    <div
+      id="promoModal"
+      class="overlay"
+      hidden
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="promoTitle"
+    >
+      <div class="modal-card small-card">
+        <div class="modal-header">
+          <h2 id="promoTitle" class="modal-title">Промокод</h2>
+          <button
+            id="closePromoBtn"
+            type="button"
+            class="close-btn"
+            aria-label="Закрыть окно промокода"
+          >
+            ✕
+          </button>
+        </div>
+        <form id="promoForm" class="promo-form" action="#" method="get">
+          <label for="promoInput">Введи секретный код</label>
+          <input
+            id="promoInput"
+            type="text"
+            maxlength="40"
+            autocomplete="off"
+            autocapitalize="off"
+            spellcheck="false"
+            placeholder="Например, free"
+          />
+          <p class="promo-hint">
+            Подсказка: один код — название кубической игры с зелёным шипящим сюрпризом, а несколько маленьких бонусов спрятаны под простыми словами.
+          </p>
+          <p id="promoFeedback" class="promo-feedback" role="status" aria-live="polite"></p>
+          <button type="submit" class="btn btn-buy btn-full">Применить</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Правила -->
+    <div
+      id="helpModal"
+      class="overlay"
+      hidden
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="helpTitle"
+    >
+      <div class="modal-card help-card">
+        <div class="modal-header">
+          <h2 id="helpTitle" class="modal-title">Как играть в TShot</h2>
+          <button
+            id="closeHelpBtn"
+            type="button"
+            class="close-btn"
+            aria-label="Закрыть правила"
+          >
+            ✕
+          </button>
+        </div>
+        <div class="shop-scroll help-body">
+          <div class="help-grid">
+            <section>
+              <h3>Цель и волны</h3>
+              <ul>
+                <li>Переживай волны мемов: убивай врагов и не давай окружить себя.</li>
+                <li>Каждая <b>5-я волна</b> — босс. Красные линии показывают, куда он выстрелит через долю секунды.</li>
+                <li>Между волнами 7 секунд передышки (первой — 4 с). Награда за волну и все монеты с земли сразу падают в кошелёк, а ты лечишься на +10 HP.</li>
+                <li>Стрелки на мини-карте и стрелки по краям экрана подскажут, откуда бегут мемы.</li>
+              </ul>
+            </section>
+            <section>
+              <h3>Управление на ПК</h3>
+              <ul>
+                <li><b>WASD / Стрелки</b> — движение (работает и в русской раскладке).</li>
+                <li><b>ЛКМ</b> — стрельба в точку курсора. Стены и ящики блокируют пули.</li>
+                <li><b>Пробел</b> — стрельба с авто-прицелом по ближайшему видимому мему.</li>
+                <li><b>R</b> — перезарядка (заканчивается автоматически), <b>B</b> — магазин.</li>
+                <li><b>1–5</b>, <b>Q / E</b> или колесо мыши — выбор оружия. <b>Esc / P</b> — пауза.</li>
+              </ul>
+            </section>
+            <section>
+              <h3>Телефон и планшет</h3>
+              <ul>
+                <li>Левый нижний круг — <b>джойстик движения</b>. Держи палец и веди в сторону бега.</li>
+                <li>Правая кнопка <b>ОГОНЬ</b> стреляет в ближайшего видимого врага. Можно вести джойстик одним пальцем и жать ОГОНЬ другим одновременно!</li>
+                <li>Кнопка <b>⟳</b> перезаряжает вручную; магазин и пауза — сверху справа.</li>
+                <li>Если кнопки не появились — включи «Сенсорные кнопки: Всегда» в настройках меню.</li>
+              </ul>
+            </section>
+            <section>
+              <h3>Деньги, броня и аптечки</h3>
+              <ul>
+                <li>Монеты подбираются сами при приближении (магнит к игроку).</li>
+                <li>Зелёные <b>аптечки на карте</b> лечат <b>+32 HP</b> при касании и не исчезают, если здоровье уже полное.</li>
+                <li><b>Броня</b> берёт удар на себя, а лишний урон идёт в HP. Купленная броня остаётся у тебя навесь забег: можно менять её и чинить за монеты.</li>
+                <li>Комбо за быстрые убийства растит множитель очков до <b>×4</b>. В главном меню и паузе время останавливается.</li>
+              </ul>
+            </section>
+          </div>
+        </div>
+        <div class="modal-footer-actions">
+          <button id="helpOkBtn" type="button" class="btn btn-primary btn-full">Понятно, в бой!</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Конец игры -->
+    <div
+      id="gameoverModal"
+      class="overlay"
+      hidden
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="gameoverTitle"
+    >
+      <div class="modal-card small-card gameover-card">
+        <p class="brand-kicker">Мемы победили в этом раунде</p>
+        <h2 id="gameoverTitle" class="modal-title">Забег окончен</h2>
+        <p id="gameoverCause" class="muted-line">Мемы оказались убедительнее. Реванш уже ждёт!</p>
+
+        <div id="goNewRecord" class="record-banner" hidden>Новый личный рекорд!</div>
+        <p id="goAssistedNote" class="sandbox-banner" hidden>
+          Был включён режим песочницы — этот результат не попадает в рекорды.
+        </p>
+
+        <div class="gameover-stats">
+          <div><span>Волна</span><strong id="goWave">1</strong></div>
+          <div><span>Очки</span><strong id="goScore">0</strong></div>
+          <div><span>Мемов побеждено</span><strong id="goKills">0</strong></div>
+          <div><span>Время</span><strong id="goTime">00:00</strong></div>
+        </div>
+        <p class="muted-line tiny-note">Сложность: <span id="goDifficulty">Нормально</span></p>
+
+        <div class="modal-button-stack">
+          <button id="goRestartBtn" type="button" class="btn btn-start">Играть снова</button>
+          <div class="two-col-buttons">
+            <button id="goMenuBtn" type="button" class="btn btn-ghost">В меню</button>
+            <a href="/games/" class="btn btn-ghost link-btn">Каталог игр</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="./js/main.mjs"></script>
+  </body>
+</html>
