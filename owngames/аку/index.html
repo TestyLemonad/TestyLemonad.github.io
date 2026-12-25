@@ -1,0 +1,981 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Алгебра - Квадратные уравнения (Админка)</title>
+    <script type="application/json" id="owngames-config">{"format":"owngames","version":2,"categories":{"Судьба по $D$":[{"price":"100","question":"Чему равен дискриминант уравнения $x^2 - 6x + 5 = 0$?","answer":"$16$ ($D = (-6)^2 - 4 \\cdot 1 \\cdot 5 = 36 - 20 = 16$)."},{"price":"100","question":"Сколько корней имеет уравнение $3x^2 - 2x + 5 = 0$?","answer":"Ни одного (корней нет, $D = 4 - 60 = -56 \u003c 0$)."},{"price":"100","question":"При каком единственном значении $c$ уравнение $x^2 - 10x + c = 0$ имеет ровно один корень?","answer":"$c = 25$ ($D = 100 - 4c = 0$)."},{"price":"100","question":"Сколько корней имеет уравнение $2x^2 + 7x - 100 = 0$? Отвечать нужно без точного подсчёта $D$.","answer":"Два корня (так как $a$ и $c$ имеют разные знаки, $-4ac > 0$, значит $D > 0$)."},{"price":"100","question":"При каких значениях параметра $b$ уравнение $x^2 + bx + 9 = 0$ имеет два различных корня?","answer":"$b \u003c -6$ или $b > 6$ ($b^2 - 36 > 0 \\Rightarrow |b| > 6$)."},{"price":"100","question":"Известно, что в уравнении $ax^2 + bx + c = 0$ дискриминант равен нулю, а $a = 2$ и $b = -12$. Чему равно $c$?","answer":"$c = 18$ ($D = 144 - 8c = 0$)."}],"Неполные, но гордые":[{"price":"100","question":"Реши уравнение $x^2 - 49 = 0$.","answer":"$-7$ и $7$."},{"price":"100","question":"Реши уравнение $x^2 + 16 = 0$.","answer":"Корней нет (квадрат не может быть отрицательным)."},{"price":"100","question":"Реши уравнение $5x^2 - 20x = 0$.","answer":"$0$ и $4$ (выносим $5x$ за скобки: $5x(x - 4) = 0$)."},{"price":"100","question":"Реши уравнение $3x^2 = 0$.","answer":"$0$."},{"price":"100","question":"При каких значениях $x$ выражение $2x^2 - 18$ обращается в нуль?","answer":"$-3$ и $3$ ($2x^2 = 18 \\Rightarrow x^2 = 9$)."},{"price":"100","question":"Реши уравнение $(x - 3)^2 = 9$ без раскрытия скобок.","answer":"$0$ и $6$ ($x - 3 = 3$ или $x - 3 = -3$)."}],"А если $a = 0$?":[{"price":"100","question":"Реши уравнение $0 \\cdot x^2 + 5x - 10 = 0$. Является ли оно квадратным?","answer":"$x = 2$. Нет, оно линейное."},{"price":"100","question":"При каком значении параметра $a$ уравнение $(a - 4)x^2 + 3x - 7 = 0$ перестаёт быть квадратным?","answer":"При $a = 4$."},{"price":"100","question":"Сколько корней имеет уравнение $\\frac{x^2 - 4}{x - 2} = 0$?","answer":"Один корень: $x = -2$ (так как $x = 2$ обнуляет знаменатель и не подходит по ОДЗ)."},{"price":"100","question":"Ученик разделил обе части уравнения $x^2 = 5x$ на $x$ и получил ответ $x = 5$. Что он потерял?","answer":"Корень $x = 0$ (на переменную делить нельзя, если не проверен случай, когда она равна нулю)."},{"price":"100","question":"При каком значении $m$ уравнение $(m + 2)x^2 - 2mx + m = 0$ имеет ровно один корень? (Осторожно, проверь оба случая!)","answer":"$m = -2$ (тогда оно становится линейным $4x - 2 = 0$ с одним корнем $0.5$) и $m = 0$ (тогда $2x^2 = 0$ с одним корнем $0$)."},{"price":"100","question":"Реши уравнение $\\frac{x^2 - 9}{x + 3} = x - 3$.","answer":"Любое число, кроме $x = -3$ (после сокращения получается тождество $x - 3 = x - 3$)."}],"Реальная алгебра":[{"price":"100","question":"Площадь квадрата равна $81$ см$^2$. Чему равна его сторона?","answer":"$9$ см (отрицательный корень $-9$ отбрасываем)."},{"price":"100","question":"Одна сторона прямоугольника на $3$ см больше другой, а его площадь равна $40$ см$^2$. Найди меньшую сторону.","answer":"$5$ см ($x(x + 3) = 40 \\Rightarrow x^2 + 3x - 40 = 0 \\Rightarrow x = 5$ и $-8$)."},{"price":"100","question":"Произведение двух последовательных натуральных чисел равно $72$. Какие это числа?","answer":"$8$ и $9$ ($x(x + 1) = 72$)."},{"price":"100","question":"Катеты прямоугольного треугольника равны $x$ и $x + 1$, а гипотенуза равна $5$. Найди меньший катет.","answer":"$3$ ($x^2 + (x + 1)^2 = 25 \\Rightarrow 2x^2 + 2x - 24 = 0 \\Rightarrow x^2 + x - 12 = 0 \\Rightarrow x = 3$)."},{"price":"100","question":"Сумма квадратов двух последовательных целых положительных чисел равна $61$. Найди эти числа.","answer":"$5$ и $6$ ($x^2 + (x + 1)^2 = 61 \\Rightarrow x^2 + x - 30 = 0$)."},{"price":"100","question":"Участники турнира сыграли каждый с каждым по одной партии. Всего было сыграно $45$ партий. Сколько было участников?","answer":"$10$ участников ($\\frac{n(n - 1)}{2} = 45 \\Rightarrow n^2 - n - 90 = 0$)."}],"Под маской":[{"price":"100","question":"Раскрой скобки и приведи к стандартному виду $ax^2 + bx + c = 0$: $(x + 2)(x - 3) = 0$.","answer":"$x^2 - x - 6 = 0$."},{"price":"100","question":"Реши биквадратное уравнение $x^4 - 5x^2 + 4 = 0$.","answer":"$-2, -1, 1, 2$ (замена $t = x^2 \\Rightarrow t = 1$ и $t = 4$)."},{"price":"100","question":"Сколько действительных корней имеет уравнение $x^4 + 3x^2 - 4 = 0$?","answer":"Два корня ($x = -1$ и $x = 1$; замена даёт $t = 1$ и $t = -4$, отрицательное отбрасываем)."},{"price":"100","question":"Реши уравнение $(x^2 - 1)^2 - 11(x^2 - 1) + 24 = 0$ с помощью замены. (Назови все корни!)","answer":"$-3, -2, 2, 3$ (замена $t = x^2 - 1$ даёт $t = 3$ и $t = 8$, откуда $x^2 = 4$ и $x^2 = 9$)."},{"price":"100","question":"Реши уравнение $x^4 + 5x^2 + 4 = 0$.","answer":"Действительных корней нет (замена даёт $t = -1$ и $t = -4$)."},{"price":"100","question":"Приведи уравнение $(2x - 1)^2 = (x + 2)^2$ к виду $ax^2 + bx + c = 0$ и найди сумму его коэффициентов $a + b + c$.","answer":"$-8$ (после раскрытия: $3x^2 - 8x - 3 = 0$, сумма $3 - 8 - 3 = -8$)."}],"До формулы корней":[{"price":"100","question":"Какое число нужно прибавить к выражению $x^2 + 6x$, чтобы получился полный квадрат?","answer":"$9$ ($(x + 3)^2 = x^2 + 6x + 9$)."},{"price":"100","question":"Представь выражение $x^2 - 8x + 12$ в виде $(x - m)^2 + n$.","answer":"$(x - 4)^2 - 4$."},{"price":"100","question":"Реши уравнение $x^2 + 4x - 5 = 0$ методом выделения полного квадрата (без формулы $D$).","answer":"$-5$ и $1$ ($(x + 2)^2 = 9 \\Rightarrow x + 2 = \\pm 3$)."},{"price":"100","question":"Как выглядит формула сокращённого дискриминанта $D_1$ (или $k$-формула) для уравнения с чётным вторым коэффициентом $b = 2k$?","answer":"$D_1 = k^2 - ac$ (а корни $x = \\frac{-k \\pm \\sqrt{k^2 - ac}}{a}$)."},{"price":"100","question":"Найди $D_1$ для уравнения $3x^2 - 12x + 9 = 0$, используя $k = b/2$.","answer":"$D_1 = 9$ ($k = -6$, $D_1 = (-6)^2 - 3 \\cdot 9 = 36 - 27 = 9$)."},{"price":"100","question":"В какой древней цивилизации (около 2000 г. до н. э.) впервые научились решать квадратные уравнения, записывая их на глиняных табличках без формул и отрицательных чисел?","answer":"В Древнем Вавилоне."}]},"gameTitle":"Алгебра - Квадратные уравнения","pinCredentials":{"salt":"dee3511f31ed28bd9ae7be3f610494b0","hash":"265ee3d4f0030dca8ec82f0b8da89340a864375994c95973a3ce0ed556965e2c"},"timerSeconds":60,"bgStyle":"grid","enableKatex":true,"enableAnimations":true,"enableSnow":true,"teamNames":["Команда 1","Команда 2","Команда 3"]}</script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+    <style>
+        :root { --dark-bg: #121212; --grid-line: rgba(255, 204, 0, 0.07); --grid-size: 32px; }
+        * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
+        [hidden] { display: none !important; }
+        button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid #ffcc00; outline-offset: 3px; }
+        html, body { width: 100%; height: 100%; overflow: hidden; background-color: var(--dark-bg); color: #ffffff; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { display: flex; flex-direction: column; align-items: stretch; padding: 1.5vh 2vw; position: relative; }
+        h1, .board, .modal, .timer-banner, .admin-top-bar { position: relative; z-index: 2; }
+        .bg-grid { position: fixed; inset: 0; z-index: 0; pointer-events: none; background-color: var(--dark-bg);
+            background-image: linear-gradient(var(--grid-line) 1px, transparent 1px), linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+            background-size: var(--grid-size) var(--grid-size); background-position: -1px -1px;
+            -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 30%, transparent 92%);
+            mask-image: radial-gradient(circle at 50% 50%, #000 30%, transparent 92%); }
+        .bg-grid::after { content: ""; position: absolute; inset: 0;
+            background: radial-gradient(circle at 50% 35%, rgba(255, 170, 40, 0.06) 0%, transparent 55%), radial-gradient(circle at 50% 50%, transparent 35%, rgba(0,0,0,0.85) 100%);
+            pointer-events: none; }
+        .bg-particles { position: fixed; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
+        .pixel { position: absolute; display: block; background: rgba(255, 210, 90, 0.9); border-radius: 1px; box-shadow: 0 0 6px rgba(255, 190, 60, 0.35);
+            animation: pixel-drift ease-in-out infinite alternate; transform: translate3d(0, 0, 0); will-change: transform; }
+        @keyframes pixel-drift { 0% { transform: translate3d(0, 0, 0); } 100% { transform: translate3d(var(--dx, 18px), var(--dy, -26px), 0); } }
+        .admin-top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1vh; flex-shrink: 0; }
+        h1 { text-align: center; font-size: clamp(14px, 1.8vw, 28px); margin: 0; letter-spacing: 1px; text-shadow: 0 2px 10px rgba(0,0,0,0.5); }
+        .btn-presenter { background: #28a745; color: #fff; border: none; padding: 8px 16px; font-size: clamp(11px, 1.4vw, 16px); font-weight: bold; border-radius: 6px; cursor: pointer;
+            box-shadow: 0 4px 12px rgba(40,167,69,0.3); transition: transform 0.1s, background-color 0.2s; }
+        .btn-presenter:hover { background-color: #34ce57; }
+        .btn-presenter:active { transform: scale(0.95); }
+        .board { display: grid; width: 100%; flex-grow: 1; min-height: 0; gap: clamp(4px, 0.6vw, 10px);
+            grid-template-columns: repeat(6, minmax(0, 1fr));
+            grid-template-rows: repeat(7, minmax(0, 1fr)); }
+        .cell { background-color: #1e1e1e; border: 2px solid #333333; border-radius: 10px; padding: 4px; text-align: center; font-weight: bold; display: flex;
+            align-items: center; justify-content: center; font-size: clamp(12px, 1.6vw, 22px); overflow: hidden; word-break: break-word; box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+            transition: transform 0.4s ease, opacity 0.4s ease, visibility 0.4s, background-color 0.2s; min-width: 0; min-height: 0; }
+        .category-cell { background-color: #181818; color: #ffffff; font-size: clamp(11px, 1.3vw, 18px); border-color: #444444; }
+        .question-btn { background-color: #2a2a2a; color: #ffcc00; cursor: pointer; font-size: clamp(14px, 2vw, 30px); }
+        .question-btn:active { transform: scale(0.96); background-color: #383838; border-color: #ffcc00; }
+        .question-btn.used { opacity: 0; visibility: hidden; transform: scale(0.8); pointer-events: none; }
+        .timer-banner { position: fixed; top: -80px; left: 50%; transform: translateX(-50%); background: #222222; border: 2px solid #ffcc00; border-top: none;
+            border-radius: 0 0 16px 16px; padding: 10px 30px; font-size: clamp(16px, 2.5vw, 36px); font-weight: bold; color: #ffcc00;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.7), 0 0 15px rgba(255,204,0,0.2); z-index: 101; transition: top 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            display: flex; align-items: center; gap: 10px; }
+        .timer-banner.active { top: 0; }
+        .timer-banner.warning { color: #ff3333; border-color: #ff3333; box-shadow: 0 10px 25px rgba(0,0,0,0.7), 0 0 15px rgba(255,51,51,0.4); animation: pulse-warning 1s infinite alternate; }
+        @keyframes pulse-warning { 0% { transform: translateX(-50%) scale(1); } 100% { transform: translateX(-50%) scale(1.05); } }
+        .modal { display: flex; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); backdrop-filter: blur(8px);
+            justify-content: center; align-items: center; flex-direction: column; padding: 20px; z-index: 100; opacity: 0; pointer-events: none; transition: opacity 0.3s ease; }
+        .modal.active { opacity: 1; pointer-events: auto; }
+        .modal-content { background: #222222; padding: 25px; border-radius: 16px; width: 85vw; max-width: 900px; max-height: 85vh; display: flex; flex-direction: column; justify-content: space-between;
+            align-items: center; overflow-y: auto; box-shadow: 0 20px 50px rgba(0,0,0,0.9), 0 0 15px rgba(255,204,0,0.1); border: 1px solid #444444; transform: scale(0.85) translateY(20px);
+            transition: transform 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        .modal.active .modal-content { transform: scale(1) translateY(0); }
+        .modal-text { font-size: clamp(14px, 2vw, 28px); margin-bottom: 15px; white-space: pre-wrap; word-wrap: break-word; overflow-y: auto; max-height: 55vh; width: 100%; text-align: center;
+            user-select: text; -webkit-user-select: text; }
+        #modal-answer { opacity: 1; transform: none; color: #00ff66; margin-bottom: 15px; }
+        .controls { display: flex; gap: 15px; }
+        .btn { background: #ffcc00; color: #000000; border: none; padding: 12px 28px; font-size: clamp(12px, 1.6vw, 20px); font-weight: bold; border-radius: 8px; cursor: pointer;
+            box-shadow: 0 4px 12px rgba(255,204,0,0.3); transition: transform 0.1s, background-color 0.2s; }
+        .btn:active { transform: scale(0.95); background-color: #ffe066; }
+        .btn-broadcast { background: #00bcd4; color: #000; }
+        .btn-broadcast:active { background: #26c6da; }
+        .management-toggle { position: fixed; top: 1.5vh; right: 2vw; z-index: 1002; display: flex; align-items: center; gap: 6px; padding: 8px 13px; border-radius: 7px;
+            border: 1px solid #66562a; background: #25221a; color: #ffcc00; font-size: clamp(11px, 1.3vw, 15px); font-weight: bold; cursor: pointer; box-shadow: 0 4px 14px rgba(0,0,0,0.45); }
+        .management-toggle:hover, .management-toggle[aria-expanded="true"] { background: #3a3018; border-color: #ffcc00; }
+        .management-toggle:disabled { opacity: 0.65; cursor: not-allowed; }
+        .management-spacer { width: 170px; flex-shrink: 0; }
+        .score-actions { width: 100%; margin-top: 4px; border-top: 1px solid #3a3a3a; padding-top: 12px; display: grid; gap: 8px; }
+        .score-actions h2 { color: #ffcc00; font-size: clamp(14px, 1.4vw, 19px); text-align: center; }
+        .score-actions-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+        .score-team { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; min-width: 0; padding: 7px; border: 1px solid #414141; border-radius: 8px; background: #1b1b1b; }
+        .score-team-name { grid-column: 1 / -1; text-align: center; color: #fff; font-size: clamp(11px, 1.1vw, 15px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .award-btn { min-width: 0; padding: 8px 5px; border-radius: 5px; border: 1px solid #a58216; background: #3a3013; color: #ffda58; cursor: pointer; font-size: clamp(11px, 1.2vw, 15px); font-weight: bold; }
+        .award-btn strong { display: block; color: #fff; font-size: 1.05em; }
+        .award-btn:hover:not(:disabled) { background: #67501a; border-color: #ffcc00; }
+        .award-btn:disabled { opacity: 0.42; cursor: default; }
+        .award-btn.awarded { opacity: 1; border-color: #00c46a; color: #7dffb1; background: #173c2a; }
+        .score-note { color: #aaa; text-align: center; font-size: clamp(11px, 1vw, 14px); min-height: 1.2em; }
+        .management-modal { z-index: 1001; padding: 55px 16px 18px; }
+        .management-content { justify-content: flex-start; align-items: stretch; width: min(92vw, 500px); padding: 22px; gap: 14px; overflow-y: auto; }
+        .management-content h2 { color: #ffcc00; font-size: 1.25rem; }
+        .management-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+        .management-header .btn { padding: 6px 10px; font-size: 0.8rem; box-shadow: none; }
+        .management-section { display: grid; gap: 8px; border: 1px solid #3b3b3b; border-radius: 9px; padding: 12px; background: #1b1b1b; }
+        .management-section h3 { color: #fff; font-size: 1rem; }
+        .management-section p { color: #aaa; font-size: 0.85rem; line-height: 1.35; }
+        .management-section label { color: #ddd; font-size: 0.85rem; }
+        .management-section select, .management-section input { width: 100%; border: 1px solid #555; border-radius: 6px; background: #292929; color: #fff; padding: 8px; font-size: 0.95rem; user-select: text; -webkit-user-select: text; }
+        .management-section select:focus, .management-section input:focus { border-color: #ffcc00; }
+        .management-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+        .management-actions .btn { padding: 8px 12px; font-size: 0.85rem; box-shadow: none; }
+        .btn-danger { background: #ff7373; color: #170000; }
+        .btn-secondary { background: #383838; color: #fff; }
+        .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+        .management-status { min-height: 1.2em; color: #a8f0bc; font-size: 0.85rem; }
+        .management-status.error { color: #ff8585; }
+        .gate-overlay { position: fixed; inset: 0; z-index: 1000; background: #121212; display: flex; justify-content: center; align-items: center; flex-direction: column; gap: 20px; text-align: center; padding: 20px; }
+        .gate-box { background: #1e1e1e; border: 1px solid #333; padding: 40px; border-radius: 16px; display: flex; flex-direction: column; gap: 20px;
+            align-items: center; box-shadow: 0 15px 40px rgba(0,0,0,0.9); max-width: 500px; width: 100%; }
+        .gate-box h2 { color: #ffcc00; font-size: 1.8rem; }
+        .gate-box p { color: #aaa; font-size: 1rem; line-height: 1.4; }
+        .pin-overlay { position: fixed; inset: 0; z-index: 1001; background: #121212; display: flex; justify-content: center; align-items: center; flex-direction: column; gap: 20px; }
+        .pin-box { background: #1e1e1e; border: 1px solid #333; padding: 30px 40px; border-radius: 12px; text-align: center; display: flex; flex-direction: column; gap: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.8); }
+        .pin-box h2 { color: #ffcc00; font-size: 1.5rem; }
+        .pin-box input { background: #2a2a2a; border: 1px solid #444; border-radius: 6px; padding: 12px; color: #fff; font-size: 1.2rem; text-align: center; outline: none; }
+        .pin-box input:focus { border-color: #ffcc00; }
+        .pin-error { color: #ff3333; font-size: 0.9rem; display: none; }
+        @media (max-width: 650px) {
+            .admin-top-bar { gap: 6px; }
+            .admin-top-bar h1 { font-size: 13px; }
+            .management-spacer { width: 105px; }
+            .management-toggle { padding: 6px 8px; }
+            .modal { padding: 45px 10px 10px; }
+            .modal-content { width: 96vw; padding: 12px; max-height: 88vh; }
+            .controls { gap: 6px; }
+            .controls .btn { padding: 8px 12px; }
+            .score-actions { gap: 5px; padding-top: 7px; }
+            .score-team { padding: 4px; }
+        }
+        @media (max-width: 420px) {
+            .admin-top-bar h1 { max-width: 90px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+            .management-toggle span { display: none; }
+            .management-spacer { width: 40px; }
+        }
+        @media (max-height: 500px) { .modal-content { padding: 12px; } .modal-text { margin-bottom: 8px; } .score-actions { margin-top: 0; } }
+    </style>
+</head>
+<body>
+    <div id="pin-overlay" class="pin-overlay">
+        <div class="pin-box">
+            <h2>🔒</h2>
+            <p style="color: #aaa; font-size: 0.9rem;">Введите ПИН-код:</p>
+            <input type="password" id="pin-input" placeholder="ПИН-код" autofocus onkeydown="if(event.key==='Enter') verifyPin()">
+            <div id="pin-error" class="pin-error">Неверный ПИН-код!</div>
+            <button class="btn" onclick="verifyPin()">Войти</button>
+        </div>
+    </div>
+    <div id="gate-overlay" class="gate-overlay">
+        <div class="gate-box">
+            <h2>🎬 Режим ведущего</h2>
+            <p>Для начала работы откройте окно проектора (клиентской презентации), которое вы выведете на второй монитор или экран для зрителей.</p>
+            <button class="btn" onclick="openPresenterWindow()">Открыть окно проектора</button>
+        </div>
+    </div>
+    <div class="bg-grid"></div>
+    <div class="bg-particles" id="particles"></div>
+    <div id="timer-banner" class="timer-banner">⏱️ <span id="timer-text">01:00</span></div>
+    <button type="button" id="management-toggle" class="management-toggle" onclick="toggleManagement()" aria-label="Управление игрой" aria-controls="management-modal" aria-expanded="false" disabled>⚙ <span>Управление</span></button>
+    <div class="admin-top-bar">
+        <button class="btn-presenter" onclick="openPresenterWindow()">🖥️ Открыть окно проектора</button>
+        <h1>Алгебра - Квадратные уравнения (Админка)</h1>
+        <div class="management-spacer" aria-hidden="true"></div>
+    </div>
+    <div class="board">
+        <div class="cell category-cell">Судьба по $D$</div>
+        <div class="cell category-cell">Неполные, но гордые</div>
+        <div class="cell category-cell">А если $a = 0$?</div>
+        <div class="cell category-cell">Реальная алгебра</div>
+        <div class="cell category-cell">Под маской</div>
+        <div class="cell category-cell">До формулы корней</div>
+        <button type="button" class="cell question-btn" id="btn-0-0" data-category-index="0" data-question-index="0">100</button>
+        <button type="button" class="cell question-btn" id="btn-1-0" data-category-index="1" data-question-index="0">100</button>
+        <button type="button" class="cell question-btn" id="btn-2-0" data-category-index="2" data-question-index="0">100</button>
+        <button type="button" class="cell question-btn" id="btn-3-0" data-category-index="3" data-question-index="0">100</button>
+        <button type="button" class="cell question-btn" id="btn-4-0" data-category-index="4" data-question-index="0">100</button>
+        <button type="button" class="cell question-btn" id="btn-5-0" data-category-index="5" data-question-index="0">100</button>
+        <button type="button" class="cell question-btn" id="btn-0-1" data-category-index="0" data-question-index="1">100</button>
+        <button type="button" class="cell question-btn" id="btn-1-1" data-category-index="1" data-question-index="1">100</button>
+        <button type="button" class="cell question-btn" id="btn-2-1" data-category-index="2" data-question-index="1">100</button>
+        <button type="button" class="cell question-btn" id="btn-3-1" data-category-index="3" data-question-index="1">100</button>
+        <button type="button" class="cell question-btn" id="btn-4-1" data-category-index="4" data-question-index="1">100</button>
+        <button type="button" class="cell question-btn" id="btn-5-1" data-category-index="5" data-question-index="1">100</button>
+        <button type="button" class="cell question-btn" id="btn-0-2" data-category-index="0" data-question-index="2">100</button>
+        <button type="button" class="cell question-btn" id="btn-1-2" data-category-index="1" data-question-index="2">100</button>
+        <button type="button" class="cell question-btn" id="btn-2-2" data-category-index="2" data-question-index="2">100</button>
+        <button type="button" class="cell question-btn" id="btn-3-2" data-category-index="3" data-question-index="2">100</button>
+        <button type="button" class="cell question-btn" id="btn-4-2" data-category-index="4" data-question-index="2">100</button>
+        <button type="button" class="cell question-btn" id="btn-5-2" data-category-index="5" data-question-index="2">100</button>
+        <button type="button" class="cell question-btn" id="btn-0-3" data-category-index="0" data-question-index="3">100</button>
+        <button type="button" class="cell question-btn" id="btn-1-3" data-category-index="1" data-question-index="3">100</button>
+        <button type="button" class="cell question-btn" id="btn-2-3" data-category-index="2" data-question-index="3">100</button>
+        <button type="button" class="cell question-btn" id="btn-3-3" data-category-index="3" data-question-index="3">100</button>
+        <button type="button" class="cell question-btn" id="btn-4-3" data-category-index="4" data-question-index="3">100</button>
+        <button type="button" class="cell question-btn" id="btn-5-3" data-category-index="5" data-question-index="3">100</button>
+        <button type="button" class="cell question-btn" id="btn-0-4" data-category-index="0" data-question-index="4">100</button>
+        <button type="button" class="cell question-btn" id="btn-1-4" data-category-index="1" data-question-index="4">100</button>
+        <button type="button" class="cell question-btn" id="btn-2-4" data-category-index="2" data-question-index="4">100</button>
+        <button type="button" class="cell question-btn" id="btn-3-4" data-category-index="3" data-question-index="4">100</button>
+        <button type="button" class="cell question-btn" id="btn-4-4" data-category-index="4" data-question-index="4">100</button>
+        <button type="button" class="cell question-btn" id="btn-5-4" data-category-index="5" data-question-index="4">100</button>
+        <button type="button" class="cell question-btn" id="btn-0-5" data-category-index="0" data-question-index="5">100</button>
+        <button type="button" class="cell question-btn" id="btn-1-5" data-category-index="1" data-question-index="5">100</button>
+        <button type="button" class="cell question-btn" id="btn-2-5" data-category-index="2" data-question-index="5">100</button>
+        <button type="button" class="cell question-btn" id="btn-3-5" data-category-index="3" data-question-index="5">100</button>
+        <button type="button" class="cell question-btn" id="btn-4-5" data-category-index="4" data-question-index="5">100</button>
+        <button type="button" class="cell question-btn" id="btn-5-5" data-category-index="5" data-question-index="5">100</button>
+        
+    </div>
+    <div id="modal" class="modal">
+        <div class="modal-content">
+            <div id="modal-question" class="modal-text"></div>
+            <div id="modal-answer" class="modal-text">Ответ: <span id="answer-text"></span></div>
+            <div class="controls">
+                <button class="btn btn-broadcast" onclick="broadcastAnswer()">Показать ответ всем</button>
+                <button class="btn" onclick="closeModal()">Закрыть вопрос</button>
+            </div>
+            <section id="score-actions" class="score-actions" aria-label="Начисление баллов" hidden>
+                <h2>Начислить баллы</h2>
+                <div class="score-actions-grid">
+                    <div class="score-team" data-team-index="0">
+                        <span class="score-team-name">Команда 1</span>
+                        <button type="button" class="award-btn" data-team-index="0" data-award="full" onclick="awardPoints(0, 'full')" aria-label="Команда 1: фулл балл">Фулл балл<strong data-award-value="full">—</strong></button>
+                        <button type="button" class="award-btn" data-team-index="0" data-award="half" onclick="awardPoints(0, 'half')" aria-label="Команда 1: половина">Половина<strong data-award-value="half">—</strong></button>
+                    </div>
+                    <div class="score-team" data-team-index="1">
+                        <span class="score-team-name">Команда 2</span>
+                        <button type="button" class="award-btn" data-team-index="1" data-award="full" onclick="awardPoints(1, 'full')" aria-label="Команда 2: фулл балл">Фулл балл<strong data-award-value="full">—</strong></button>
+                        <button type="button" class="award-btn" data-team-index="1" data-award="half" onclick="awardPoints(1, 'half')" aria-label="Команда 2: половина">Половина<strong data-award-value="half">—</strong></button>
+                    </div>
+                    <div class="score-team" data-team-index="2">
+                        <span class="score-team-name">Команда 3</span>
+                        <button type="button" class="award-btn" data-team-index="2" data-award="full" onclick="awardPoints(2, 'full')" aria-label="Команда 3: фулл балл">Фулл балл<strong data-award-value="full">—</strong></button>
+                        <button type="button" class="award-btn" data-team-index="2" data-award="half" onclick="awardPoints(2, 'half')" aria-label="Команда 3: половина">Половина<strong data-award-value="half">—</strong></button>
+                    </div>
+                </div>
+                <p id="award-status" class="score-note" role="status" aria-live="polite"></p>
+            </section>
+        </div>
+    </div>
+    <div id="management-modal" class="modal management-modal" role="dialog" aria-modal="true" aria-labelledby="management-title" aria-hidden="true">
+        <div class="modal-content management-content">
+            <div class="management-header"><h2 id="management-title">Управление игрой</h2><button type="button" class="btn btn-secondary" onclick="closeManagement()">Закрыть</button></div>
+            <section class="management-section" aria-labelledby="penalty-title">
+                <h3 id="penalty-title">Штрафы</h3>
+                <label for="penalty-team">Команда</label>
+                <select id="penalty-team"><option value="0">Команда 1 (0)</option><option value="1">Команда 2 (0)</option><option value="2">Команда 3 (0)</option></select>
+                <label for="penalty-amount">Сумма штрафа</label>
+                <input id="penalty-amount" type="text" inputmode="decimal" placeholder="Например: 50" autocomplete="off" />
+                <p>Сумма вычитается из баллов команды. Можно ввести 50 или −50; дробные значения тоже поддерживаются.</p>
+                <div class="management-actions"><button type="button" class="btn btn-danger" onclick="applyPenalty()">Штрафовать</button></div>
+            </section>
+            <section class="management-section" aria-labelledby="score-management-title">
+                <h3 id="score-management-title">Баллы команд</h3>
+                <div class="management-actions">
+                    <button type="button" id="undo-score" class="btn btn-secondary" onclick="undoScore()" disabled>Отменить последнее изменение</button>
+                    <button type="button" id="reset-score" class="btn btn-secondary" onclick="requestScoreReset()">Сбросить баллы</button>
+                </div>
+                <div id="reset-confirmation" class="management-actions" hidden>
+                    <p>Сбросить баллы всех команд? Это действие нельзя отменить.</p>
+                    <button type="button" class="btn btn-danger" onclick="resetScores()">Да, сбросить</button>
+                    <button type="button" class="btn btn-secondary" onclick="cancelScoreReset()">Отмена</button>
+                </div>
+            </section>
+            <p id="management-status" class="management-status" role="status" aria-live="polite"></p>
+        </div>
+    </div>
+    <script>
+        const initialTime = 60;
+        const PIN_CREDENTIALS = {"salt":"dee3511f31ed28bd9ae7be3f610494b0","hash":"265ee3d4f0030dca8ec82f0b8da89340a864375994c95973a3ce0ed556965e2c"};
+        const gameTitle = "Алгебра - Квадратные уравнения";
+        const enableKatex = true;
+        const bgStyle = "grid";
+        const enableAnimations = true;
+        const enableSnow = true;
+
+        const BOARD_DATA = JSON.parse("{\"Судьба по $D$\":[{\"price\":\"100\",\"question\":\"Чему равен дискриминант уравнения $x^2 - 6x + 5 = 0$?\",\"answer\":\"$16$ ($D = (-6)^2 - 4 \\\\cdot 1 \\\\cdot 5 = 36 - 20 = 16$).\"},{\"price\":\"100\",\"question\":\"Сколько корней имеет уравнение $3x^2 - 2x + 5 = 0$?\",\"answer\":\"Ни одного (корней нет, $D = 4 - 60 = -56 \u003c 0$).\"},{\"price\":\"100\",\"question\":\"При каком единственном значении $c$ уравнение $x^2 - 10x + c = 0$ имеет ровно один корень?\",\"answer\":\"$c = 25$ ($D = 100 - 4c = 0$).\"},{\"price\":\"100\",\"question\":\"Сколько корней имеет уравнение $2x^2 + 7x - 100 = 0$? Отвечать нужно без точного подсчёта $D$.\",\"answer\":\"Два корня (так как $a$ и $c$ имеют разные знаки, $-4ac > 0$, значит $D > 0$).\"},{\"price\":\"100\",\"question\":\"При каких значениях параметра $b$ уравнение $x^2 + bx + 9 = 0$ имеет два различных корня?\",\"answer\":\"$b \u003c -6$ или $b > 6$ ($b^2 - 36 > 0 \\\\Rightarrow |b| > 6$).\"},{\"price\":\"100\",\"question\":\"Известно, что в уравнении $ax^2 + bx + c = 0$ дискриминант равен нулю, а $a = 2$ и $b = -12$. Чему равно $c$?\",\"answer\":\"$c = 18$ ($D = 144 - 8c = 0$).\"}],\"Неполные, но гордые\":[{\"price\":\"100\",\"question\":\"Реши уравнение $x^2 - 49 = 0$.\",\"answer\":\"$-7$ и $7$.\"},{\"price\":\"100\",\"question\":\"Реши уравнение $x^2 + 16 = 0$.\",\"answer\":\"Корней нет (квадрат не может быть отрицательным).\"},{\"price\":\"100\",\"question\":\"Реши уравнение $5x^2 - 20x = 0$.\",\"answer\":\"$0$ и $4$ (выносим $5x$ за скобки: $5x(x - 4) = 0$).\"},{\"price\":\"100\",\"question\":\"Реши уравнение $3x^2 = 0$.\",\"answer\":\"$0$.\"},{\"price\":\"100\",\"question\":\"При каких значениях $x$ выражение $2x^2 - 18$ обращается в нуль?\",\"answer\":\"$-3$ и $3$ ($2x^2 = 18 \\\\Rightarrow x^2 = 9$).\"},{\"price\":\"100\",\"question\":\"Реши уравнение $(x - 3)^2 = 9$ без раскрытия скобок.\",\"answer\":\"$0$ и $6$ ($x - 3 = 3$ или $x - 3 = -3$).\"}],\"А если $a = 0$?\":[{\"price\":\"100\",\"question\":\"Реши уравнение $0 \\\\cdot x^2 + 5x - 10 = 0$. Является ли оно квадратным?\",\"answer\":\"$x = 2$. Нет, оно линейное.\"},{\"price\":\"100\",\"question\":\"При каком значении параметра $a$ уравнение $(a - 4)x^2 + 3x - 7 = 0$ перестаёт быть квадратным?\",\"answer\":\"При $a = 4$.\"},{\"price\":\"100\",\"question\":\"Сколько корней имеет уравнение $\\\\frac{x^2 - 4}{x - 2} = 0$?\",\"answer\":\"Один корень: $x = -2$ (так как $x = 2$ обнуляет знаменатель и не подходит по ОДЗ).\"},{\"price\":\"100\",\"question\":\"Ученик разделил обе части уравнения $x^2 = 5x$ на $x$ и получил ответ $x = 5$. Что он потерял?\",\"answer\":\"Корень $x = 0$ (на переменную делить нельзя, если не проверен случай, когда она равна нулю).\"},{\"price\":\"100\",\"question\":\"При каком значении $m$ уравнение $(m + 2)x^2 - 2mx + m = 0$ имеет ровно один корень? (Осторожно, проверь оба случая!)\",\"answer\":\"$m = -2$ (тогда оно становится линейным $4x - 2 = 0$ с одним корнем $0.5$) и $m = 0$ (тогда $2x^2 = 0$ с одним корнем $0$).\"},{\"price\":\"100\",\"question\":\"Реши уравнение $\\\\frac{x^2 - 9}{x + 3} = x - 3$.\",\"answer\":\"Любое число, кроме $x = -3$ (после сокращения получается тождество $x - 3 = x - 3$).\"}],\"Реальная алгебра\":[{\"price\":\"100\",\"question\":\"Площадь квадрата равна $81$ см$^2$. Чему равна его сторона?\",\"answer\":\"$9$ см (отрицательный корень $-9$ отбрасываем).\"},{\"price\":\"100\",\"question\":\"Одна сторона прямоугольника на $3$ см больше другой, а его площадь равна $40$ см$^2$. Найди меньшую сторону.\",\"answer\":\"$5$ см ($x(x + 3) = 40 \\\\Rightarrow x^2 + 3x - 40 = 0 \\\\Rightarrow x = 5$ и $-8$).\"},{\"price\":\"100\",\"question\":\"Произведение двух последовательных натуральных чисел равно $72$. Какие это числа?\",\"answer\":\"$8$ и $9$ ($x(x + 1) = 72$).\"},{\"price\":\"100\",\"question\":\"Катеты прямоугольного треугольника равны $x$ и $x + 1$, а гипотенуза равна $5$. Найди меньший катет.\",\"answer\":\"$3$ ($x^2 + (x + 1)^2 = 25 \\\\Rightarrow 2x^2 + 2x - 24 = 0 \\\\Rightarrow x^2 + x - 12 = 0 \\\\Rightarrow x = 3$).\"},{\"price\":\"100\",\"question\":\"Сумма квадратов двух последовательных целых положительных чисел равна $61$. Найди эти числа.\",\"answer\":\"$5$ и $6$ ($x^2 + (x + 1)^2 = 61 \\\\Rightarrow x^2 + x - 30 = 0$).\"},{\"price\":\"100\",\"question\":\"Участники турнира сыграли каждый с каждым по одной партии. Всего было сыграно $45$ партий. Сколько было участников?\",\"answer\":\"$10$ участников ($\\\\frac{n(n - 1)}{2} = 45 \\\\Rightarrow n^2 - n - 90 = 0$).\"}],\"Под маской\":[{\"price\":\"100\",\"question\":\"Раскрой скобки и приведи к стандартному виду $ax^2 + bx + c = 0$: $(x + 2)(x - 3) = 0$.\",\"answer\":\"$x^2 - x - 6 = 0$.\"},{\"price\":\"100\",\"question\":\"Реши биквадратное уравнение $x^4 - 5x^2 + 4 = 0$.\",\"answer\":\"$-2, -1, 1, 2$ (замена $t = x^2 \\\\Rightarrow t = 1$ и $t = 4$).\"},{\"price\":\"100\",\"question\":\"Сколько действительных корней имеет уравнение $x^4 + 3x^2 - 4 = 0$?\",\"answer\":\"Два корня ($x = -1$ и $x = 1$; замена даёт $t = 1$ и $t = -4$, отрицательное отбрасываем).\"},{\"price\":\"100\",\"question\":\"Реши уравнение $(x^2 - 1)^2 - 11(x^2 - 1) + 24 = 0$ с помощью замены. (Назови все корни!)\",\"answer\":\"$-3, -2, 2, 3$ (замена $t = x^2 - 1$ даёт $t = 3$ и $t = 8$, откуда $x^2 = 4$ и $x^2 = 9$).\"},{\"price\":\"100\",\"question\":\"Реши уравнение $x^4 + 5x^2 + 4 = 0$.\",\"answer\":\"Действительных корней нет (замена даёт $t = -1$ и $t = -4$).\"},{\"price\":\"100\",\"question\":\"Приведи уравнение $(2x - 1)^2 = (x + 2)^2$ к виду $ax^2 + bx + c = 0$ и найди сумму его коэффициентов $a + b + c$.\",\"answer\":\"$-8$ (после раскрытия: $3x^2 - 8x - 3 = 0$, сумма $3 - 8 - 3 = -8$).\"}],\"До формулы корней\":[{\"price\":\"100\",\"question\":\"Какое число нужно прибавить к выражению $x^2 + 6x$, чтобы получился полный квадрат?\",\"answer\":\"$9$ ($(x + 3)^2 = x^2 + 6x + 9$).\"},{\"price\":\"100\",\"question\":\"Представь выражение $x^2 - 8x + 12$ в виде $(x - m)^2 + n$.\",\"answer\":\"$(x - 4)^2 - 4$.\"},{\"price\":\"100\",\"question\":\"Реши уравнение $x^2 + 4x - 5 = 0$ методом выделения полного квадрата (без формулы $D$).\",\"answer\":\"$-5$ и $1$ ($(x + 2)^2 = 9 \\\\Rightarrow x + 2 = \\\\pm 3$).\"},{\"price\":\"100\",\"question\":\"Как выглядит формула сокращённого дискриминанта $D_1$ (или $k$-формула) для уравнения с чётным вторым коэффициентом $b = 2k$?\",\"answer\":\"$D_1 = k^2 - ac$ (а корни $x = \\\\frac{-k \\\\pm \\\\sqrt{k^2 - ac}}{a}$).\"},{\"price\":\"100\",\"question\":\"Найди $D_1$ для уравнения $3x^2 - 12x + 9 = 0$, используя $k = b/2$.\",\"answer\":\"$D_1 = 9$ ($k = -6$, $D_1 = (-6)^2 - 3 \\\\cdot 9 = 36 - 27 = 9$).\"},{\"price\":\"100\",\"question\":\"В какой древней цивилизации (около 2000 г. до н. э.) впервые научились решать квадратные уравнения, записывая их на глиняных табличках без формул и отрицательных чисел?\",\"answer\":\"В Древнем Вавилоне.\"}]}");
+        const CAT_KEYS = ["Судьба по $D$","Неполные, но гордые","А если $a = 0$?","Реальная алгебра","Под маской","До формулы корней"];
+        const MAX_QUESTIONS = 6;
+        const TEAM_NAMES = ["Команда 1","Команда 2","Команда 3"];
+
+        let currentBtnId = null;
+        let currentQuestion = null;
+        let timerInterval = null;
+        let timeLeft = initialTime;
+        let timerDeadline = null;
+        let presenterWin = null;
+        let presenterUrl = null;
+        const usedQuestions = new Set();
+        const scores = [0, 0, 0];
+        const scoreHistory = [];
+        const awards = Object.create(null);
+        let managementOpen = false;
+
+        function sendToPresenter(msg) {
+            if (presenterWin && !presenterWin.closed) {
+                try { presenterWin.postMessage(msg, '*'); } catch (e) { console.warn(e); }
+            }
+        }
+
+        function syncPresenter() {
+            sendToPresenter({
+                type: 'SYNC', teams: TEAM_NAMES, scores,
+                used: Array.from(usedQuestions),
+                current: currentQuestion ? {
+                    btnId: currentQuestion.btnId, question: currentQuestion.question,
+                    answer: currentQuestion.answerShown ? currentQuestion.answer : null,
+                    timerSeconds: remainingTime(),
+                } : null,
+            });
+        }
+
+        window.addEventListener('message', (event) => {
+            if (event.source === presenterWin && event.data && event.data.type === 'PRESENTER_READY') syncPresenter();
+        });
+
+        function remainingTime() {
+            return timerDeadline === null ? 0 : Math.max(0, Math.ceil((timerDeadline - Date.now()) / 1000));
+        }
+
+        function roundScore(value) { return Math.sign(value) * Math.round((Math.abs(value) + Number.EPSILON) * 100) / 100; }
+
+        function parseScore(value) {
+            if (typeof value !== 'string' && typeof value !== 'number') return null;
+            const normalized = String(value).trim().replace(/−/g, '-').replace(/\s/g, '').replace(',', '.');
+            if (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(normalized)) return null;
+            const number = Number(normalized);
+            return Number.isFinite(number) && Math.abs(number) <= 1000000000 ? roundScore(number) : null;
+        }
+
+        function questionScore(price) {
+            if (typeof price === 'string') price = price.trim().replace(/\s*(?:балл(?:ов|а|ы)?|очк(?:ов|а|и)|points?)\s*$/i, '');
+            return parseScore(price);
+        }
+
+        function formatScore(value) {
+            return new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 2 }).format(value);
+        }
+
+        function scoreChange(value) { return (value >= 0 ? '+' : '−') + formatScore(Math.abs(value)); }
+
+        function setScoreStatus(message, error = false) {
+            const status = document.getElementById('management-status');
+            status.textContent = message;
+            status.classList.toggle('error', error);
+        }
+
+        function updateScores() {
+            const select = document.getElementById('penalty-team');
+            Array.from(select.options).forEach((option, index) => { option.textContent = TEAM_NAMES[index] + ' (' + formatScore(scores[index]) + ')'; });
+            document.getElementById('undo-score').disabled = !scoreHistory.length;
+            sendToPresenter({ type: 'SCORES_UPDATED', teams: TEAM_NAMES, scores });
+            renderAwardControls();
+        }
+
+        function renderAwardControls() {
+            const value = currentQuestion ? questionScore(currentQuestion.price) : null;
+            const awarded = currentQuestion && awards[currentQuestion.btnId] || {};
+            document.querySelectorAll('.award-btn').forEach((button) => {
+                const index = Number(button.dataset.teamIndex);
+                const kind = button.dataset.award;
+                const amount = value === null ? null : roundScore(value * (kind === 'half' ? 0.5 : 1));
+                const selected = awarded[index] === kind;
+                button.querySelector('[data-award-value]').textContent = amount === null ? '—' : scoreChange(amount);
+                button.disabled = amount === null || Boolean(awarded[index]);
+                button.classList.toggle('awarded', selected);
+                button.setAttribute('aria-label', TEAM_NAMES[index] + ': ' + (kind === 'full' ? 'фулл балл' : 'половина') + (amount === null ? '' : ' (' + scoreChange(amount) + ')'));
+            });
+            const status = document.getElementById('award-status');
+            if (currentQuestion && currentQuestion.answerShown) {
+                if (value === null) status.textContent = 'У этого вопроса нет числовой стоимости: начисление недоступно.';
+                else if (!status.dataset.message) status.textContent = 'Одно начисление на команду за вопрос. Ошибку можно отменить в управлении.';
+            } else status.textContent = '';
+        }
+
+        function awardPoints(teamIndex, kind) {
+            if (!currentQuestion || !currentQuestion.answerShown || !TEAM_NAMES[teamIndex] || (kind !== 'full' && kind !== 'half')) return;
+            const value = questionScore(currentQuestion.price);
+            if (value === null) return;
+            const questionAwards = awards[currentQuestion.btnId] || (awards[currentQuestion.btnId] = Object.create(null));
+            if (questionAwards[teamIndex]) return;
+            const delta = roundScore(value * (kind === 'half' ? 0.5 : 1));
+            scores[teamIndex] = roundScore(scores[teamIndex] + delta);
+            questionAwards[teamIndex] = kind;
+            scoreHistory.push({ type: 'award', teamIndex, delta, questionId: currentQuestion.btnId });
+            const status = document.getElementById('award-status');
+            status.dataset.message = 'true';
+            status.textContent = TEAM_NAMES[teamIndex] + ': ' + scoreChange(delta) + ' · всего ' + formatScore(scores[teamIndex]);
+            updateScores();
+        }
+
+        function applyPenalty() {
+            const teamIndex = Number(document.getElementById('penalty-team').value);
+            const input = document.getElementById('penalty-amount');
+            const amount = parseScore(input.value);
+            if (!TEAM_NAMES[teamIndex] || amount === null || amount === 0) {
+                setScoreStatus('Введите ненулевую сумму (не больше 1 000 000 000).', true);
+                input.focus();
+                return;
+            }
+            const delta = -Math.abs(amount);
+            scores[teamIndex] = roundScore(scores[teamIndex] + delta);
+            scoreHistory.push({ type: 'penalty', teamIndex, delta });
+            setScoreStatus(TEAM_NAMES[teamIndex] + ': штраф ' + formatScore(Math.abs(delta)) + ' · всего ' + formatScore(scores[teamIndex]));
+            input.value = '';
+            updateScores();
+        }
+
+        function undoScore() {
+            const last = scoreHistory.pop();
+            if (!last) return;
+            scores[last.teamIndex] = roundScore(scores[last.teamIndex] - last.delta);
+            if (last.type === 'award' && awards[last.questionId]) delete awards[last.questionId][last.teamIndex];
+            const status = document.getElementById('award-status');
+            delete status.dataset.message;
+            status.textContent = '';
+            setScoreStatus('Изменение отменено: ' + TEAM_NAMES[last.teamIndex] + ' · всего ' + formatScore(scores[last.teamIndex]));
+            updateScores();
+        }
+
+        function requestScoreReset() { document.getElementById('reset-confirmation').hidden = false; }
+        function cancelScoreReset() { document.getElementById('reset-confirmation').hidden = true; }
+        function resetScores() {
+            scores.fill(0);
+            scoreHistory.length = 0;
+            Object.keys(awards).forEach((key) => delete awards[key]);
+            const status = document.getElementById('award-status');
+            delete status.dataset.message;
+            status.textContent = '';
+            cancelScoreReset();
+            setScoreStatus('Баллы всех команд сброшены.');
+            updateScores();
+        }
+
+        function toggleManagement() { managementOpen ? closeManagement() : openManagement(); }
+        function openManagement() {
+            if (PIN_CREDENTIALS && document.getElementById('pin-overlay').style.display !== 'none') return;
+            managementOpen = true;
+            const modal = document.getElementById('management-modal');
+            modal.classList.add('active');
+            modal.setAttribute('aria-hidden', 'false');
+            document.getElementById('management-toggle').setAttribute('aria-expanded', 'true');
+            document.getElementById('penalty-team').focus();
+        }
+        function closeManagement() {
+            managementOpen = false;
+            const modal = document.getElementById('management-modal');
+            modal.classList.remove('active');
+            modal.setAttribute('aria-hidden', 'true');
+            document.getElementById('management-toggle').setAttribute('aria-expanded', 'false');
+            cancelScoreReset();
+            document.getElementById('management-toggle').focus();
+        }
+
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape' && managementOpen) { closeManagement(); document.getElementById('management-toggle').focus(); }
+            if (event.key === 'Enter' && event.target.id === 'penalty-amount') { event.preventDefault(); applyPenalty(); }
+        });
+
+        async function verifyPin() {
+            const input = document.getElementById('pin-input');
+            const error = document.getElementById('pin-error');
+            if (!input || !PIN_CREDENTIALS) return;
+
+            try {
+                const digest = await crypto.subtle.digest(
+                    'SHA-256',
+                    new TextEncoder().encode(PIN_CREDENTIALS.salt + ':' + input.value.trim())
+                );
+                const hash = Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join('');
+                if (hash === PIN_CREDENTIALS.hash) {
+                    document.getElementById('pin-overlay').style.display = 'none';
+                    document.getElementById('management-toggle').disabled = false;
+                    return;
+                }
+            } catch (e) {
+                console.error('Не удалось проверить ПИН-код:', e);
+            }
+
+            if (error) {
+                error.style.display = 'block';
+                input.value = '';
+                input.focus();
+            }
+        }
+
+        function serializePresenterData(value) {
+            return JSON.stringify(value).replace(/</g, String.fromCharCode(92) + 'u003c');
+        }
+
+        function escapePresenterHtml(value) {
+            return String(value)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        function buildPresenterHtml() {
+            return `<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>${escapePresenterHtml(gameTitle)} - Презентация</title>
+    ${enableKatex ? `<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"><\/script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"><\/script>` : ''}
+    <style>
+        :root { --dark-bg: #121212; --grid-line: rgba(255, 204, 0, 0.07); --grid-size: 32px; --score-height: clamp(64px, 11vh, 112px); --score-space: calc(var(--score-height) + 2vh); }
+        * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+        html, body { width: 100%; height: 100%; overflow: hidden; background-color: var(--dark-bg); color: #ffffff;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { display: flex; flex-direction: column; align-items: stretch; padding: 1.5vh 2vw var(--score-space); position: relative; }
+        ${bgStyle === 'grid' ? `.bg-grid { position: fixed; inset: 0; z-index: 0; pointer-events: none; background-color: var(--dark-bg);
+            background-image: linear-gradient(var(--grid-line) 1px, transparent 1px), linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+            background-size: var(--grid-size) var(--grid-size); background-position: -1px -1px;
+            -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 30%, transparent 92%);
+            mask-image: radial-gradient(circle at 50% 50%, #000 30%, transparent 92%); }
+        .bg-grid::after { content: ""; position: absolute; inset: 0;
+            background: radial-gradient(circle at 50% 35%, rgba(255, 170, 40, 0.06) 0%, transparent 55%), radial-gradient(circle at 50% 50%, transparent 35%, rgba(0,0,0,0.85) 100%);
+            pointer-events: none; }` : ''}
+        ${enableAnimations ? `.bg-particles { position: fixed; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
+        .pixel { position: absolute; display: block; background: rgba(255, 210, 90, 0.9); border-radius: 1px; box-shadow: 0 0 6px rgba(255, 190, 60, 0.35);
+            animation: pixel-drift ease-in-out infinite alternate; transform: translate3d(0, 0, 0); will-change: transform; }
+        @keyframes pixel-drift { 0% { transform: translate3d(0, 0, 0); } 100% { transform: translate3d(var(--dx, 18px), var(--dy, -26px), 0); } }` : ''}
+        h1, .board, .modal, .timer-banner { position: relative; z-index: 2; }
+        h1 { text-align: center; font-size: clamp(14px, 1.8vw, 28px); margin-bottom: 1vh; letter-spacing: 1px; text-shadow: 0 2px 10px rgba(0,0,0,0.5); flex-shrink: 0; }
+        .board { display: grid; width: 100%; flex-grow: 1; min-height: 0; gap: clamp(4px, 0.6vw, 10px);
+            grid-template-columns: repeat(${CAT_KEYS.length}, minmax(0, 1fr));
+            grid-template-rows: repeat(${MAX_QUESTIONS + 1}, minmax(0, 1fr)); }
+        .cell { background-color: #1e1e1e; border: 2px solid #333333; border-radius: 10px; padding: 4px; text-align: center; font-weight: bold; display: flex;
+            align-items: center; justify-content: center; font-size: clamp(12px, 1.6vw, 22px); overflow: hidden; word-break: break-word; box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+            transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.5s ease, visibility 0.5s, background-color 0.2s; min-width: 0; min-height: 0; }
+        .category-cell { background-color: #181818; color: #ffffff; font-size: clamp(11px, 1.3vw, 18px); border-color: #444444; }
+        .question-btn { background-color: #2a2a2a; color: #ffcc00; font-size: clamp(14px, 2vw, 30px); }
+        .question-btn.used { opacity: 0; visibility: hidden; transform: scale(0.6) rotate(-8deg); pointer-events: none; }
+        .timer-banner { position: fixed; top: -80px; left: 50%; transform: translateX(-50%); background: #222222; border: 2px solid #ffcc00; border-top: none;
+            border-radius: 0 0 16px 16px; padding: 10px 30px; font-size: clamp(16px, 2.5vw, 36px); font-weight: bold; color: #ffcc00;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.7), 0 0 15px rgba(255,204,0,0.2); z-index: 101; transition: top 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            display: flex; align-items: center; gap: 10px; }
+        .timer-banner.active { top: 0; }
+        .timer-banner.warning { color: #ff3333; border-color: #ff3333; box-shadow: 0 10px 25px rgba(0,0,0,0.7), 0 0 15px rgba(255,51,51,0.4); animation: pulse-warning 1s infinite alternate; }
+        @keyframes pulse-warning { 0% { transform: translateX(-50%) scale(1); } 100% { transform: translateX(-50%) scale(1.05); } }
+        .modal { display: flex; position: fixed; inset: 0 0 var(--score-space); background: rgba(0,0,0,0.85); backdrop-filter: blur(8px); justify-content: center; align-items: center; flex-direction: column;
+            padding: 40px; z-index: 100; opacity: 0; pointer-events: none; transition: opacity 0.3s ease; }
+        .modal.active { opacity: 1; pointer-events: auto; }
+        .modal-content { background: #222222; padding: 40px; border-radius: 20px; width: 90vw; max-width: 1100px; max-height: calc(100vh - var(--score-space) - 70px); display: flex; flex-direction: column; justify-content: center;
+            align-items: center; box-shadow: 0 20px 50px rgba(0,0,0,0.9), 0 0 20px rgba(255,204,0,0.1); border: 1px solid #444444; transform: scale(0.85) translateY(20px);
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        .modal.active .modal-content { transform: scale(1) translateY(0); }
+        .modal-text { font-size: clamp(16px, 2.8vw, 40px); margin-bottom: 25px; white-space: pre-wrap; word-wrap: break-word; overflow-y: auto; max-height: 60vh; width: 100%; text-align: center; }
+        #modal-answer { opacity: 0; transform: translateY(10px); color: #00ff66; display: none; }
+        #modal-answer.visible { opacity: 1; transform: translateY(0); display: block; transition: opacity 0.4s ease, transform 0.4s ease; }
+        .scoreboard { position: fixed; z-index: 110; left: 2vw; right: 2vw; bottom: 1vh; height: var(--score-height); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(6px, 1.2vw, 18px); pointer-events: none; }
+        .team-score { --team-color: #ffcc00; --team-glow: rgba(255, 204, 0, 0.18); min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 clamp(8px, 2vw, 28px); border: 1px solid #47402a; border-top: 3px solid var(--team-color); border-radius: 12px; background: linear-gradient(115deg, #24221a, #181818 75%); box-shadow: 0 8px 24px rgba(0,0,0,0.55), 0 0 15px var(--team-glow); }
+        .team-score:nth-child(2) { --team-color: #59d9f5; --team-glow: rgba(89,217,245,0.15); border-color: #2b4a50; border-top-color: var(--team-color); background: linear-gradient(115deg, #1b282c, #181818 75%); }
+        .team-score:nth-child(3) { --team-color: #c291ff; --team-glow: rgba(194,145,255,0.15); border-color: #493b61; border-top-color: var(--team-color); background: linear-gradient(115deg, #282134, #181818 75%); }
+        .team-name { min-width: 0; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; color: #eee; font-size: clamp(11px, 1.65vw, 24px); font-weight: 600; line-height: 1.1; overflow-wrap: anywhere; }
+        .team-points { color: var(--team-color); font-size: clamp(22px, 4vw, 52px); line-height: 1; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; text-shadow: 0 0 12px var(--team-glow); }
+        .team-points.negative { color: #ff7777; }
+        .team-points.long { font-size: clamp(14px, 2.6vw, 34px); }
+        @media (max-width: 600px) { .team-score { flex-direction: column; justify-content: center; gap: 3px; padding: 3px 5px; border-radius: 8px; } .team-name { max-width: 100%; } }
+        @media (max-height: 450px) { .modal { padding: 25px 12px 8px; } .modal-content { padding: 12px; } .modal-text { font-size: clamp(14px, 2.5vw, 28px); margin-bottom: 10px; } }
+    </style>
+</head>
+<body>
+    ${bgStyle === 'grid' ? '<div class="bg-grid"></div>' : ''}
+    ${enableAnimations ? '<div class="bg-particles" id="particles"></div>' : ''}
+    <div id="timer-banner" class="timer-banner">⏱️ <span id="timer-text">00:00</span></div>
+    <h1>${escapePresenterHtml(gameTitle)}</h1>
+    <div id="board" class="board"></div>
+    <div id="modal" class="modal">
+        <div class="modal-content">
+            <div id="modal-question" class="modal-text"></div>
+            <div id="modal-answer" class="modal-text"></div>
+        </div>
+    </div>
+    <div id="projector-scoreboard" class="scoreboard" role="group" aria-label="Баллы команд" aria-live="polite" aria-atomic="true">
+        <div class="team-score" data-team-index="0"><span class="team-name"></span><strong class="team-points" data-score="0">0</strong></div>
+        <div class="team-score" data-team-index="1"><span class="team-name"></span><strong class="team-points" data-score="1">0</strong></div>
+        <div class="team-score" data-team-index="2"><span class="team-name"></span><strong class="team-points" data-score="2">0</strong></div>
+    </div>
+    <script>
+        const BOARD_DATA = JSON.parse(${serializePresenterData(JSON.stringify(BOARD_DATA))});
+        const CAT_KEYS = ${serializePresenterData(CAT_KEYS)};
+        const MAX_QUESTIONS = ${MAX_QUESTIONS};
+        const ENABLE_KATEX = ${enableKatex};
+        const ENABLE_ANIMATIONS = ${enableAnimations};
+        const INITIAL_TEAMS = ${serializePresenterData(TEAM_NAMES)};
+        const INITIAL_SCORES = ${serializePresenterData(scores)};
+        let clientTimerInterval = null;
+        let clientTimerDeadline = null;
+
+        function renderScores(teams, values) {
+            document.querySelectorAll('.team-score').forEach((card, index) => {
+                const name = card.querySelector('.team-name');
+                const points = card.querySelector('.team-points');
+                const value = Number.isFinite(values && values[index]) ? values[index] : 0;
+                name.textContent = Array.isArray(teams) && typeof teams[index] === 'string' ? teams[index] : 'Команда ' + (index + 1);
+                name.title = name.textContent;
+                points.textContent = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 2 }).format(value);
+                points.classList.toggle('negative', value < 0);
+                points.classList.toggle('long', points.textContent.length > 6);
+            });
+        }
+        renderScores(INITIAL_TEAMS, INITIAL_SCORES);
+
+        function renderMathIn(el) {
+            if (ENABLE_KATEX && window.renderMathInElement) {
+                renderMathInElement(el, {
+                    delimiters: [ {left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false} ],
+                    throwOnError: false
+                });
+            }
+        }
+
+        if (ENABLE_ANIMATIONS) {
+            const container = document.getElementById('particles');
+            if (container) {
+                for (let i = 0; i < 25; i++) {
+                    const pixel = document.createElement('div');
+                    pixel.className = 'pixel';
+                    const size = Math.floor(Math.random() * 3) + 2;
+                    pixel.style.width = size + 'px';
+                    pixel.style.height = size + 'px';
+                    pixel.style.left = Math.random() * 100 + '%';
+                    pixel.style.top = Math.random() * 100 + '%';
+                    pixel.style.setProperty('--dx', (Math.random() - 0.5) * 60 + 'px');
+                    pixel.style.setProperty('--dy', -(Math.random() * 40 + 10) + 'px');
+                    pixel.style.animationDuration = (Math.random() * 4 + 3) + 's';
+                    pixel.style.animationDelay = (Math.random() * 5) + 's';
+                    container.appendChild(pixel);
+                }
+            }
+        }
+
+        ${enableSnow ? '(' + startSnow.toString() + ')();' : ''}
+
+        // Рисуем поле
+        (function renderBoard() {
+            const board = document.getElementById('board');
+            board.innerHTML = '';
+            CAT_KEYS.forEach((cat) => {
+                const cell = document.createElement('div');
+                cell.className = 'cell category-cell';
+                cell.textContent = cat;
+                board.appendChild(cell);
+            });
+            for (let i = 0; i < MAX_QUESTIONS; i++) {
+                CAT_KEYS.forEach((cat, catIdx) => {
+                    const qList = BOARD_DATA[cat];
+                    const cell = document.createElement('div');
+                    if (i < qList.length) {
+                        const q = qList[i];
+                        cell.className = 'cell question-btn';
+                        cell.id = 'client-btn-' + catIdx + '-' + i;
+                        cell.textContent = q.price;
+                    } else {
+                        cell.className = 'cell';
+                    }
+                    board.appendChild(cell);
+                });
+            }
+        })();
+
+        function markUsed(id) {
+            if (!id) return;
+            const cell = document.getElementById('client-' + id);
+            if (cell) requestAnimationFrame(() => cell.classList.add('used'));
+        }
+
+        function showQuestion(data) {
+            if (!data) return;
+            markUsed(data.btnId);
+            const qElem = document.getElementById('modal-question');
+            const aElem = document.getElementById('modal-answer');
+            aElem.classList.remove('visible');
+            aElem.textContent = '';
+            qElem.textContent = data.question;
+            renderMathIn(qElem);
+            document.getElementById('modal').classList.add('active');
+            if (data.answer !== null && data.answer !== undefined) showAnswer(data.answer);
+            startClientTimer(data.timerSeconds);
+        }
+
+        function showAnswer(answer) {
+            const aElem = document.getElementById('modal-answer');
+            aElem.textContent = 'Ответ: ' + answer;
+            aElem.classList.add('visible');
+            renderMathIn(aElem);
+        }
+
+        function closeQuestion() {
+            document.getElementById('modal').classList.remove('active');
+            stopClientTimer();
+        }
+
+        // Слушаем только админку и восстанавливаем состояние после открытия или перезагрузки окна.
+        window.addEventListener('message', (event) => {
+            const data = event.data;
+            if (!window.opener || event.source !== window.opener || !data || !data.type) return;
+            if (data.type === 'SYNC') {
+                renderScores(data.teams, data.scores);
+                document.querySelectorAll('.question-btn').forEach((cell) => cell.classList.remove('used'));
+                if (Array.isArray(data.used)) data.used.forEach(markUsed);
+                if (data.current) showQuestion(data.current);
+                else closeQuestion();
+            } else if (data.type === 'SCORES_UPDATED') {
+                renderScores(data.teams, data.scores);
+            } else if (data.type === 'OPEN_QUESTION') {
+                showQuestion(data);
+            } else if (data.type === 'SHOW_ANSWER') {
+                showAnswer(data.answer);
+            } else if (data.type === 'CLOSE_MODAL') {
+                closeQuestion();
+            }
+        });
+        if (window.opener) window.opener.postMessage({ type: 'PRESENTER_READY' }, '*');
+
+        function startClientTimer(secs) {
+            stopClientTimer();
+            if (!Number.isFinite(secs) || secs <= 0) return;
+            clientTimerDeadline = Date.now() + secs * 1000;
+            const banner = document.getElementById('timer-banner');
+            const text = document.getElementById('timer-text');
+            banner.classList.remove('warning');
+            banner.classList.add('active');
+            text.textContent = formatTime(secs);
+            clientTimerInterval = setInterval(() => {
+                const left = Math.max(0, Math.ceil((clientTimerDeadline - Date.now()) / 1000));
+                text.textContent = formatTime(left);
+                if (left <= 10 && left > 0) banner.classList.add('warning');
+                if (left <= 0) { stopClientTimer(); text.textContent = '00:00'; }
+            }, 1000);
+        }
+        function stopClientTimer() {
+            if (clientTimerInterval) { clearInterval(clientTimerInterval); clientTimerInterval = null; }
+            clientTimerDeadline = null;
+            document.getElementById('timer-banner').classList.remove('active', 'warning');
+        }
+        function formatTime(s) {
+            const m = Math.floor(s / 60);
+            const sec = s % 60;
+            return (m < 10 ? '0' + m : m) + ':' + (sec < 10 ? '0' + sec : sec);
+        }
+    <\/script>
+</body>
+</html>`;
+        }
+
+        function openPresenterWindow() {
+            if (presenterWin && !presenterWin.closed) {
+                presenterWin.focus();
+                syncPresenter();
+            } else {
+                if (presenterUrl) URL.revokeObjectURL(presenterUrl);
+                const html = buildPresenterHtml();
+                const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                presenterWin = window.open(url, 'PresenterWindow', 'width=1024,height=768');
+                if (!presenterWin) {
+                    URL.revokeObjectURL(url);
+                    alert('Не удалось открыть окно проектора. Разрешите всплывающие окна для этой страницы.');
+                    return;
+                }
+                presenterUrl = url;
+            }
+
+            const gate = document.getElementById('gate-overlay');
+            if (gate) gate.style.display = 'none';
+        }
+
+        
+        function initParticles() {
+            const container = document.getElementById('particles');
+            if (!container) return;
+            for (let i = 0; i < 25; i++) {
+                const pixel = document.createElement('div');
+                pixel.className = 'pixel';
+                const size = Math.floor(Math.random() * 3) + 2;
+                pixel.style.width = size + 'px';
+                pixel.style.height = size + 'px';
+                pixel.style.left = Math.random() * 100 + '%';
+                pixel.style.top = Math.random() * 100 + '%';
+                pixel.style.setProperty('--dx', (Math.random() - 0.5) * 60 + 'px');
+                pixel.style.setProperty('--dy', -(Math.random() * 40 + 10) + 'px');
+                pixel.style.animationDuration = (Math.random() * 4 + 3) + 's';
+                pixel.style.animationDelay = (Math.random() * 5) + 's';
+                container.appendChild(pixel);
+            }
+        }
+        initParticles();
+        
+
+        function startSnow() {
+                const canvas = document.createElement('canvas');
+                const context = canvas.getContext('2d');
+                if (!context) return;
+
+                canvas.id = 'seasonal-snow';
+                canvas.setAttribute('aria-hidden', 'true');
+                canvas.style.cssText = 'all: initial; position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2147483647;';
+                document.body.append(canvas);
+
+                const printing = window.matchMedia('print');
+                let width = 0;
+                let height = 0;
+                let flakes = [];
+                let frame = null;
+                let previousTime = null;
+
+                function makeFlake() {
+                    return {
+                        x: Math.random() * width,
+                        y: Math.random() * height,
+                        radius: 1 + Math.random() * 2.5,
+                        speed: 22 + Math.random() * 34,
+                        drift: 5 + Math.random() * 12,
+                        phase: Math.random() * Math.PI * 2,
+                        opacity: 0.35 + Math.random() * 0.45,
+                    };
+                }
+
+                function resize() {
+                    width = window.innerWidth;
+                    height = window.innerHeight;
+                    const ratio = Math.min(window.devicePixelRatio || 1, 2);
+                    canvas.width = Math.round(width * ratio);
+                    canvas.height = Math.round(height * ratio);
+                    context.setTransform(ratio, 0, 0, ratio, 0, 0);
+                    // Keep the overlay light, including on phones and large monitors.
+                    const count = Math.min(120, Math.ceil(width * height / 16000));
+                    flakes = Array.from({ length: count }, makeFlake);
+                }
+
+                function draw(time) {
+                    const delta = previousTime === null ? 0 : Math.min((time - previousTime) / 1000, 0.05);
+                    previousTime = time;
+                    context.clearRect(0, 0, width, height);
+                    context.shadowColor = 'rgba(45, 65, 85, 0.45)';
+                    context.shadowBlur = 2;
+                    for (const flake of flakes) {
+                        flake.y += flake.speed * delta;
+                        flake.x += Math.sin(time / 2400 + flake.phase) * flake.drift * delta;
+                        if (flake.y > height + flake.radius) {
+                            flake.y = -flake.radius;
+                            flake.x = Math.random() * width;
+                        }
+                        if (flake.x < -flake.radius) flake.x = width + flake.radius;
+                        if (flake.x > width + flake.radius) flake.x = -flake.radius;
+                        context.beginPath();
+                        context.fillStyle = `rgba(255, 255, 255, ${flake.opacity})`;
+                        context.arc(flake.x, flake.y, flake.radius, 0, Math.PI * 2);
+                        context.fill();
+                    }
+                    frame = window.requestAnimationFrame(draw);
+                }
+
+                function updateAnimation() {
+                    const paused = document.hidden || printing.matches;
+                    canvas.style.display = paused ? 'none' : 'block';
+                    if (frame !== null) window.cancelAnimationFrame(frame);
+                    frame = null;
+                    previousTime = null;
+                    if (!paused) frame = window.requestAnimationFrame(draw);
+                }
+
+                window.addEventListener('resize', resize, { passive: true });
+                document.addEventListener('visibilitychange', updateAnimation);
+                printing.addEventListener('change', updateAnimation);
+                window.addEventListener('pagehide', () => {
+                    if (frame !== null) window.cancelAnimationFrame(frame);
+                    frame = null;
+                });
+                window.addEventListener('pageshow', updateAnimation);
+                resize();
+                updateAnimation();
+            }
+        startSnow();
+
+        function renderMathIn(element) {
+            
+            if (window.renderMathInElement) {
+                renderMathInElement(element, {
+                    delimiters: [
+                        {left: '$$', right: '$$', display: true},
+                        {left: '$', right: '$', display: false},
+                        {left: '\\\\(', right: '\\\\)', display: false},
+                        {left: '\\\\[', right: '\\\\\]', display: true}
+                    ],
+                    throwOnError: false
+                });
+            }
+            
+        }
+
+        function formatTimeDisplay(secs) {
+            const m = Math.floor(secs / 60);
+            const s = secs % 60;
+            const mm = m < 10 ? '0' + m : m;
+            const ss = s < 10 ? '0' + s : s;
+            return mm + ':' + ss;
+        }
+
+        function startTimer() {
+            stopTimer();
+            timeLeft = initialTime;
+            timerDeadline = Date.now() + initialTime * 1000;
+            const timerBanner = document.getElementById('timer-banner');
+            const timerText = document.getElementById('timer-text');
+            timerBanner.classList.remove('warning');
+            timerBanner.classList.add('active');
+            timerText.innerText = formatTimeDisplay(timeLeft);
+            timerInterval = setInterval(() => {
+                timeLeft = remainingTime();
+                timerText.innerText = formatTimeDisplay(timeLeft);
+                if (timeLeft <= 10 && timeLeft > 0) timerBanner.classList.add('warning');
+                if (timeLeft <= 0) { stopTimer(); timerText.innerText = "00:00"; }
+            }, 1000);
+        }
+
+        function stopTimer() {
+            if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+            timerDeadline = null;
+            const timerBanner = document.getElementById('timer-banner');
+            if (timerBanner) timerBanner.classList.remove('active', 'warning');
+        }
+
+        document.querySelector('.board').addEventListener('click', (event) => {
+            const button = event.target.closest('.question-btn');
+            if (!button || button.classList.contains('used')) return;
+            const category = CAT_KEYS[Number(button.dataset.categoryIndex)];
+            const questionIndex = Number(button.dataset.questionIndex);
+            const question = BOARD_DATA[category]?.[questionIndex];
+            if (question) openModal(question.question, question.answer, button.id, question.price);
+        });
+
+        function openModal(question, answer, btnId, price = '100') {
+            currentBtnId = btnId;
+            currentQuestion = { question, answer, btnId, price, answerShown: false };
+            const questionElem = document.getElementById('modal-question');
+            const answerTextElem = document.getElementById('answer-text');
+            questionElem.innerText = question;
+            answerTextElem.innerText = answer;
+            renderMathIn(questionElem);
+            renderMathIn(answerTextElem);
+            document.getElementById('score-actions').hidden = true;
+            const status = document.getElementById('award-status');
+            delete status.dataset.message;
+            status.textContent = '';
+            renderAwardControls();
+            document.getElementById('modal').classList.add('active');
+            startTimer();
+            sendToPresenter({ type: 'OPEN_QUESTION', question, timerSeconds: initialTime, btnId });
+        }
+
+        function broadcastAnswer() {
+            if (!currentQuestion) return;
+            if (currentQuestion.answerShown) return;
+            currentQuestion.answerShown = true;
+            document.getElementById('score-actions').hidden = false;
+            renderAwardControls();
+            sendToPresenter({ type: 'SHOW_ANSWER', answer: currentQuestion.answer });
+        }
+
+        function closeModal() {
+            document.getElementById('modal').classList.remove('active');
+            document.getElementById('score-actions').hidden = true;
+            stopTimer();
+            if (currentBtnId) {
+                const btn = document.getElementById(currentBtnId);
+                if (btn) btn.classList.add('used');
+                usedQuestions.add(currentBtnId);
+            }
+            currentQuestion = null;
+            currentBtnId = null;
+            sendToPresenter({ type: 'CLOSE_MODAL' });
+        }
+
+        updateScores();
+    </script>
+</body>
+</html>
