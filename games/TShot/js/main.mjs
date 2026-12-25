@@ -1,7 +1,7 @@
 /**
  * Точка входа TShot: связывает симуляцию (чистая логика), рендер, звук, ввод, UI и localStorage.
  * В приложении ровно один цикл requestAnimationFrame и FixedStepClock:
- * пока открыто меню, пауза, магазин, промокод или справка — sim.update НЕ вызывается,
+ * пока открыто меню, пауза, магазин, выбор скина или справка — sim.update НЕ вызывается,
  * поэтому перезарядка, волны и таймер комбо честно остановлены.
  */
 
@@ -11,7 +11,6 @@ import {
   MAX_FRAME_DT,
   PLAYER,
   WEAPONS,
-  WEAPON_ORDER,
 } from './config.mjs';
 import { GameSimulation } from './engine.mjs';
 import { FixedStepClock, hasLineOfSight } from './math.mjs';
@@ -43,6 +42,8 @@ applyTouchClass();
 const textures = createTextureCache();
 const sim = new GameSimulation({
   seed: Math.floor(Math.random() * 0x7fffffff),
+  unlockedSkins: profile.unlockedSkins,
+  skin: profile.skin,
 });
 const audio = new SoundEngine({ enabled: profile.settings.sound });
 const renderer = new GameRenderer({ canvas, minimapCanvas, textures });
@@ -66,10 +67,40 @@ function saveProfileSafe() {
   applyTouchClass();
 }
 
+let liveRecordBeaten = false;
+
+/**
+ * Живой рекорд: как только забег перебивает сохранённое лучшее по волне или очкам,
+ * запись пишется сразу — закрытие вкладки посреди забега рекорд не унесёт.
+ */
+function recordLiveProgress() {
+  if (sim.status !== 'running' || sim.assisted) return false;
+  const stored = profile.records[sim.difficultyId];
+  if (!stored) return false;
+  if (sim.wave <= stored.bestWave && sim.score <= stored.bestScore) return false;
+  const result = recordRun(profile, sim.difficultyId, sim.wave, sim.score);
+  if (result.isNewBestWave || result.isNewBestScore) {
+    liveRecordBeaten = true;
+    saveProfileSafe();
+    return true;
+  }
+  return false;
+}
+
+function flushProfile() {
+  recordLiveProgress();
+  saveProfileSafe();
+}
+
 function recordSummary(summary) {
   const result = recordRun(profile, summary.difficultyId, summary.wave, summary.score);
   saveProfileSafe();
-  return result;
+  // Баннер «Новый рекорд» должен сработать и если рекорд побили ещё во время забега.
+  return {
+    ...result,
+    isNewBestWave: result.isNewBestWave || liveRecordBeaten,
+    isNewBestScore: result.isNewBestScore || liveRecordBeaten,
+  };
 }
 
 const ui = new GameUI({
@@ -103,6 +134,7 @@ function distanceVolume(x, y, maxDistance = 1150) {
 sim.onEvent((event) => {
   switch (event.type) {
     case 'runStart':
+      liveRecordBeaten = false;
       lastDamageSource = null;
       pendingDamage = 0;
       pendingDamageTimer = 0;
@@ -115,6 +147,8 @@ sim.onEvent((event) => {
         rpg: 'rpg',
         minigun: 'minigun',
         crossbow: 'bolt',
+        slimegun: 'minigun',
+        creeperBomb: 'rpg',
       };
       audio.play(soundByWeapon[event.weaponId] || 'shoot', {
         pitch: event.weaponId === 'ak47' ? 0.94 + Math.random() * 0.12 : 1,
@@ -221,6 +255,7 @@ sim.onEvent((event) => {
         3.4,
       );
       audio.play('wave', { volume: 0.85 });
+      recordLiveProgress();
       break;
 
     case 'bossSpawn':
@@ -322,19 +357,22 @@ function handleInputAction(action, value) {
       break;
     case 'weaponSlot': {
       if (!ui.isSimActive) break;
-      const id = WEAPON_ORDER[Number(value)];
+      const id = sim.weaponsForCurrentSkin()[Number(value)];
       if (!id) break;
       if (!sim.switchWeapon(id)) {
         const def = WEAPONS[id];
         ui.toast(
-          def.promoOnly
-            ? 'Арбалет крипера пока закрыт — его открывает секретный промокод'
-            : `${def.name} стоит ${def.cost} монет — магазин на клавишу B`,
+          def.cost
+            ? `${def.name} — ${def.cost} монет, магазин на клавишу B`
+            : `${def.name} — в стартовом наборе скина`,
           'info',
         );
       }
       break;
     }
+    case 'cycleSkin':
+      if (ui.isSimActive) ui.cycleSkin();
+      break;
     default:
       break;
   }
@@ -436,11 +474,19 @@ function pauseForBackground() {
 }
 
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) pauseForBackground();
-  else lastFrameTimestamp = performance.now();
+  if (document.hidden) {
+    flushProfile();
+    pauseForBackground();
+  } else {
+    lastFrameTimestamp = performance.now();
+  }
 });
-globalThis.addEventListener('blur', pauseForBackground);
-globalThis.addEventListener('pagehide', () => saveProfileSafe());
+globalThis.addEventListener('blur', () => {
+  flushProfile();
+  pauseForBackground();
+});
+globalThis.addEventListener('pagehide', flushProfile);
+globalThis.addEventListener('beforeunload', flushProfile);
 
 // Первичная инициализация сцены меню.
 sim.returnToMenu();
@@ -493,6 +539,7 @@ function frame(timestamp) {
 
   renderer.render(sim, {
     dt: frameDt,
+    alpha: simActive ? clock.alpha : 1,
     time: timestamp / 1000,
     touchMode,
     shakeEnabled: shakeEnabled(),

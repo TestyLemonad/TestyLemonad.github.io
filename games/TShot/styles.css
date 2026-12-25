@@ -629,6 +629,11 @@ body.is-touch #gameCanvas {
   color: #ffe27a;
 }
 
+.skin-hud-btn {
+  border-color: rgba(74, 222, 128, 0.45);
+  color: #d4f7df;
+}
+
 .minimap {
   width: 128px;
   height: 128px;
@@ -795,10 +800,6 @@ body.is-touch #gameCanvas {
 
 .weapon-slot.is-unowned {
   opacity: 0.56;
-}
-
-.weapon-slot.is-secret-locked {
-  opacity: 0.42;
 }
 
 .weapon-key {
@@ -1063,6 +1064,15 @@ body.is-touch.is-playing-hud:not(.has-modal) .touch-controls {
   }
 
   body.is-touch .shop-hud-btn .hud-btn-text {
+    display: none;
+  }
+
+  body.is-touch .skin-hud-btn {
+    padding: 0;
+    width: 44px;
+  }
+
+  body.is-touch .skin-hud-btn .hud-btn-text {
     display: none;
   }
 
@@ -1731,13 +1741,6 @@ body:not(.is-touch) .touch-controls {
   gap: 9px;
 }
 
-.arsenal-note {
-  margin: 0;
-  font-size: 11.5px;
-  color: #bfe9cd;
-  text-align: center;
-}
-
 .menu-panel {
   background: rgba(255, 255, 255, 0.035);
   border: 1px solid rgba(255, 255, 255, 0.09);
@@ -1864,6 +1867,8 @@ body:not(.is-touch) .touch-controls {
 
 .menu-links {
   display: flex;
+  align-items: center;
+  gap: 16px;
   justify-content: flex-start;
   padding-left: 4px;
 }
@@ -1874,6 +1879,11 @@ body:not(.is-touch) .touch-controls {
   color: rgba(255, 224, 130, 0.85);
   padding: 6px 2px;
   touch-action: manipulation;
+  text-decoration: none;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  font-family: inherit;
 }
 
 @media (max-width: 759px) {
@@ -1959,8 +1969,7 @@ body:not(.is-touch) .touch-controls {
   }
 
   .difficulty-card span,
-  .difficulty-hint,
-  #menuArsenalNote {
+  .difficulty-hint {
     display: none;
   }
 
@@ -2220,10 +2229,6 @@ body:not(.is-touch) .touch-controls {
   background: rgba(74, 222, 128, 0.075);
 }
 
-.shop-item.is-secret {
-  border-color: rgba(74, 222, 128, 0.26);
-}
-
 .shop-item.is-maxed {
   border-color: rgba(255, 215, 0, 0.45);
 }
@@ -2417,7 +2422,26 @@ body:not(.is-touch) .touch-controls {
   flex: none;
 }
 
-/* ───────────────────────── Промокод и Правила ───────────────────────── */
+/* ───────────────────────── Скины ───────────────────────── */
+
+.skin-grid .shop-item {
+  max-width: 100%;
+}
+
+.skin-swatch {
+  position: relative;
+  overflow: hidden;
+}
+
+.skin-swatch-dot {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--item-accent, #4cd47e);
+  box-shadow: 0 0 18px var(--item-accent, #4cd47e);
+}
+
+/* ───────────────────────── Код и Правила ───────────────────────── */
 
 .promo-form {
   display: flex;
@@ -2439,13 +2463,6 @@ body:not(.is-touch) .touch-controls {
   background: rgba(0, 0, 0, 0.45);
   font-size: 16px;
   color: #fff;
-}
-
-.promo-hint {
-  margin: 0;
-  font-size: 12px;
-  color: var(--muted);
-  line-height: 1.45;
 }
 
 .promo-feedback {

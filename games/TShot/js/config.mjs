@@ -85,6 +85,42 @@ export const DIFFICULTIES = {
 export const DIFFICULTY_ORDER = ['easy', 'normal', 'hard'];
 
 /**
+ * Скины игрока. У каждого скина — свой стартовый набор и своё оружие:
+ * оружие другого скина не показывается и не экипируется, пока не надет его скин.
+ * `unlock: 'promo'` — скин открывается только кодом и не рекламируется в интерфейсе.
+ */
+export const SKINS = {
+  default: {
+    id: 'default',
+    name: 'Оператор',
+    shortName: 'Оператор',
+    description: 'Базовый боец арены. Надёжный автомат и тяжёлое вооружение.',
+    starterWeapon: 'ak47',
+    accent: '#4cd47e',
+    unlock: 'free',
+  },
+  creeper: {
+    id: 'creeper',
+    name: 'Крипер',
+    shortName: 'Крипер',
+    description: 'Зелёный шипящий боец: пробивающий арбалет и оружие из слизней и взрывчатки.',
+    starterWeapon: 'crossbow',
+    accent: '#6dff8a',
+    unlock: 'promo',
+  },
+};
+
+export const SKIN_ORDER = ['default', 'creeper'];
+
+export function getSkin(skinId = 'default') {
+  return SKINS[skinId] || SKINS.default;
+}
+
+export function starterWeaponForSkin(skinId = 'default') {
+  return getSkin(skinId).starterWeapon;
+}
+
+/**
  * type — визуальный/физический тип снаряда:
  * bullet (обычный), rocket (взрыв при любом столкновении), bolt (пробивающий).
  * spread — максимальное отклонение в радианах в любую сторону от прицела.
@@ -99,7 +135,7 @@ export const WEAPONS = {
     tagline: 'Точная и универсальная',
     description: 'Сбалансированная стрельба по одиночным целям и очередями.',
     cost: 0,
-    promoOnly: false,
+    skin: 'default',
     type: 'bullet',
     damage: 21,
     pellets: 1,
@@ -128,7 +164,7 @@ export const WEAPONS = {
     tagline: '8 дробин веером',
     description: 'Огромный урон в упор и по толпе. Пули слабеют с расстоянием.',
     cost: 50,
-    promoOnly: false,
+    skin: 'default',
     type: 'bullet',
     damage: 14,
     pellets: 8,
@@ -157,7 +193,7 @@ export const WEAPONS = {
     tagline: 'Сплеш по группам',
     description: 'Ракета взрывается о врага или препятствие. Стены защищают от ударной волны.',
     cost: 105,
-    promoOnly: false,
+    skin: 'default',
     type: 'rocket',
     damage: 100,
     pellets: 1,
@@ -186,7 +222,7 @@ export const WEAPONS = {
     tagline: 'Плотный огонь',
     description: 'Очень высокий темп огня и большая обойма, но шире разброс и ниже подвижность при стрельбе.',
     cost: 165,
-    promoOnly: false,
+    skin: 'default',
     type: 'bullet',
     damage: 12,
     pellets: 1,
@@ -211,11 +247,11 @@ export const WEAPONS = {
     id: 'crossbow',
     name: 'Арбалет крипера',
     shortName: 'Арбалет',
-    tag: 'Секретное',
+    tag: 'Пробивающий',
     tagline: 'Пробивает 3 цели',
-    description: 'Секретный арбалет из промокода: быстрые стрелы пробивают до трёх врагов насквозь.',
+    description: 'Быстрые стрелы пробивают до трёх врагов насквозь.',
     cost: null,
-    promoOnly: true,
+    skin: 'creeper',
     type: 'bolt',
     damage: 52,
     pellets: 1,
@@ -236,9 +272,73 @@ export const WEAPONS = {
     minDamageMultiplier: 1,
     moveMultiplier: 1.05,
   },
+  slimegun: {
+    id: 'slimegun',
+    name: 'Слизневой пулемёт',
+    shortName: 'Слизень',
+    tag: 'Слизневая',
+    tagline: 'Плотный слизневой огонь',
+    description: 'Очень быстрый слизневой огонь: толпа тает, но разброс широк, а бег при стрельбе медленнее.',
+    cost: 85,
+    skin: 'creeper',
+    type: 'bullet',
+    damage: 13,
+    pellets: 1,
+    spread: 0.09,
+    interval: 0.09,
+    clipSize: 40,
+    reloadTime: 2.2,
+    projectileSpeed: 1050,
+    range: 980,
+    bulletRadius: 4,
+    muzzleOffset: 31,
+    color: '#7cfc9a',
+    knockback: 90,
+    pierce: 0,
+    explosionRadius: 0,
+    innerRadius: 0,
+    falloffStart: 1,
+    minDamageMultiplier: 1,
+    moveMultiplier: 0.88,
+  },
+  creeperBomb: {
+    id: 'creeperBomb',
+    name: 'Крипер-бомба',
+    shortName: 'Бомба',
+    tag: 'Взрывная',
+    tagline: 'Шипящий залп',
+    description: 'Медленные бомбы шипят и взрываются большой волной — толпы летят в стороны.',
+    cost: 145,
+    skin: 'creeper',
+    type: 'rocket',
+    damage: 85,
+    pellets: 1,
+    spread: 0.012,
+    interval: 0.6,
+    clipSize: 2,
+    reloadTime: 2.1,
+    projectileSpeed: 680,
+    range: 1150,
+    bulletRadius: 7,
+    muzzleOffset: 34,
+    color: '#ffb347',
+    knockback: 700,
+    pierce: 0,
+    explosionRadius: 150,
+    innerRadius: 55,
+    falloffStart: 1,
+    minDamageMultiplier: 0.38,
+    moveMultiplier: 0.94,
+  },
 };
 
-export const WEAPON_ORDER = ['ak47', 'shotgun', 'rpg', 'minigun', 'crossbow'];
+export const WEAPON_ORDER = ['ak47', 'shotgun', 'rpg', 'minigun', 'crossbow', 'slimegun', 'creeperBomb'];
+
+/** Оружие только надетого скина, в порядке слотов. Чужое оружие не показывается. */
+export function weaponsForSkin(skinId = 'default') {
+  const skin = getSkin(skinId).id;
+  return WEAPON_ORDER.filter((id) => WEAPONS[id].skin === skin);
+}
 
 export const ARMORS = {
   none: {
@@ -429,12 +529,16 @@ export const ENEMY_TYPES = {
   },
 };
 
+// Подписи врагов — мемы, популярные в русскоязычном сегменте в 2026 году
+// (рейтинг «Медиалогии»: «Сикс-севен», «Черемша», «Бурмалда», «Бекрумс»,
+// «Можно. А зачем?», «Верните 2016», «Воздухан» и др.).
+// Строки короткие: их вписывает fitLabelFontSize в плашку врага.
 export const ENEMY_LABELS = {
-  grunt: ['ПОН?', 'ДЕД\nИНСАЙД', 'ДА\nДА?', 'ЖДУН', 'КАК\nТАК?', 'ЧЁ?', 'НУ\nИ ЧЁ?'],
-  runner: ['БЫСТРО!', 'ЖДУН', 'ДА\nДА!', 'ДОГОНЯЙ', 'БЫСТРЕЕ!', 'ПОГНАЛИ'],
-  shooter: ['БУМ!', 'СНАЙПЕР', 'МИМО\nНЕ БУДЕТ', 'ПИФ\nПАФ', 'ПРЯМО\nВ ЦЕЛЬ', 'ИЗДАЛИ'],
-  tank: ['ДЕД\nИНСАЙД', 'КАЧОК', 'МНЕ\nНОРМ', 'БРОНЯ', 'БОЛЬНО?', 'МАКСИМУМ'],
-  boss: ['ЖИЗНЬ\nБОЛЬ', 'ПАНИКА', 'Я В\nАГРЕССИИ', 'ДЕДЛАЙН\nГОРИТ', 'СОЗВОН\nВ 9:00', 'ПРАВКИ\nВ ПЯТНИЦУ'],
+  grunt: ['ОКАК!', 'ЧЕРЕМША', 'БУРМАЛДА', 'МУСЯ,\nЭТО ТЫ?', 'КОЛОБОК', 'СМЕРТЬ\nВ НИЩЕТЕ', 'ЛУКСМАКСИНГ', 'ОБЕЗЬЯНКА\nПАНЧ', '42,\nБРАТУХА', 'ДИКИЙ\nОГУРЕЦ', 'НЕЙРОСЛОП'],
+  runner: ['ФИЛЯЙ\nФИЛЯЙ', 'МОГНУ!', 'ТЫ ШУЕШЬ?', 'ОХАЕШЕЧКИ', 'ЛАРП', 'ДОГОНЯЙ', 'ГАЗ!', 'ГУГУ\nГАГА', 'СТУЛ У\nКРОВАТИ'],
+  shooter: ['ВОЗДУХАН', 'ШНЕЙНЕ', 'ПУХОСОС', 'А НИЧЕ\nТОТ ФАКТ', 'СНАЙПЕР', 'ИЗДАЛИ', 'ИМБА!', 'БОБР\nЗА СТОЛОМ'],
+  tank: ['КОТОСТЬ', 'НИГИЛИСТ', 'НИШЕВОСТЬ', 'АЭРОГРИЛЬ', 'ПЧЕЛОК\nУВАЖАЮ', 'КАЧОК', 'ДИСЦИПЛИНА', 'БРДЫЩ'],
+  boss: ['6-7', 'МОЖНО.\nА ЗАЧЕМ?', 'ВЕРНИТЕ\n2016', 'КОЛБАСЕНКО', 'ТЕЛЕФОН,\nДЕТКА', 'БЕКРУМС', 'КАНЬЕ', 'ЧТО ЖЕ Я\nХОЧУ\nСКАЗАТЬ'],
 };
 
 export const PROMO_CODES = ['free', '548', 'промокод', 'minecraft', '3665885242'];

@@ -392,6 +392,28 @@
                                 </button>
                             </div>
                         </div>
+                        <!-- ANSI — цвет (38) -->
+                        <div class="relative md:col-span-2">
+                            <label for="input-ansi-fg" class="text-xs font-bold text-orange-400 uppercase mb-1 block">ANSI — цвет (38)</label>
+                            <div class="flex">
+                                <input type="text" id="input-ansi-fg" class="w-full px-3 py-2 glass-input border border-white/10 rounded-l-xl focus:outline-none font-mono" value="\x1b[38;2;255;0;0m" readonly>
+                                <button type="button" onclick="copyToClipboard('input-ansi-fg')" aria-label="Скопировать ANSI-код цвета текста" class="px-3 py-2 bg-white/10 border border-l-0 border-white/10 rounded-r-xl hover:bg-white/20 transition-colors copy-btn text-white">
+                                    <svg class="w-4 h-4 copy-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+                                    <svg class="w-4 h-4 check-icon text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                                </button>
+                            </div>
+                        </div>
+                        <!-- ANSI — фон (48) -->
+                        <div class="relative md:col-span-2">
+                            <label for="input-ansi-bg" class="text-xs font-bold text-orange-400 uppercase mb-1 block">ANSI — фон (48)</label>
+                            <div class="flex">
+                                <input type="text" id="input-ansi-bg" class="w-full px-3 py-2 glass-input border border-white/10 rounded-l-xl focus:outline-none font-mono" value="\x1b[48;2;255;0;0m" readonly>
+                                <button type="button" onclick="copyToClipboard('input-ansi-bg')" aria-label="Скопировать ANSI-код цвета фона" class="px-3 py-2 bg-white/10 border border-l-0 border-white/10 rounded-r-xl hover:bg-white/20 transition-colors copy-btn text-white">
+                                    <svg class="w-4 h-4 copy-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+                                    <svg class="w-4 h-4 check-icon text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                                </button>
+                            </div>
+                        </div>
                     </div>
                     <button id="add-to-history" class="btn-glow w-full py-3 bg-yellow-400 hover:bg-yellow-300 text-black rounded-xl font-semibold hover:shadow-lg transition-all transform active:scale-95">Сохранить в палитру</button>
                 </div>
@@ -583,6 +605,9 @@
             document.getElementById('input-rgb').value = `rgb(${rgb.r}, ${rgb.g}, ${rgb.b})`;
             document.getElementById('input-hsl').value = `hsl(${hsl.h}, ${hsl.s}%, ${hsl.l}%)`;
             document.getElementById('input-cmyk').value = `${cmyk.c}, ${cmyk.m}, ${cmyk.y}, ${cmyk.k}`;
+            // ANSI truecolor: 38 — цвет текста, 48 — фон. ESC записан текстом (\x1b), чтобы код можно было вставить в строку
+            document.getElementById('input-ansi-fg').value = `\\x1b[38;2;${rgb.r};${rgb.g};${rgb.b}m`;
+            document.getElementById('input-ansi-bg').value = `\\x1b[48;2;${rgb.r};${rgb.g};${rgb.b}m`;
             
             // Contrast
             const lum = getLuminance(rgb.r, rgb.g, rgb.b);

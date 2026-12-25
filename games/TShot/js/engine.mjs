@@ -12,6 +12,9 @@ import {
   ENEMY_TYPES,
   INITIAL_BREAK_TIME,
   PLAYER,
+  SKINS,
+  SKIN_ORDER,
+  starterWeaponForSkin,
   UPGRADE_ORDER,
   UPGRADES,
   WAVE_RULES,
@@ -19,6 +22,7 @@ import {
   WEAPONS,
   WEAPON_ORDER,
   WORLD_SIZE,
+  weaponsForSkin,
 } from './config.mjs';
 import {
   absorbDamage,
@@ -63,14 +67,14 @@ const UPGRADE_BONUSES = {
 };
 
 export class GameSimulation {
-  constructor({ seed = 20261221, onEvent = null } = {}) {
+  constructor({ seed = 20261221, onEvent = null, unlockedSkins = ['default'], skin = 'default' } = {}) {
     this.listeners = new Set();
     if (typeof onEvent === 'function') this.listeners.add(onEvent);
     this.baseSeed = seed;
     this.rng = createRng(seed);
     this.nextId = 1;
     this.status = 'idle';
-    this._setupFreshState('normal', false, 'default', seed);
+    this._setupFreshState('normal', unlockedSkins, skin, seed);
   }
 
   onEvent(listener) {
@@ -83,7 +87,7 @@ export class GameSimulation {
     for (const listener of this.listeners) listener(event);
   }
 
-  _setupFreshState(difficultyId, crossbowUnlocked, skin, seed) {
+  _setupFreshState(difficultyId, unlockedSkins = ['default'], skin = 'default', seed) {
     this.rng = createRng(seed);
     this.nextId = 1;
     this.difficultyId = DIFFICULTIES[difficultyId] ? difficultyId : 'normal';
@@ -99,10 +103,21 @@ export class GameSimulation {
     this.particles = [];
     this.effects = [];
 
+    // Открытые скины — набор, а не один флаг: 'default' доступен всегда.
+    const unlocked = new Set(['default']);
+    for (const id of Array.isArray(unlockedSkins) ? unlockedSkins : []) {
+      if (SKINS[id]) unlocked.add(id);
+    }
+    this.unlockedSkins = unlocked;
+    this.profileCrossbowUnlocked = unlocked.has('creeper');
+    const activeSkin = unlocked.has(skin) ? skin : 'default';
+
     const center = this.worldSize / 2;
     this.player = {
       x: center,
       y: center,
+      prevX: center,
+      prevY: center,
       radius: PLAYER.radius,
       health: PLAYER.baseMaxHealth,
       maxHealth: PLAYER.baseMaxHealth,
@@ -113,15 +128,14 @@ export class GameSimulation {
       velY: 0,
       invulnerableTimer: 1.5,
       timeSinceHit: 99,
-      skin: crossbowUnlocked && skin === 'creeper' ? 'creeper' : 'default',
+      skin: activeSkin,
     };
 
     this.upgrades = Object.fromEntries(UPGRADE_ORDER.map((key) => [key, 0]));
-    this.ownedWeapons = new Set(['ak47']);
-    this.profileCrossbowUnlocked = Boolean(crossbowUnlocked);
-    if (this.profileCrossbowUnlocked) this.ownedWeapons.add('crossbow');
+    // Стартовый набор надетого скина: оружие чужого скина в забеге не появляется.
+    this.ownedWeapons = new Set([starterWeaponForSkin(activeSkin)]);
     this.ammo = Object.fromEntries(WEAPON_ORDER.map((id) => [id, WEAPONS[id].clipSize]));
-    this.currentWeapon = 'ak47';
+    this.currentWeapon = starterWeaponForSkin(activeSkin);
     this.reload = { active: false, weaponId: null, progress: 0 };
     this.weaponCooldown = 0;
 
@@ -163,10 +177,16 @@ export class GameSimulation {
   startRun({
     difficultyId = 'normal',
     crossbowUnlocked = false,
+    unlockedSkins = null,
     skin = 'default',
     seed = Math.floor(Math.random() * 0x7fffffff),
   } = {}) {
-    this._setupFreshState(difficultyId, crossbowUnlocked, skin, seed);
+    const unlocked = Array.isArray(unlockedSkins)
+      ? unlockedSkins
+      : crossbowUnlocked
+        ? ['default', 'creeper']
+        : ['default'];
+    this._setupFreshState(difficultyId, unlocked, skin, seed);
     this.status = 'running';
     this._emit('runStart', { wave: this.wave, difficultyId: this.difficultyId });
   }
@@ -174,7 +194,7 @@ export class GameSimulation {
   returnToMenu() {
     this._setupFreshState(
       this.difficultyId,
-      this.profileCrossbowUnlocked,
+      [...this.unlockedSkins],
       this.player.skin,
       Math.floor(Math.random() * 0x7fffffff),
     );
@@ -219,8 +239,19 @@ export class GameSimulation {
 
   // ─────────────────────────── Оружие, стрельба и перезарядка ───────────────────────────
 
+  /** Все слоты надетого скина (купленные и нет): чужое оружие не показывается. */
+  weaponsForCurrentSkin() {
+    return weaponsForSkin(this.player.skin);
+  }
+
+  /** Купленные оружия надетого скина — именно по ним крутится колесо/ Q / E. */
+  ownedWeaponsForCurrentSkin() {
+    return this.weaponsForCurrentSkin().filter((id) => this.ownedWeapons.has(id));
+  }
+
   switchWeapon(weaponId) {
-    if (!this.ownedWeapons.has(weaponId) || !WEAPONS[weaponId]) return false;
+    const def = WEAPONS[weaponId];
+    if (!def || def.skin !== this.player.skin || !this.ownedWeapons.has(weaponId)) return false;
     if (this.currentWeapon === weaponId) return true;
     this.currentWeapon = weaponId;
     this.reload.active = false;
@@ -232,7 +263,7 @@ export class GameSimulation {
   }
 
   cycleWeapon(direction = 1) {
-    const owned = WEAPON_ORDER.filter((id) => this.ownedWeapons.has(id));
+    const owned = this.ownedWeaponsForCurrentSkin();
     if (owned.length === 0) return false;
     const currentIndex = Math.max(0, owned.indexOf(this.currentWeapon));
     const step = direction >= 0 ? 1 : -1;
@@ -244,17 +275,31 @@ export class GameSimulation {
     const def = WEAPONS[weaponId];
     if (!def) return { ok: false, message: 'Оружие не найдено.' };
 
+    // Сначала скин, потом владение: купленное оружие чужого скина не экипируется.
+    if (def.skin !== this.player.skin) {
+      return {
+        ok: false,
+        reason: 'skin-mismatch',
+        message: `«${def.name}» — оружие скина «${SKINS[def.skin]?.name || def.skin}». Надень этот скин, чтобы купить его.`,
+      };
+    }
+
     if (this.ownedWeapons.has(weaponId)) {
       this.switchWeapon(weaponId);
       return { ok: true, message: `${def.name}: выбрано.` };
     }
 
-    if (def.promoOnly) {
+    if (!this.unlockedSkins.has(def.skin)) {
       return {
         ok: false,
-        reason: 'secret',
-        message: 'Это оружие открывается секретным промокодом.',
+        reason: 'skin-locked',
+        message: `Скин «${SKINS[def.skin]?.name || def.skin}» ещё не открыт.`,
       };
+    }
+
+    // Стартовое оружие скина выдаётся вместе со скином, а не продаётся.
+    if (def.cost === null || def.cost === undefined) {
+      return { ok: false, message: `${def.name} уже должно быть в стартовом наборе скина.` };
     }
 
     const cost = def.cost;
@@ -273,15 +318,26 @@ export class GameSimulation {
     return { ok: true, message: `Куплено: ${def.name}!` };
   }
 
-  unlockCrossbow({ equip = true } = {}) {
-    const wasUnlocked = this.profileCrossbowUnlocked || this.ownedWeapons.has('crossbow');
-    this.profileCrossbowUnlocked = true;
-    if (!this.ownedWeapons.has('crossbow')) {
-      this.ownedWeapons.add('crossbow');
-      this.ammo.crossbow = WEAPONS.crossbow.clipSize;
+  /** Открывает скин навсегда (в рамках профиля) и при желании надевает его. Возвращает true, если скин был закрыт. */
+  unlockSkin(skinId, { equip = true } = {}) {
+    if (!SKINS[skinId]) return false;
+    const wasUnlocked = this.unlockedSkins.has(skinId);
+    this.unlockedSkins.add(skinId);
+    this.profileCrossbowUnlocked = this.unlockedSkins.has('creeper');
+    const starter = starterWeaponForSkin(skinId);
+    if (!this.ownedWeapons.has(starter)) {
+      this.ownedWeapons.add(starter);
+      this.ammo[starter] = WEAPONS[starter].clipSize;
     }
-    if (equip) this.switchWeapon('crossbow');
+    if (equip && this.setPlayerSkin(skinId)) {
+      this.switchWeapon(starter);
+    }
     return !wasUnlocked;
+  }
+
+  /** Легаси-алиас: раньше открытие арбалета и скина крипера было одной кнопкой. */
+  unlockCrossbow(options = {}) {
+    return this.unlockSkin('creeper', options);
   }
 
   startReload() {
@@ -342,6 +398,7 @@ export class GameSimulation {
         damage: stats.damage,
         color: stats.color,
         type: stats.type,
+        weaponId: this.currentWeapon,
         life: stats.range / stats.projectileSpeed,
         maxRange: stats.range,
         traveled: 0,
@@ -383,6 +440,8 @@ export class GameSimulation {
       if (enemy.dead) continue;
       const d = distance(this.player.x, this.player.y, enemy.x, enemy.y);
       if (d > rangeLimit) continue;
+      // Дальняя цель не улучшит ни видимую, ни скрытую резервную — экономим рейкаст.
+      if (d >= bestVisibleDist && (d > closeFallbackRange || d >= bestCloseHiddenDist)) continue;
       const visible = hasLineOfSight(this.player, enemy, this.barriers);
       if (visible && d < bestVisibleDist) {
         bestVisible = enemy;
@@ -510,33 +569,50 @@ export class GameSimulation {
     };
   }
 
+  /** Надевает открытый скин. Оружие чужого скина скрывается, в руки берётся стартовое. */
   setPlayerSkin(skin) {
-    if (skin !== 'creeper') {
-      this.player.skin = 'default';
-      return true;
+    if (!SKINS[skin] || !this.unlockedSkins.has(skin)) return false;
+    if (this.player.skin === skin) return true;
+    this.player.skin = skin;
+    this.reload.active = false;
+    this.reload.weaponId = null;
+    this.reload.progress = 0;
+    const starter = starterWeaponForSkin(skin);
+    if (!this.ownedWeapons.has(starter)) {
+      this.ownedWeapons.add(starter);
+      this.ammo[starter] = WEAPONS[starter].clipSize;
     }
-    if (!this.profileCrossbowUnlocked && !this.ownedWeapons.has('crossbow')) return false;
-    this.player.skin = 'creeper';
+    if (this.currentWeapon !== starter) this.currentWeapon = starter;
+    this._emit('skinChange', { skin, weaponId: this.currentWeapon });
     return true;
   }
 
+  /** Перебор открытых скинов по кругу (клавиша K / HUD-кнопка). */
+  cycleSkin(direction = 1) {
+    const unlocked = SKIN_ORDER.filter((id) => this.unlockedSkins.has(id));
+    if (unlocked.length < 2) return false;
+    const currentIndex = Math.max(0, unlocked.indexOf(this.player.skin));
+    const step = direction >= 0 ? 1 : -1;
+    return this.setPlayerSkin(unlocked[(currentIndex + step + unlocked.length) % unlocked.length]);
+  }
+
   applyPromoCode(rawCode) {
-    if (this.status !== 'running') return { ok: false, message: 'Промокоды доступны во время забега.' };
+    if (this.status !== 'running') return { ok: false, message: 'Коды работают во время забега.' };
     const code = String(rawCode || '').trim().toLowerCase();
-    if (!code) return { ok: false, message: 'Введите промокод.' };
+    if (!code) return { ok: false, message: 'Введите код.' };
     if (this.usedPromoCodes.has(code)) {
-      return { ok: false, message: 'Этот промокод уже активирован в текущем забеге.' };
+      return { ok: false, message: 'Этот код уже активирован в текущем забеге.' };
     }
 
     let result;
     switch (code) {
       case 'free':
         this.coins += 50;
-        result = { ok: true, message: 'Промокод активирован: +50 монет!' };
+        result = { ok: true, message: 'Код применён: +50 монет!' };
         break;
       case '548':
         this.coins += 90;
-        result = { ok: true, message: 'Промокод активирован: +90 монет!' };
+        result = { ok: true, message: 'Код применён: +90 монет!' };
         break;
       case '3665885242':
         this.infiniteCoins = true;
@@ -550,16 +626,16 @@ export class GameSimulation {
         result = { ok: true, message: 'Ты что, гений? 😄' };
         break;
       case 'minecraft':
-        this.unlockCrossbow({ equip: true });
-        this.player.skin = 'creeper';
+        this.unlockSkin('creeper', { equip: true });
         result = {
           ok: true,
           crossbowUnlocked: true,
-          message: 'Скин крипера и пробивающий арбалет получены! Арбалет останется доступен и в новых забегах.',
+          skinUnlocked: 'creeper',
+          message: 'Получены скин «Крипер» и его оружие. Скин останется доступен в новых забегах.',
         };
         break;
       default:
-        return { ok: false, message: 'Неверный промокод.' };
+        return { ok: false, message: 'Такого кода нет.' };
     }
 
     this.usedPromoCodes.add(code);
@@ -661,6 +737,8 @@ export class GameSimulation {
       spawnDuration: Math.max(0.01, spawnDuration),
       flash: 0,
       dead: false,
+      prevX: pos.x,
+      prevY: pos.y,
     };
 
     this.enemies.push(enemy);
@@ -686,6 +764,8 @@ export class GameSimulation {
       id: this.nextId++,
       x: pos.x,
       y: pos.y,
+      prevX: pos.x,
+      prevY: pos.y,
       heal: PLAYER.medkitHeal,
       radius: 14,
     };
@@ -699,6 +779,18 @@ export class GameSimulation {
     if (this.status !== 'running') return;
     const step = clamp(Number(dt) || 0, 0, 0.1);
     if (step <= 0) return;
+
+    // Позиции до шага — для плавной интерполяции рендера между фиксированными шагами.
+    this.player.prevX = this.player.x;
+    this.player.prevY = this.player.y;
+    for (const enemy of this.enemies) {
+      enemy.prevX = enemy.x;
+      enemy.prevY = enemy.y;
+    }
+    for (const coin of this.coinDrops) {
+      coin.prevX = coin.x;
+      coin.prevY = coin.y;
+    }
 
     this.time += step;
     this._updatePlayerTimers(step);
@@ -826,8 +918,18 @@ export class GameSimulation {
       const maxHitT = wallT === null ? 1 : wallT;
       const hits = [];
 
+      const segMinX = Math.min(bullet.x, endX);
+      const segMaxX = Math.max(bullet.x, endX);
+      const segMinY = Math.min(bullet.y, endY);
+      const segMaxY = Math.max(bullet.y, endY);
       for (const enemy of this.enemies) {
         if (enemy.dead || bullet.hitIds.has(enemy.id)) continue;
+        const reach = enemy.radius + bullet.radius;
+        // Быстрый отсев по габаритам: сегмент пули не доходит до круга врага.
+        if (
+          enemy.x + reach < segMinX || enemy.x - reach > segMaxX ||
+          enemy.y + reach < segMinY || enemy.y - reach > segMaxY
+        ) continue;
         const t = segmentCircleHitT(
           bullet.x,
           bullet.y,
@@ -835,7 +937,7 @@ export class GameSimulation {
           endY,
           enemy.x,
           enemy.y,
-          enemy.radius + bullet.radius,
+          reach,
         );
         if (t !== null && t <= maxHitT + 1e-6) hits.push({ enemy, t });
       }
@@ -1006,6 +1108,8 @@ export class GameSimulation {
         id: this.nextId++,
         x: enemy.x,
         y: enemy.y,
+        prevX: enemy.x,
+        prevY: enemy.y,
         vx: Math.cos(angle) * burst * (0.6 + this.rng() * 0.6),
         vy: Math.sin(angle) * burst * (0.6 + this.rng() * 0.6),
         value,
@@ -1324,51 +1428,63 @@ export class GameSimulation {
   }
 
   _separateEnemies() {
-    const list = this.enemies;
-    for (let i = 0; i < list.length; i += 1) {
-      const a = list[i];
-      if (a.dead || a.spawnTimer > 0) continue;
-      for (let j = i + 1; j < list.length; j += 1) {
-        const b = list[j];
-        if (b.dead || b.spawnTimer > 0) continue;
-        const minDistance = a.radius + b.radius + 2;
-        const dx = b.x - a.x;
-        const dy = b.y - a.y;
-        const dSq = dx * dx + dy * dy;
-        if (dSq >= minDistance * minDistance) continue;
+    // Пространственная сетка: раньше каждая пара проверялась O(n^2) с дорогим
+    // moveWithBarriers. Ячейка 64px >= макс. диаметра пары (34+27+2), поэтому
+    // достаточно соседних ячеек — поведение и результат не меняются.
+    const CELL = 64;
+    const cells = new Map();
+    const keyOf = (x, y) => `${Math.floor(x / CELL)},${Math.floor(y / CELL)}`;
+    for (const enemy of this.enemies) {
+      if (enemy.dead || enemy.spawnTimer > 0) continue;
+      const key = keyOf(enemy.x, enemy.y);
+      const bucket = cells.get(key);
+      if (bucket) bucket.push(enemy);
+      else cells.set(key, [enemy]);
+    }
 
-        const angle = dSq < 1e-6 ? (a.id * 2.399) % (Math.PI * 2) : Math.atan2(dy, dx);
-        const overlap = minDistance - Math.sqrt(dSq);
-        const weightA = a.isBoss ? 0.15 : a.kind === 'tank' ? 0.35 : 1;
-        const weightB = b.isBoss ? 0.15 : b.kind === 'tank' ? 0.35 : 1;
-        const total = weightA + weightB;
-        const shareA = weightA / total;
-        const shareB = weightB / total;
+    for (const enemy of this.enemies) {
+      if (enemy.dead || enemy.spawnTimer > 0) continue;
+      const cx = Math.floor(enemy.x / CELL);
+      const cy = Math.floor(enemy.y / CELL);
+      for (let ox = -1; ox <= 1; ox += 1) {
+        for (let oy = -1; oy <= 1; oy += 1) {
+          const bucket = cells.get(`${cx + ox},${cy + oy}`);
+          if (!bucket) continue;
+          for (const other of bucket) {
+            if (other === enemy || other.id <= enemy.id) continue;
+            if (other.dead || other.spawnTimer > 0) continue;
+            const minDistance = enemy.radius + other.radius + 2;
+            const dx = other.x - enemy.x;
+            const dy = other.y - enemy.y;
+            const dSq = dx * dx + dy * dy;
+            if (dSq >= minDistance * minDistance) continue;
 
-        const posA = moveWithBarriers(
-          a.x,
-          a.y,
-          a.radius,
-          -Math.cos(angle) * overlap * shareA,
-          -Math.sin(angle) * overlap * shareA,
-          this.barriers,
-          this.worldSize,
-          3,
-        );
-        a.x = posA.x;
-        a.y = posA.y;
-        const posB = moveWithBarriers(
-          b.x,
-          b.y,
-          b.radius,
-          Math.cos(angle) * overlap * shareB,
-          Math.sin(angle) * overlap * shareB,
-          this.barriers,
-          this.worldSize,
-          3,
-        );
-        b.x = posB.x;
-        b.y = posB.y;
+            const angle = dSq < 1e-6 ? (enemy.id * 2.399) % (Math.PI * 2) : Math.atan2(dy, dx);
+            const overlap = minDistance - Math.sqrt(dSq);
+            const weightA = enemy.isBoss ? 0.15 : enemy.kind === 'tank' ? 0.35 : 1;
+            const weightB = other.isBoss ? 0.15 : other.kind === 'tank' ? 0.35 : 1;
+            const total = weightA + weightB;
+            const shareA = weightA / total;
+            const shareB = weightB / total;
+
+            const posA = moveWithBarriers(
+              enemy.x, enemy.y, enemy.radius,
+              -Math.cos(angle) * overlap * shareA,
+              -Math.sin(angle) * overlap * shareA,
+              this.barriers, this.worldSize, 3,
+            );
+            enemy.x = posA.x;
+            enemy.y = posA.y;
+            const posB = moveWithBarriers(
+              other.x, other.y, other.radius,
+              Math.cos(angle) * overlap * shareB,
+              Math.sin(angle) * overlap * shareB,
+              this.barriers, this.worldSize, 3,
+            );
+            other.x = posB.x;
+            other.y = posB.y;
+          }
+        }
       }
     }
   }
@@ -1489,8 +1605,9 @@ export class GameSimulation {
     for (let i = this.coinDrops.length - 1; i >= 0; i -= 1) {
       const coin = this.coinDrops[i];
       coin.age += dt;
-      const dist = distance(coin.x, coin.y, this.player.x, this.player.y);
-      if (dist < PLAYER.magnetRadius || coin.age > 6) coin.magnetized = true;
+      const distSq = distanceSq(coin.x, coin.y, this.player.x, this.player.y);
+      if (distSq < PLAYER.magnetRadius * PLAYER.magnetRadius || coin.age > 6) coin.magnetized = true;
+      const dist = coin.magnetized ? Math.sqrt(distSq) : 0;
 
       if (coin.magnetized) {
         const pullSpeed = Math.min(1100, 360 + dist * 4);
@@ -1516,7 +1633,7 @@ export class GameSimulation {
         coin.vy *= Math.exp(-7 * dt);
       }
 
-      if (distance(coin.x, coin.y, this.player.x, this.player.y) < this.player.radius + 16) {
+      if (distanceSq(coin.x, coin.y, this.player.x, this.player.y) < (this.player.radius + 16) ** 2) {
         pickedCoins += coin.value;
         this.coinDrops.splice(i, 1);
       }
@@ -1608,12 +1725,16 @@ export class GameSimulation {
       time: this.time,
       assisted: this.assisted,
       difficultyId: this.difficultyId,
+      skin: this.player.skin,
     };
   }
 
   // ─────────────────────────── Частицы и эффекты ───────────────────────────
 
   _addParticles(x, y, color, count, minSpeed = 40, maxSpeed = 180, minLife = 0.15, maxLife = 0.45, bright = false) {
+    if (this.particles.length >= PLAYER.maxParticles) {
+      this.particles.splice(0, Math.min(this.particles.length, count));
+    }
     for (let i = 0; i < count; i += 1) {
       const angle = this.rng() * Math.PI * 2;
       const speed = minSpeed + this.rng() * (maxSpeed - minSpeed);

@@ -6,13 +6,20 @@ import {
   ARMOR_ORDER,
   DIFFICULTY_ORDER,
   PLAYER,
+  SKINS,
+  SKIN_ORDER,
   UPGRADES,
   UPGRADE_ORDER,
+  ENEMY_LABELS,
+  ENEMY_TYPES,
   WAVE_BREAK_TIME,
   WAVE_RULES,
   WEAPONS,
   WEAPON_ORDER,
   WORLD_SIZE,
+  getSkin,
+  starterWeaponForSkin,
+  weaponsForSkin,
 } from '../games/TShot/js/config.mjs';
 import {
   absorbDamage,
@@ -27,6 +34,7 @@ import {
   buildWaveQueue as queueFor,
 } from '../games/TShot/js/balance.mjs';
 import {
+  FixedStepClock,
   circleIntersectsRect,
   clampCameraCenter,
   computeCameraZoom,
@@ -44,7 +52,9 @@ import { getKeyboardVector, resolveTouchMode } from '../games/TShot/js/input.mjs
 import {
   STORAGE_KEY,
   createDefaultProfile,
+  hasSkinUnlocked,
   loadProfile,
+  mergeProfiles,
   recordRun,
   sanitizeProfile,
   saveProfile,
@@ -116,8 +126,18 @@ test('цены магазина и баланс ранга оружия: AK-47 �
   assert.equal(WEAPONS.shotgun.cost, 50);
   assert.equal(WEAPONS.rpg.cost, 105);
   assert.equal(WEAPONS.minigun.cost, 165);
-  assert.equal(WEAPONS.crossbow.promoOnly, true);
-  assert.equal(WEAPONS.crossbow.cost, null);
+  assert.equal(WEAPONS.crossbow.skin, 'creeper');
+  assert.equal(WEAPONS.crossbow.cost, null, 'стартовое оружие скина не продаётся, а выдаётся со скином');
+  assert.equal(WEAPONS.slimegun.skin, 'creeper');
+  assert.equal(WEAPONS.slimegun.cost, 85);
+  assert.equal(WEAPONS.creeperBomb.skin, 'creeper');
+  assert.equal(WEAPONS.creeperBomb.cost, 145);
+  assert.deepEqual(weaponsForSkin('default'), ['ak47', 'shotgun', 'rpg', 'minigun']);
+  assert.deepEqual(weaponsForSkin('creeper'), ['crossbow', 'slimegun', 'creeperBomb']);
+  assert.equal(starterWeaponForSkin('creeper'), 'crossbow');
+  assert.equal(starterWeaponForSkin('default'), 'ak47');
+  assert.deepEqual(SKIN_ORDER, ['default', 'creeper']);
+  assert.equal(getSkin('creeper').name, 'Крипер');
   assert.ok(WEAPONS.ak47.clipSize >= 20);
   assert.ok(WEAPONS.ak47.damage >= 18, 'базовый автомат должен комфортно убивать первых мемов');
   assert.ok(WEAPONS.shotgun.pellets === 8);
@@ -170,14 +190,38 @@ test('покупка и повторное экипирование оружия
   assert.equal(sim.coins, 0);
 });
 
-test('секретный арбалет нельзя купить за монеты даже в режиме бесконечных монет', () => {
+test('оружие чужого скина не покупается и не экипируется, пока не надет его скин', () => {
   const sim = makeSim();
   sim.coins = 1_000_000;
   sim.infiniteCoins = true;
   const res = sim.buyOrEquipWeapon('crossbow');
   assert.equal(res.ok, false);
-  assert.equal(res.reason, 'secret');
+  assert.equal(res.reason, 'skin-mismatch');
   assert.equal(sim.ownedWeapons.has('crossbow'), false);
+  assert.equal(sim.switchWeapon('crossbow'), false);
+  assert.equal(sim.setPlayerSkin('creeper'), false, 'закрытый скин не надевается');
+  assert.equal(sim.player.skin, 'default');
+  assert.equal(sim.cycleSkin(), false, 'при одном открытом скине перебор ничего не делает');
+
+  // Открытие скина выдаёт стартовое оружие и надевает скин.
+  assert.equal(sim.unlockSkin('creeper'), true);
+  assert.equal(sim.unlockSkin('creeper'), false, 'повторное открытие — не открытие');
+  assert.equal(sim.player.skin, 'creeper');
+  assert.equal(sim.currentWeapon, 'crossbow');
+  assert.equal(sim.ownedWeapons.has('crossbow'), true);
+  assert.deepEqual(sim.weaponsForCurrentSkin(), ['crossbow', 'slimegun', 'creeperBomb']);
+
+  // Оружие оператора теперь недоступно.
+  assert.equal(sim.buyOrEquipWeapon('ak47').ok, false);
+  assert.equal(sim.switchWeapon('ak47'), false);
+
+  // Собственное оружие скина покупается за монеты как обычно.
+  sim.infiniteCoins = false;
+  sim.coins = WEAPONS.slimegun.cost;
+  const bought = sim.buyOrEquipWeapon('slimegun');
+  assert.equal(bought.ok, true);
+  assert.equal(sim.currentWeapon, 'slimegun');
+  assert.equal(sim.coins, 0);
 });
 
 test('патроны считаются отдельно для каждого оружия, переключение не дублирует патроны', () => {
@@ -369,8 +413,11 @@ test('промокоды: free, 548, шутка, песочница, minecraft, 
   const mc = sim.applyPromoCode('Minecraft');
   assert.equal(mc.ok, true);
   assert.equal(mc.crossbowUnlocked, true);
+  assert.equal(mc.skinUnlocked, 'creeper');
   assert.equal(sim.ownedWeapons.has('crossbow'), true);
   assert.equal(sim.player.skin, 'creeper');
+  assert.equal(sim.currentWeapon, 'crossbow');
+  assert.equal(sim.unlockedSkins.has('creeper'), true);
   assert.equal(sim.applyPromoCode('minecraft').ok, false, 'повтор кода заблокирован в забеге');
 
   sim.status = 'gameover';
@@ -1003,10 +1050,17 @@ test('sanitizeProfile отбрасывает мусор и не даёт чит�
   assert.equal(clean.records.hard.bestWave, 0);
   assert.equal(clean.records.hard.bestScore, 1_000_000_000);
   assert.equal(clean.skin, 'default');
+  assert.deepEqual(clean.unlockedSkins, ['default']);
 
   const unlocked = sanitizeProfile({ crossbowUnlocked: true, skin: 'creeper' });
   assert.equal(unlocked.crossbowUnlocked, true);
   assert.equal(unlocked.skin, 'creeper');
+  assert.deepEqual(unlocked.unlockedSkins, ['default', 'creeper']);
+
+  const explicit = sanitizeProfile({ unlockedSkins: ['creeper', 'nope'], skin: 'creeper' });
+  assert.deepEqual(explicit.unlockedSkins, ['default', 'creeper'], 'неизвестные скины отбрасываются, default всегда есть');
+  const lockedSkin = sanitizeProfile({ unlockedSkins: ['default'], skin: 'creeper' });
+  assert.equal(lockedSkin.skin, 'default', 'закрытый скин в профиле не сохраняется');
 });
 
 test('loadProfile/saveProfile безопасны при недоступном localStorage, recordRun раздельно по сложностям', () => {
@@ -1026,12 +1080,16 @@ test('loadProfile/saveProfile безопасны при недоступном l
 
   recordRun(profile, 'hard', 1, 50);
   profile.crossbowUnlocked = true;
+  profile.unlockedSkins = ['default', 'creeper'];
   profile.skin = 'creeper';
   const st = memoryStorage();
   assert.equal(saveProfile(profile, st), true);
   const loaded = loadProfile(st);
   assert.deepEqual(loaded.records.easy, { bestWave: 4, bestScore: 300 });
   assert.equal(loaded.skin, 'creeper');
+  assert.deepEqual(loaded.unlockedSkins, ['default', 'creeper']);
+  assert.equal(hasSkinUnlocked(loaded, 'creeper'), true);
+  assert.equal(hasSkinUnlocked(loaded, 'default'), true);
   assert.equal(saveProfile(profile, memoryStorage({ throwOnSet: true })), false);
 });
 
@@ -1064,4 +1122,176 @@ test('вражеские снаряды стрелков и босса такж�
   }
   assert.equal(sim.player.health, PLAYER.baseMaxHealth, 'пуля стрелка не пробила стену и не ранила игрока за ней');
   assert.equal(sim.enemyBullets.length, 0, 'пуля стрелка исчезла о стену');
+});
+
+// ─────────────────────────── Скины и видимость оружия ───────────────────────────
+
+test('startRun с открытым крипером стартует только с его оружием, с закрытым — откатывается на оператора', () => {
+  const sim = new GameSimulation({ seed: 1 });
+  sim.startRun({ difficultyId: 'normal', unlockedSkins: ['default', 'creeper'], skin: 'creeper', seed: 1 });
+  assert.equal(sim.player.skin, 'creeper');
+  assert.equal(sim.currentWeapon, 'crossbow');
+  assert.deepEqual([...sim.ownedWeapons], ['crossbow']);
+  assert.deepEqual(sim.weaponsForCurrentSkin(), ['crossbow', 'slimegun', 'creeperBomb']);
+
+  sim.startRun({ difficultyId: 'normal', unlockedSkins: ['default'], skin: 'creeper', seed: 1 });
+  assert.equal(sim.player.skin, 'default');
+  assert.equal(sim.currentWeapon, 'ak47');
+  assert.deepEqual([...sim.ownedWeapons], ['ak47']);
+});
+
+test('смена скина во время забега скрывает чужое оружие и не теряет купленное', () => {
+  const sim = makeSim();
+  sim.coins = 1000;
+  assert.equal(sim.buyOrEquipWeapon('shotgun').ok, true);
+  sim.ammo.shotgun = 2;
+  sim.unlockSkin('creeper', { equip: false });
+
+  assert.equal(sim.setPlayerSkin('creeper'), true);
+  assert.equal(sim.currentWeapon, 'crossbow');
+  assert.equal(sim.ownedWeapons.has('shotgun'), true, 'купленное оружие оператора не пропадает');
+  assert.deepEqual(sim.ownedWeaponsForCurrentSkin(), ['crossbow']);
+
+  assert.equal(sim.cycleSkin(-1), true);
+  assert.equal(sim.player.skin, 'default');
+  assert.equal(sim.currentWeapon, 'ak47', 'при смене скина в руки берётся его стартовое оружие');
+  assert.equal(sim.ammo.shotgun, 2, 'патроны купленного оружия сохраняются при смене скина');
+  assert.equal(sim.switchWeapon('shotgun'), true);
+});
+
+test('уникальное оружие крипера имеет рабочие характеристики', () => {
+  for (const id of ['crossbow', 'slimegun', 'creeperBomb']) {
+    const stats = getWeaponStats(id);
+    assert.ok(stats.damage > 0 && stats.clipSize > 0 && stats.interval > 0, `${id} имеет характеристики`);
+    assert.ok(stats.cycleDps > 0, `${id} даёт DPS`);
+  }
+  assert.equal(getWeaponStats('slimegun').pellets, 1);
+  assert.ok(getWeaponStats('creeperBomb').explosionRadius > 0);
+  assert.equal(getWeaponStats('crossbow').pierce, 2);
+});
+
+// ─────────────────────────── Интерполяция и разделение врагов ───────────────────────────
+
+test('update запоминает prev-позиции для интерполяции, FixedStepClock даёт alpha', () => {
+  const sim = makeSim();
+  freezeWaveSpawning(sim);
+  const beforeX = sim.player.x;
+  sim.update(1 / 60, { moveX: 1, moveY: 0 });
+  assert.equal(sim.player.prevX, beforeX);
+  assert.ok(sim.player.x > sim.player.prevX, 'игрок движется, prev остался на старте шага');
+
+  const clock = new FixedStepClock({ step: 1 / 60, maxFrameDelta: 0.1, maxSteps: 6 });
+  assert.equal(clock.alpha, 0);
+  clock.advance(1 / 120, () => {});
+  assert.ok(Math.abs(clock.alpha - 0.5) < 1e-9, 'полшага накоплено');
+  clock.advance(1 / 120, () => {});
+  assert.equal(clock.alpha, 0, 'шаг выполнен — интерполировать нечего');
+});
+
+test('разделение врагов сеткой раздвигает пересекающихся, но не трогает далёких', () => {
+  const sim = makeSim({ seed: 3 });
+  freezeWaveSpawning(sim);
+  sim.barriers = [];
+  sim.enemies.length = 0;
+  const a = sim.spawnEnemy('grunt', { x: 1200, y: 1200 }, { spawnDuration: 0 });
+  const b = sim.spawnEnemy('grunt', { x: 1205, y: 1200 }, { spawnDuration: 0 });
+  a.spawnTimer = 0;
+  b.spawnTimer = 0;
+  const far = sim.spawnEnemy('grunt', { x: 2000, y: 2000 }, { spawnDuration: 0 });
+  far.spawnTimer = 0;
+  sim._separateEnemies();
+  assert.ok(Math.hypot(b.x - a.x, b.y - a.y) >= a.radius + b.radius + 1, 'пара разведена');
+  assert.equal(far.x, 2000);
+  assert.equal(far.y, 2000);
+});
+
+// ─────────────────────────── Надёжность рекордов ───────────────────────────
+
+test('mergeProfiles берёт рекорды по максимуму и скины объединением', () => {
+  const primary = sanitizeProfile({
+    records: { easy: { bestWave: 3, bestScore: 100 }, normal: { bestWave: 5, bestScore: 500 } },
+    unlockedSkins: ['default'],
+    skin: 'default',
+  });
+  const backup = sanitizeProfile({
+    records: { easy: { bestWave: 8, bestScore: 90 }, hard: { bestWave: 2, bestScore: 200 } },
+    unlockedSkins: ['creeper'],
+    skin: 'creeper',
+  });
+  const merged = mergeProfiles(primary, backup);
+  assert.deepEqual(merged.records.easy, { bestWave: 8, bestScore: 100 });
+  assert.deepEqual(merged.records.normal, { bestWave: 5, bestScore: 500 });
+  assert.deepEqual(merged.records.hard, { bestWave: 2, bestScore: 200 });
+  assert.deepEqual(merged.unlockedSkins, ['default', 'creeper']);
+  assert.equal(merged.skin, 'default', 'основной скин сохраняется, если он открыт');
+});
+
+test('записанный рекорд переживает «закрытие вкладки»: повторная загрузка из хранилища', () => {
+  const backend = memoryStorage();
+  const profile = createDefaultProfile();
+  recordRun(profile, 'hard', 9, 12345);
+  profile.unlockedSkins = ['default', 'creeper'];
+  profile.crossbowUnlocked = true;
+  profile.skin = 'creeper';
+  assert.equal(saveProfile(profile, backend), true);
+
+  // Имитация нового открытия вкладки: новый объект профиля из того же хранилища.
+  const reloaded = loadProfile(backend);
+  assert.deepEqual(reloaded.records.hard, { bestWave: 9, bestScore: 12345 });
+  assert.equal(reloaded.skin, 'creeper');
+  assert.deepEqual(reloaded.unlockedSkins, ['default', 'creeper']);
+});
+
+test('снаряды новых оружий крипера помечены weaponId для отдельных моделей', () => {
+  const sim = makeSim({ seed: 2 });
+  freezeWaveSpawning(sim);
+  sim.unlockSkin('creeper', { equip: true });
+  sim.weaponCooldown = 0;
+  sim.reload.active = false;
+  assert.equal(sim.tryShoot(0), true);
+  assert.equal(sim.bullets.length, 1);
+  assert.equal(sim.bullets[0].weaponId, 'crossbow');
+
+  sim.coins = WEAPONS.creeperBomb.cost;
+  assert.equal(sim.buyOrEquipWeapon('creeperBomb').ok, true);
+  sim.weaponCooldown = 0;
+  sim.reload.active = false;
+  assert.equal(sim.tryShoot(0), true);
+  assert.equal(sim.bullets.at(-1).weaponId, 'creeperBomb');
+  assert.equal(sim.bullets.at(-1).type, 'rocket');
+
+  sim.coins = WEAPONS.slimegun.cost;
+  assert.equal(sim.buyOrEquipWeapon('slimegun').ok, true);
+  sim.weaponCooldown = 0;
+  sim.reload.active = false;
+  assert.equal(sim.tryShoot(0), true);
+  assert.equal(sim.bullets.at(-1).weaponId, 'slimegun');
+});
+
+test('подписи врагов — актуальные мемы 2026 года и помещаются в плашку', () => {
+  for (const kind of Object.keys(ENEMY_TYPES)) {
+    const labels = ENEMY_LABELS[kind];
+    assert.ok(Array.isArray(labels) && labels.length >= 5, `${kind}: минимум 5 подписей`);
+    for (const label of labels) {
+      assert.equal(typeof label, 'string');
+      for (const line of label.split('\n')) {
+        assert.ok(line.length >= 1 && line.length <= 11, `${kind}: строка «${line}» не помещается в плашку`);
+      }
+    }
+  }
+  const all = Object.values(ENEMY_LABELS).flat();
+  for (const current of ['ОКАК!', 'ЧЕРЕМША', 'БУРМАЛДА', 'БЕКРУМС', 'ВОЗДУХАН']) {
+    assert.ok(all.includes(current), `актуальный мем «${current}» на месте`);
+  }
+  // «6-7» только у босса: дублирования нет.
+  assert.equal(all.filter((label) => label === '6-7').length, 1);
+  assert.ok(ENEMY_LABELS.boss.includes('6-7'));
+  assert.ok(!ENEMY_LABELS.grunt.includes('6-7'));
+  assert.ok(all.some((label) => label.includes('МОЖНО.') && label.includes('ЗАЧЕМ?')), 'у босса есть «Можно. А зачем?»');
+  assert.ok(!all.some((label) => /ЖДУН|ДЕД|ПОН\?/.test(label)), 'устаревшие мемы убраны');
+  // Брейнрот, Плаксик и собачка убраны.
+  assert.ok(
+    !all.some((label) => /ТРАЛАЛЕО|КАПУЧИНО|ПЛАКСИК|СОБАЧКА/.test(label)),
+    'брейнрота, Плаксика и собачки больше нет',
+  );
 });
