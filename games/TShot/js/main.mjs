@@ -16,6 +16,7 @@ import { GameSimulation } from './engine.mjs';
 import { FixedStepClock, hasLineOfSight } from './math.mjs';
 import { GameRenderer } from './renderer.mjs';
 import { InputManager, resolveTouchMode } from './input.mjs';
+import { setupPwa } from './pwa.mjs';
 import { SoundEngine } from './audio.mjs';
 import { createTextureCache } from './textures.mjs';
 import { GameUI } from './ui.mjs';
@@ -116,6 +117,12 @@ const ui = new GameUI({
     onTouchModeChange: applyTouchClass,
     getLastDamageSource: () => lastDamageSource,
   },
+});
+
+setupPwa({
+  installButton: document.getElementById('installBtn'),
+  updateButton: document.getElementById('updateBtn'),
+  toast: (...args) => ui.toast(...args),
 });
 
 function shakeEnabled() {

@@ -1741,6 +1741,12 @@ body:not(.is-touch) .touch-controls {
   gap: 9px;
 }
 
+.menu-secondary-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
 .menu-panel {
   background: rgba(255, 255, 255, 0.035);
   border: 1px solid rgba(255, 255, 255, 0.09);

@@ -114,7 +114,56 @@ node --test tests/tshot-engine.test.mjs
 - `js/renderer.mjs`, `js/textures.mjs` — процедурный Canvas 2D и подписи мемов;
 - `js/input.mjs` — клавиатура/мышь, джойстик и мультитач через Pointer Events;
 - `js/ui.mjs`, `js/storage.mjs`, `js/audio.mjs` — HUD, магазин, промокоды, `localStorage`, Web Audio;
-- `js/main.mjs` — связующий слой и единственный цикл `requestAnimationFrame` + `FixedStepClock`.
+- `js/main.mjs` — связующий слой и единственный цикл `requestAnimationFrame` + `FixedStepClock`;
+- `js/pwa.mjs`, `sw.js`, `manifest.webmanifest`, `icons/` — установка как приложения, офлайн-режим, обновления.
+
+### Версии файлов и офлайн-режим TShot
+
+GitHub Pages разрешает браузеру держать файлы в кеше 10 минут, и при перезагрузке
+новая страница могла получить старые модули. Поэтому в URL стилей и каждого модуля
+добавлен `?v=…` с хешем содержимого. Модули импортируют друг друга как обычно
+(`./config.mjs`), версии подставляет `importmap` в `index.html`.
+
+**После любого изменения в `games/TShot/`** (кроме манифеста и иконок) обновите
+версии, иначе игроки останутся на старых файлах:
+
+```bash
+node scripts/update-tshot-version.cjs
+```
+
+Скрипт сам находит новые модули в `js/` и обновляет `index.html` и список файлов
+в `sw.js`. Забытый запуск обнаружит тест в CI:
+
+```bash
+node --test tests/tshot-pwa.test.cjs
+```
+
+После первого визита игра открывается без интернета. Онлайн страница всегда берётся
+из сети, а офлайн-копия заменяется только целиком, когда новый релиз скачан и проверен
+по хешам. Если игра уже открыта, в меню появится кнопка перезапуска.
+
+### Иконки TShot
+
+Исходники лежат рядом с игрой: `icon.png` — иконка с фоном, `icon_no_bg.png` — та же
+картинка без фона (обе 256×256, пиксель-арт на сетке 64×64). Из них собираются файлы
+в `games/TShot/icons/`, которые подключают вкладка, `manifest.webmanifest` и iOS:
+
+```bash
+cd games/TShot
+convert icon.png      -filter point -resize 32x32   icons/favicon-32.png
+convert icon.png      -filter point -resize 192x192 icons/icon-192.png
+convert icon.png      -filter point -resize 512x512 icons/icon-512.png
+convert icon.png      -filter point -resize 180x180 icons/apple-touch-icon.png
+convert icon_no_bg.png -filter point -resize 64x64 /tmp/art64.png
+convert -size 512x512 xc:'#050200' /tmp/mask.png
+convert /tmp/mask.png \( /tmp/art64.png -filter point -resize 600% \) -gravity center \
+  -composite icons/icon-maskable-512.png
+```
+
+`icon-maskable-512.png` — холст 512×512 цвета `theme_color` с рисунком 6× от сетки:
+так маска Android (круг, скруглённый квадрат) не срезает пушку и глаза. Прозрачная
+иконка для `purpose: "any"` не годится: на светлых обоях теряется тёмный контур,
+поэтому вкладка и установленное приложение берут вариант с фоном.
 
 ## Проверка HTML
 

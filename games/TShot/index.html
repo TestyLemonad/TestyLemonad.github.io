@@ -11,7 +11,10 @@
     <meta name="referrer" content="strict-origin-when-cross-origin" />
 
     <link rel="canonical" href="https://testylemonad.ru/games/TShot/" />
-    <link rel="icon" type="image/png" href="/TestyLemonad.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
     <title>TShot — Мемная арена · TestyLemonad</title>
     <meta
       name="description"
@@ -39,7 +42,28 @@
       content="https://testylemonad.ru/TestyLemonad.png"
     />
 
-    <link rel="stylesheet" href="./styles.css" />
+    <!-- Версии ?v=, карту импортов и номер релиза обновляет scripts/update-tshot-version.cjs -->
+    <meta name="tshot-release" content="ca0f8ff21b5e" />
+    <link rel="stylesheet" href="./styles.css?v=f5ac6d7239d6" />
+    <script type="importmap">
+      {
+        "imports": {
+          "./js/audio.mjs": "./js/audio.mjs?v=2ddf48412eb4",
+          "./js/balance.mjs": "./js/balance.mjs?v=c25d5e3563c8",
+          "./js/config.mjs": "./js/config.mjs?v=0f18647955be",
+          "./js/engine.mjs": "./js/engine.mjs?v=6cc9e3d5a35f",
+          "./js/input.mjs": "./js/input.mjs?v=f28ae5961fcf",
+          "./js/main.mjs": "./js/main.mjs?v=2365569193c3",
+          "./js/math.mjs": "./js/math.mjs?v=556c7ca7e5cd",
+          "./js/pwa.mjs": "./js/pwa.mjs?v=7ef2c190a7b1",
+          "./js/renderer.mjs": "./js/renderer.mjs?v=c5d50e2b8352",
+          "./js/storage.mjs": "./js/storage.mjs?v=8c3524e68c42",
+          "./js/textures.mjs": "./js/textures.mjs?v=4e549d08d1ab",
+          "./js/ui.mjs": "./js/ui.mjs?v=101ebb1e933b",
+          "./js/world.mjs": "./js/world.mjs?v=ef33b0529fcc"
+        }
+      }
+    </script>
     <script defer src="/assets/snow.js?v=0be87fd056a8"></script>
   </head>
   <body>
@@ -267,10 +291,14 @@
             <button id="startBtn" type="button" class="btn btn-start" data-autofocus>
               ▶ Играть
             </button>
+            <button id="updateBtn" type="button" class="btn btn-buy" hidden>
+              Вышло обновление — перезапустить
+            </button>
             <div class="menu-secondary-grid">
               <button id="menuHelpBtn" type="button" class="btn btn-ghost">Как играть</button>
               <button id="menuSkinBtn" type="button" class="btn btn-skin">Скин</button>
               <button id="menuPromoBtn" type="button" class="btn btn-ghost">Промокод</button>
+              <button id="installBtn" type="button" class="btn btn-ghost" hidden>Установить</button>
             </div>
           </div>
         </div>
@@ -687,6 +715,6 @@
       </div>
     </div>
 
-    <script type="module" src="./js/main.mjs"></script>
+    <script type="module" src="./js/main.mjs?v=2365569193c3"></script>
   </body>
 </html>
