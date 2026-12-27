@@ -819,12 +819,22 @@
         );
       }
 
+      // hasParam  — нужно ли поле параметра
+      // paramType — "number" (числовое поле, как у Цезаря) или "text" (поле ключа)
+      // paramLabel — подсказка в поле
+      // default    — значение по умолчанию
       const ALGORITHMS = {
         base64: { name: "Base64", hasParam: false },
-        caesar: { name: "Шифр Цезаря", hasParam: true, default: "3" },
+        caesar: { name: "Шифр Цезаря", hasParam: true, paramType: "number", paramLabel: "Сдвиг", default: "3" },
+        vigenere: { name: "Шифр Виженера", hasParam: true, paramType: "text", paramLabel: "Ключ", default: "ключ" },
+        affine: { name: "Аффинный шифр", hasParam: true, paramType: "text", paramLabel: "a, b", default: "5, 8" },
+        xor: { name: "XOR (ключ)", hasParam: true, paramType: "text", paramLabel: "Ключ", default: "key" },
+        railfence: { name: "Рельсовая изгородь", hasParam: true, paramType: "number", paramLabel: "Рельсы", default: "3" },
         atbash: { name: "Атбаш (Зеркало)", hasParam: false },
         layout: { name: "Смена раскладки", hasParam: false },
         rot13: { name: "ROT13", hasParam: false },
+        morse: { name: "Код Морзе", hasParam: false },
+        bacon: { name: "Шифр Бэкона", hasParam: false },
         hex: { name: "HEX (16-ричный)", hasParam: false },
         octal: { name: "Восьмеричный код", hasParam: false },
         binary: { name: "Двоичный код", hasParam: false },
@@ -978,7 +988,7 @@
       }
 
       function addStep() {
-        steps.push({ id: Date.now(), type: "caesar", param: "3" });
+        steps.push({ id: Date.now(), type: "caesar", param: ALGORITHMS.caesar.default || "" });
         render();
         run();
       }
@@ -995,7 +1005,11 @@
         const s = steps.find((x) => x.id === id);
         if (s) {
           s[key] = val;
-          if (key === "type" && val === "caesar") s.param = "3";
+          // При смене алгоритма подставляем подходящее поле параметра
+          if (key === "type") {
+            const algo = ALGORITHMS[val];
+            s.param = algo && algo.hasParam ? algo.default || "" : "";
+          }
           render();
           run();
         }
@@ -1013,11 +1027,12 @@
 
           let paramHtml = "";
           if (algo.hasParam) {
+            const isText = algo.paramType === "text";
             paramHtml = `
-                        <input type="number" value="${step.param}" 
+                        <input type="${isText ? "text" : "number"}"
                             oninput="updateStep(${step.id}, 'param', this.value)"
-                            class="custom-input w-16 px-2 py-1.5 text-xs text-center param-enter" 
-                            placeholder="Сдвиг">
+                            class="custom-input ${isText ? "w-32" : "w-16"} px-2 py-1.5 text-xs text-center param-enter"
+                            placeholder="${algo.paramLabel || ""}">
                     `;
           }
 
@@ -1041,6 +1056,12 @@
                         </svg>
                     </button>
                 `;
+          // Значение параметра проставляем через JS, чтобы корректно класть
+          // спецсимволы (кавычки и т.п.) из текстовых ключей.
+          if (algo.hasParam) {
+            const inp = row.querySelector("input");
+            if (inp) inp.value = step.param;
+          }
           list.appendChild(row);
         });
       }
@@ -1121,13 +1142,27 @@
             case "reverse":
               // Array.from, а не split(""), иначе рвутся суррогатные пары (эмодзи)
               return Array.from(text).reverse().join("");
+            case "vigenere":
+              return vigenere(text, param, isEnc);
+            case "affine":
+              return affine(text, param, isEnc);
+            case "xor":
+              return xorCipher(text, param, isEnc);
+            case "railfence":
+              return railFence(text, param, isEnc);
+            case "morse":
+              return morse(text, isEnc);
+            case "bacon":
+              return bacon(text, isEnc);
             case "sha256":
               return await sha256(text);
             default:
               return text;
           }
         } catch (e) {
-          return "!! Ошибка алгоритма !!";
+          // Возвращаем понятное сообщение об ошибке самого алгоритма
+          const msg = e && e.message ? e.message : "неизвестная ошибка";
+          return "!! Ошибка: " + msg + " !!";
         }
       }
 
@@ -1210,6 +1245,257 @@
             return c;
           })
           .join("");
+      }
+
+      // ===== Шифр Виженера (полибианский ключ) =====
+      // Ключ — текстовое поле (как у Цезаря, но буквенный ключ).
+      // Работает с кириллицей и латиницей. Сдвиг берётся из позиции
+      // буквы ключа в её алфавите; применяется внутри алфавита символа
+      // текста, поэтому шифрование/расшифровка обратимы.
+      function vigenere(text, key, enc) {
+        if (!key || !key.trim()) throw new Error("пустой ключ Виженера");
+        const ruLow = "абвгдеёжзийклмнопрстуфхцчшщъыьэюя";
+        const ruUp = "АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ";
+        const enLow = "abcdefghijklmnopqrstuvwxyz";
+        const enUp = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+
+        const keyShifts = [];
+        for (const ch of key) {
+          if (ruLow.includes(ch)) keyShifts.push(ruLow.indexOf(ch));
+          else if (ruUp.includes(ch)) keyShifts.push(ruUp.indexOf(ch));
+          else if (enLow.includes(ch)) keyShifts.push(enLow.indexOf(ch));
+          else if (enUp.includes(ch)) keyShifts.push(enUp.indexOf(ch));
+        }
+        if (keyShifts.length === 0)
+          throw new Error("ключ Виженера должен содержать хотя бы одну букву");
+
+        let ki = 0;
+        return Array.from(text)
+          .map((c) => {
+            let alphabet = null;
+            if (ruLow.includes(c)) alphabet = ruLow;
+            else if (ruUp.includes(c)) alphabet = ruUp;
+            else if (enLow.includes(c)) alphabet = enLow;
+            else if (enUp.includes(c)) alphabet = enUp;
+            if (!alphabet) return c;
+
+            const shift = enc
+              ? keyShifts[ki % keyShifts.length]
+              : -keyShifts[ki % keyShifts.length];
+            ki++;
+            const idx = alphabet.indexOf(c);
+            let newIdx = (idx + shift) % alphabet.length;
+            if (newIdx < 0) newIdx += alphabet.length;
+            return alphabet[newIdx];
+          })
+          .join("");
+      }
+
+      // ===== Аффинный шифр (только латиница) =====
+      // Параметр: "a, b" (целые). E(x) = (a*x + b) mod 26.
+      // a и 26 должны быть взаимно простыми — иначе обратного ключа нет.
+      function affine(text, param, enc) {
+        const parts = String(param).split(/[ ,]+/).filter(Boolean);
+        if (parts.length < 2)
+          throw new Error("нужны два числа a и b через запятую (напр. 5, 8)");
+        const a = parseInt(parts[0], 10);
+        const b = parseInt(parts[1], 10);
+        if (isNaN(a) || isNaN(b))
+          throw new Error("a и b должны быть целыми числами");
+        const m = 26;
+        const gcd = (x, y) => {
+          while (y) [x, y] = [y, x % y];
+          return Math.abs(x);
+        };
+        if (gcd(a, m) !== 1)
+          throw new Error("a и 26 должны быть взаимно простыми (a=" + a + ")");
+
+        const modInv = (a, m) => {
+          for (let x = 1; x < m; x++) if ((a * x) % m === 1) return x;
+          return 1;
+        };
+        const aInv = modInv(a, m);
+
+        const enLow = "abcdefghijklmnopqrstuvwxyz";
+        const enUp = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+        return Array.from(text)
+          .map((c) => {
+            let alphabet = null;
+            if (enLow.includes(c)) alphabet = enLow;
+            else if (enUp.includes(c)) alphabet = enUp;
+            else return c;
+            const idx = alphabet.indexOf(c);
+            let newIdx = enc
+              ? (a * idx + b) % m
+              : (aInv * (idx - b)) % m;
+            if (newIdx < 0) newIdx += m;
+            return alphabet[newIdx];
+          })
+          .join("");
+      }
+
+      // ===== XOR по байтам (ключ — текст) =====
+      // Шифрование: каждый байт текста XOR-ится с байтом ключа (циклически),
+      // результат выводится шестнадцатерично. Расшифровка: HEX -> XOR -> текст.
+      function xorCipher(text, key, enc) {
+        if (!key || !key.trim()) throw new Error("пустой ключ XOR");
+        const keyBytes = new TextEncoder().encode(key);
+        if (enc) {
+          const bytes = new TextEncoder().encode(text);
+          const out = new Uint8Array(bytes.length);
+          for (let i = 0; i < bytes.length; i++)
+            out[i] = bytes[i] ^ keyBytes[i % keyBytes.length];
+          return Array.from(out)
+            .map((b) => b.toString(16).padStart(2, "0"))
+            .join(" ");
+        } else {
+          const compact = text.replace(/0x/gi, "").replace(/\s+/g, "");
+          if (!/^[0-9a-fA-F]*$/.test(compact) || compact.length % 2 !== 0)
+            throw new Error("нужен HEX с чётным числом hex-символов");
+          const bytes = [];
+          for (let i = 0; i < compact.length; i += 2)
+            bytes.push(parseInt(compact.substr(i, 2), 16));
+          const out = bytes.map(
+            (bb, i) => bb ^ keyBytes[i % keyBytes.length],
+          );
+          return new TextDecoder().decode(new Uint8Array(out));
+        }
+      }
+
+      // ===== Рельсовая изгородь (Rail fence) =====
+      // Параметр: число рельсов (>= 2). Транспозиция зигзагом.
+      function railFence(text, param, enc) {
+        const rails = parseInt(param, 10);
+        if (!rails || rails < 2)
+          throw new Error("число рельсов должно быть целым и >= 2");
+        const chars = Array.from(text);
+        const n = chars.length;
+        if (n === 0) return "";
+
+        // Строим путь зигзага по рельсам
+        const path = new Array(n);
+        let row = 0,
+          step = 1;
+        for (let i = 0; i < n; i++) {
+          path[i] = row;
+          if (row === 0) step = 1;
+          else if (row === rails - 1) step = -1;
+          row += step;
+        }
+
+        if (enc) {
+          const lines = Array.from({ length: rails }, () => []);
+          for (let i = 0; i < n; i++) lines[path[i]].push(chars[i]);
+          return lines.map((l) => l.join("")).join("");
+        } else {
+          const counts = Array(rails).fill(0);
+          path.forEach((r) => counts[r]++);
+          const railsArr = [];
+          let idx = 0;
+          for (let r = 0; r < rails; r++) {
+            railsArr.push(chars.slice(idx, idx + counts[r]));
+            idx += counts[r];
+          }
+          const result = new Array(n);
+          row = 0;
+          step = 1;
+          for (let i = 0; i < n; i++) {
+            result[i] = railsArr[row].shift();
+            if (row === 0) step = 1;
+            else if (row === rails - 1) step = -1;
+            row += step;
+          }
+          return result.join("");
+        }
+      }
+
+      // ===== Код Морзе (латиница, цифры и базовая пунктуация) =====
+      const MORSE_MAP = {
+        A: ".-", B: "-...", C: "-.-.", D: "-..", E: ".", F: "..-.",
+        G: "--.", H: "....", I: "..", J: ".---", K: "-.-", L: ".-..",
+        M: "--", N: "-.", O: "---", P: ".--.", Q: "--.-", R: ".-.",
+        S: "...", T: "-", U: "..-", V: "...-", W: ".--", X: "-..-",
+        Y: "-.--", Z: "--..",
+        "0": "-----", "1": ".----", "2": "..---", "3": "...--",
+        "4": "....-", "5": ".....", "6": "-....", "7": "--...",
+        "8": "---..", "9": "----.",
+        ".": ".-.-.-", ",": "--..--", "?": "..--..", "'": ".----.",
+        "!": "-.-.--", "/": "-..-.", "(": "-.--.", ")": "-.--.-",
+        "&": ".-...", ":": "---...", ";": "-.-.-.", "=": "-...-",
+        "+": ".-.-.", "-": "-....-", "_": "..--.-", '"': ".-..-.",
+        "$": "...-..-", "@": ".--.-.",
+      };
+
+      function morse(text, enc) {
+        const REV = {};
+        for (const k in MORSE_MAP) REV[MORSE_MAP[k]] = k;
+
+        if (enc) {
+          return text
+            .split(/\s+/)
+            .filter(Boolean)
+            .map((word) =>
+              Array.from(word)
+                .map((ch) => {
+                  const up = ch.toUpperCase();
+                  if (MORSE_MAP[up] === undefined)
+                    throw new Error(
+                      "символ не поддерживается Морзе: '" + ch + "'",
+                    );
+                  return MORSE_MAP[up];
+                })
+                .join(" "),
+            )
+            .join(" / ");
+        } else {
+          return text
+            .trim()
+            .split(/\s*\/\s*/)
+            .map((word) => {
+              if (!word.trim()) return "";
+              return word
+                .trim()
+                .split(/\s+/)
+                .map((code) => {
+                  if (REV[code] === undefined)
+                    throw new Error("неизвестный морзе-код: '" + code + "'");
+                  return REV[code];
+                })
+                .join("");
+            })
+            .join(" ");
+        }
+      }
+
+      // ===== Шифр Бэкона (латиница) =====
+      // Каждая буква -> 5 бит (A=0..Z=25), где 0='A', 1='B'.
+      // Расшифровка: читаем по 5 символов A/B.
+      function bacon(text, enc) {
+        const enLow = "abcdefghijklmnopqrstuvwxyz";
+        if (enc) {
+          return Array.from(text)
+            .map((ch) => {
+              const idx = enLow.indexOf(ch.toLowerCase());
+              if (idx === -1)
+                throw new Error("Бэкон поддерживает только латиницу (A-Z)");
+              let bits = "";
+              for (let i = 4; i >= 0; i--) bits += (idx >> i) & 1 ? "B" : "A";
+              return bits;
+            })
+            .join("");
+        } else {
+          const clean = text.toUpperCase().replace(/[^AB]/g, "");
+          if (clean.length % 5 !== 0)
+            throw new Error("длина должна быть кратна 5 (только символы A/B)");
+          let out = "";
+          for (let i = 0; i < clean.length; i += 5) {
+            let idx = 0;
+            for (let j = 0; j < 5; j++)
+              idx = (idx << 1) | (clean[i + j] === "B" ? 1 : 0);
+            out += enLow[idx];
+          }
+          return out;
+        }
       }
 
       function romanToDec(str) {
