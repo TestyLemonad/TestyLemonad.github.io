@@ -3,14 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>С Новым 2027 годом, мам</title>
-    <meta name="description" content="Новогодняя открытка для мамы: письмо и тёплые слова на 2027 год.">
+    <title>С Новым годом, мам</title>
+    <meta name="description" content="Новогодняя открытка для мамы: письмо и тёплые слова.">
     <meta name="robots" content="noindex, follow">
     <link rel="canonical" href="https://testylemonad.ru/mum/">
     <link rel="icon" type="image/png" href="https://testylemonad.ru/TestyLemonad.png">
     <meta name="theme-color" content="#050200">
-    <meta property="og:title" content="С Новым 2027 годом, мам">
-    <meta property="og:description" content="Новогодняя открытка для мамы: письмо и тёплые слова на 2027 год.">
+    <meta property="og:title" content="С Новым годом, мам">
+    <meta property="og:description" content="Новогодняя открытка для мамы: письмо и тёплые слова.">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://testylemonad.ru/mum/">
     <meta property="og:image" content="https://testylemonad.ru/TestyLemonad.png">
@@ -244,6 +244,7 @@
         #confetti {
             position: fixed;
             inset: 0;
+            display: block;
             width: 100%;
             height: 100%;
             pointer-events: none;
@@ -280,9 +281,8 @@
 
             <!-- Главный экран -->
             <section id="cover" class="text-center" aria-labelledby="cover-title">
-                <p class="rise mono text-[11px] sm:text-xs uppercase tracking-[0.3em] text-yellow-400/80 mb-5" style="animation-delay: 0.05s">новогодняя открытка</p>
-                <h1 id="cover-title" class="rise text-4xl sm:text-5xl md:text-6xl font-extrabold leading-[1.08] tracking-tight text-white" style="animation-delay: 0.15s">
-                    С Новым 2027 годом, <span class="accent-gradient">мам</span>
+                <h1 id="cover-title" class="rise text-4xl sm:text-5xl md:text-6xl font-extrabold leading-[1.08] tracking-tight text-white" style="animation-delay: 0.05s">
+                    С Новым годом, <span class="accent-gradient">мам</span>
                 </h1>
                 <div class="rise w-12 h-px bg-gradient-to-r from-transparent via-orange-500 to-transparent mx-auto my-8" style="animation-delay: 0.25s" aria-hidden="true"></div>
                 <div class="rise" style="animation-delay: 0.35s">
@@ -358,23 +358,28 @@
         })();
 
         // ===== Конфетти / искры в палитре сайта =====
-        const confettiCanvas = document.getElementById('confetti');
-        const confettiCtx = confettiCanvas ? confettiCanvas.getContext('2d') : null;
         const CONFETTI_COLORS = ['#ffd700', '#ff8c00', '#fff3d6', '#ffb84d', '#ffe27a', '#ffffff'];
+        const confettiCanvas = document.getElementById('confetti');
+        const confettiCtx = confettiCanvas ? confettiCanvas.getContext('2d', { alpha: true }) : null;
         let confettiParticles = [];
         let confettiFrame = null;
         let confettiLastTime = null;
+        let confettiRunning = false;
 
         function sizeConfettiCanvas() {
-            if (!confettiCanvas) return;
-            const ratio = Math.min(window.devicePixelRatio || 1, 2);
-            confettiCanvas.width = Math.round(window.innerWidth * ratio);
-            confettiCanvas.height = Math.round(window.innerHeight * ratio);
+            if (!confettiCanvas || !confettiCtx) return;
+            const width = window.innerWidth || document.documentElement.clientWidth || confettiCanvas.clientWidth || 0;
+            const height = window.innerHeight || document.documentElement.clientHeight || confettiCanvas.clientHeight || 0;
+            if (!width || !height) return;
+            const ratio = Math.max(1, Math.min(window.devicePixelRatio || 1, 2));
+            confettiCanvas.width = Math.round(width * ratio);
+            confettiCanvas.height = Math.round(height * ratio);
             confettiCtx.setTransform(ratio, 0, 0, ratio, 0, 0);
         }
 
         function burstConfetti(x, y, count, power) {
-            if (!confettiCtx) return;
+            if (!confettiCanvas || !confettiCtx) return;
+            sizeConfettiCanvas();
             for (let i = 0; i < count; i++) {
                 const angle = -Math.PI / 2 + (Math.random() - 0.5) * 1.9;
                 const speed = power * (0.35 + Math.random() * 0.85);
@@ -383,24 +388,27 @@
                     y,
                     vx: Math.cos(angle) * speed,
                     vy: Math.sin(angle) * speed,
-                    size: 3 + Math.random() * 5,
+                    size: 4 + Math.random() * 6,
                     round: Math.random() < 0.35,
                     rotation: Math.random() * Math.PI,
                     spin: (Math.random() - 0.5) * 10,
                     color: CONFETTI_COLORS[Math.floor(Math.random() * CONFETTI_COLORS.length)],
-                    life: 1.6 + Math.random() * 0.9,
+                    life: 1.8 + Math.random() * 1.1,
                     age: 0,
                 });
             }
-            if (confettiFrame === null) {
+            if (!confettiRunning) {
+                confettiRunning = true;
                 confettiLastTime = null;
                 confettiFrame = window.requestAnimationFrame(drawConfetti);
             }
         }
 
         function drawConfetti(time) {
-            const delta = confettiLastTime === null ? 0 : Math.min((time - confettiLastTime) / 1000, 0.05);
-            confettiLastTime = time;
+            confettiFrame = null;
+            const now = typeof time === 'number' ? time : window.performance.now();
+            const delta = confettiLastTime === null ? 0 : Math.min((now - confettiLastTime) / 1000, 0.05);
+            confettiLastTime = now;
             const width = window.innerWidth;
             const height = window.innerHeight;
             confettiCtx.clearRect(0, 0, width, height);
@@ -429,10 +437,10 @@
                 confettiCtx.restore();
             }
 
-            if (confettiParticles.length > 0 && !document.hidden) {
+            if (confettiParticles.length > 0) {
                 confettiFrame = window.requestAnimationFrame(drawConfetti);
             } else {
-                confettiFrame = null;
+                confettiRunning = false;
                 confettiParticles = [];
                 confettiCtx.clearRect(0, 0, width, height);
             }
@@ -441,6 +449,7 @@
         function stopConfetti() {
             if (confettiFrame !== null) window.cancelAnimationFrame(confettiFrame);
             confettiFrame = null;
+            confettiRunning = false;
             confettiParticles = [];
             if (confettiCtx) confettiCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
         }
@@ -448,9 +457,6 @@
         if (confettiCanvas && confettiCtx) {
             sizeConfettiCanvas();
             window.addEventListener('resize', sizeConfettiCanvas, { passive: true });
-            document.addEventListener('visibilitychange', () => {
-                if (document.hidden) stopConfetti();
-            });
             window.addEventListener('pagehide', stopConfetti);
         }
 
@@ -472,10 +478,10 @@
 
             if (!reduceMotion) {
                 const center = buttonCenter(openBtn);
-                burstConfetti(center.x, center.y, 110, 340);
+                burstConfetti(center.x, center.y, 130, 380);
                 window.setTimeout(() => {
-                    burstConfetti(window.innerWidth / 2, window.innerHeight * 0.32, 60, 260);
-                }, 200);
+                    burstConfetti(window.innerWidth / 2, window.innerHeight * 0.35, 80, 300);
+                }, 220);
             }
 
             window.setTimeout(() => {
@@ -489,6 +495,10 @@
                         behavior: reduceMotion ? 'auto' : 'smooth',
                         block: 'start',
                     });
+                    if (!reduceMotion) {
+                        const rect = card.getBoundingClientRect();
+                        burstConfetti(window.innerWidth / 2, Math.max(90, rect.top + 70), 70, 270);
+                    }
                 });
                 window.setTimeout(() => { cover.hidden = true; }, 500);
             }, reduceMotion ? 0 : 320);
@@ -541,7 +551,7 @@
             }
             if (!reduceMotion && wishBtn) {
                 const center = buttonCenter(wishBtn);
-                burstConfetti(center.x, center.y, 14, 130);
+                burstConfetti(center.x, center.y, 22, 150);
             }
         }
 
