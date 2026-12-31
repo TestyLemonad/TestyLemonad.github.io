@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>С Новым 2027 годом, мам</title>
+    <meta name="description" content="Новогодняя открытка для мамы: письмо и тёплые слова на 2027 год.">
+    <meta name="robots" content="noindex, follow">
+    <link rel="canonical" href="https://testylemonad.ru/mum/">
+    <link rel="icon" type="image/png" href="https://testylemonad.ru/TestyLemonad.png">
+    <meta name="theme-color" content="#050200">
+    <meta property="og:title" content="С Новым 2027 годом, мам">
+    <meta property="og:description" content="Новогодняя открытка для мамы: письмо и тёплые слова на 2027 год.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://testylemonad.ru/mum/">
+    <meta property="og:image" content="https://testylemonad.ru/TestyLemonad.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..900&family=JetBrains+Mono:wght@400..700&family=Playfair+Display:ital,wght@0,400;1,400;1,500&display=swap" rel="stylesheet">
+    <noscript>
+        <style>
+            #cover { display: none !important; }
+            #card { display: block !important; }
+            #wish-btn, #wish-dots { display: none !important; }
+        </style>
+    </noscript>
+    <style>
+        :root {
+            --lemon-yellow: #ffd700;
+            --deep-orange: #ff8c00;
+            --dark-bg: #050200;
+            --card-bg: rgba(20, 10, 5, 0.45);
+            --grid-line: rgba(255, 255, 255, 0.028);
+            --grid-size: 48px;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--dark-bg);
+            color: #fff7ed;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+            margin: 0;
+            position: relative;
+            min-height: 100vh;
+            min-height: 100dvh;
+        }
+
+        .mono { font-family: 'JetBrains Mono', monospace; }
+
+        /* ============ ФОН: сетка ============ */
+        .bg-grid {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            background-color: var(--dark-bg);
+            background-image:
+                linear-gradient(var(--grid-line) 1px, transparent 1px),
+                linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+            background-size: var(--grid-size) var(--grid-size);
+            background-position: -1px -1px;
+            -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 30%, transparent 92%);
+            mask-image: radial-gradient(circle at 50% 50%, #000 30%, transparent 92%);
+        }
+        .bg-grid::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background:
+                radial-gradient(circle at 50% 35%, rgba(255, 170, 40, 0.06) 0%, transparent 55%),
+                radial-gradient(circle at 50% 50%, transparent 35%, rgba(0,0,0,0.85) 100%);
+            pointer-events: none;
+        }
+
+        /* ============ ФОН: плавающие пиксели ============ */
+        .bg-particles {
+            position: fixed;
+            inset: 0;
+            z-index: 1;
+            pointer-events: none;
+            overflow: hidden;
+        }
+        .pixel {
+            position: absolute;
+            display: block;
+            background: rgba(255, 210, 90, 0.9);
+            border-radius: 1px;
+            box-shadow: 0 0 6px rgba(255, 190, 60, 0.35);
+            animation: pixel-drift ease-in-out infinite alternate;
+            transform: translate3d(0, 0, 0);
+            will-change: transform;
+        }
+        @keyframes pixel-drift {
+            0%   { transform: translate3d(0, 0, 0); }
+            100% { transform: translate3d(var(--dx, 18px), var(--dy, -26px), 0); }
+        }
+
+        /* ============ Виньетка и noise ============ */
+        .vignette {
+            position: fixed;
+            inset: 0;
+            z-index: 2;
+            pointer-events: none;
+            background: radial-gradient(circle, transparent 45%, rgba(0,0,0,0.75) 100%);
+        }
+
+        .noise::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            opacity: 0.025;
+            z-index: 3;
+            pointer-events: none;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+        }
+
+        /* ============ Liquid Glass ============ */
+        .glass-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(251, 191, 36, 0.08);
+            box-shadow: 0 24px 60px -24px rgba(0, 0, 0, 0.6);
+            position: relative;
+        }
+
+        .content-wrapper { position: relative; z-index: 10; }
+
+        .accent-gradient {
+            background: linear-gradient(135deg, var(--lemon-yellow) 10%, var(--deep-orange) 90%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .letter-text {
+            font-family: 'Playfair Display', Georgia, serif;
+            font-style: italic;
+        }
+
+        /* ============ Кнопки ============ */
+        .btn-glow {
+            transition: transform 0.3s ease, box-shadow 0.3s ease, background 0.3s ease;
+            animation: glow-pulse 2.8s ease-in-out infinite;
+        }
+        .btn-glow:hover {
+            box-shadow: 0 0 24px rgba(255, 215, 0, 0.45);
+            transform: translateY(-2px);
+        }
+        .btn-glow:active {
+            transform: translateY(0) scale(0.98);
+        }
+        .btn-glow:disabled {
+            animation: none;
+            opacity: 0.7;
+            transform: none;
+        }
+        @keyframes glow-pulse {
+            0%, 100% { box-shadow: 0 0 0 rgba(255, 215, 0, 0); }
+            50%      { box-shadow: 0 0 22px rgba(255, 215, 0, 0.28); }
+        }
+
+        .btn-ghost {
+            transition: transform 0.3s ease, background 0.3s ease, border-color 0.3s ease;
+        }
+        .btn-ghost:hover {
+            transform: translateY(-1px);
+        }
+        .btn-ghost:active {
+            transform: scale(0.98);
+        }
+
+        button:focus-visible {
+            outline: 2px solid var(--lemon-yellow);
+            outline-offset: 3px;
+        }
+
+        /* ============ Анимации появления ============ */
+        .rise {
+            opacity: 0;
+            animation: rise-in 0.9s cubic-bezier(0.23, 1, 0.32, 1) forwards;
+        }
+        @keyframes rise-in {
+            from { opacity: 0; transform: translateY(16px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        #cover {
+            transition: opacity 0.45s ease, transform 0.45s ease;
+        }
+        #cover.cover-leave {
+            opacity: 0;
+            transform: translateY(-14px);
+            pointer-events: none;
+        }
+
+        #card {
+            scroll-margin-top: 20px;
+        }
+        #card.is-open {
+            animation: card-in 0.8s cubic-bezier(0.23, 1, 0.32, 1) both;
+        }
+        @keyframes card-in {
+            from { opacity: 0; transform: translateY(22px) scale(0.985); }
+            to   { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        #card.is-open .letter-line {
+            opacity: 0;
+            animation: rise-in 0.8s cubic-bezier(0.23, 1, 0.32, 1) forwards;
+        }
+        #card.is-open .letter-line:nth-child(1) { animation-delay: 0.15s; }
+        #card.is-open .letter-line:nth-child(2) { animation-delay: 0.30s; }
+        #card.is-open .letter-line:nth-child(3) { animation-delay: 0.45s; }
+        #card.is-open .letter-line:nth-child(4) { animation-delay: 0.60s; }
+        #card.is-open .wish-block {
+            opacity: 0;
+            animation: rise-in 0.8s cubic-bezier(0.23, 1, 0.32, 1) forwards;
+            animation-delay: 0.75s;
+        }
+
+        .wish-fade {
+            animation: wish-in 0.45s ease-out;
+        }
+        @keyframes wish-in {
+            from { opacity: 0; transform: translateY(8px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        .wish-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 9999px;
+            background: rgba(255, 255, 255, 0.18);
+            transition: background 0.3s ease, width 0.3s ease;
+        }
+        .wish-dot.is-active {
+            width: 18px;
+            background: var(--lemon-yellow);
+        }
+
+        #confetti {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 60;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+                scroll-behavior: auto !important;
+            }
+            .rise,
+            #card.is-open .letter-line,
+            #card.is-open .wish-block {
+                opacity: 1;
+            }
+        }
+    </style>
+  <script defer src="/assets/snow.js?v=0be87fd056a8"></script>
+</head>
+<body class="noise">
+
+    <!-- ФОН: сетка + пиксели + виньетка -->
+    <div class="bg-grid" aria-hidden="true"></div>
+    <div class="bg-particles" id="bg-particles" aria-hidden="true"></div>
+    <div class="vignette" aria-hidden="true"></div>
+
+    <main class="content-wrapper min-h-[100dvh] flex items-center justify-center px-5 py-10 sm:px-8">
+        <div class="w-full max-w-xl mx-auto">
+
+            <!-- Главный экран -->
+            <section id="cover" class="text-center" aria-labelledby="cover-title">
+                <p class="rise mono text-[11px] sm:text-xs uppercase tracking-[0.3em] text-yellow-400/80 mb-5" style="animation-delay: 0.05s">новогодняя открытка</p>
+                <h1 id="cover-title" class="rise text-4xl sm:text-5xl md:text-6xl font-extrabold leading-[1.08] tracking-tight text-white" style="animation-delay: 0.15s">
+                    С Новым 2027 годом, <span class="accent-gradient">мам</span>
+                </h1>
+                <div class="rise w-12 h-px bg-gradient-to-r from-transparent via-orange-500 to-transparent mx-auto my-8" style="animation-delay: 0.25s" aria-hidden="true"></div>
+                <div class="rise" style="animation-delay: 0.35s">
+                    <button id="open-btn" type="button" class="btn-glow bg-yellow-400 hover:bg-yellow-300 text-black w-full sm:w-auto min-h-[52px] px-10 py-3.5 rounded-full text-base font-semibold">
+                        Открыть поздравление
+                    </button>
+                </div>
+            </section>
+
+            <!-- Открытка -->
+            <section id="card" class="glass-card rounded-[2rem] p-7 sm:p-10 md:p-12 text-center" hidden aria-labelledby="card-title">
+                <h2 id="card-title" class="sr-only" tabindex="-1">Поздравление для мамы</h2>
+
+                <div class="letter-text text-white/90 text-[1.05rem] sm:text-lg leading-[1.75] space-y-5">
+                    <p class="letter-line">Мам, с Новым годом!</p>
+                    <p class="letter-line">В этом году было всякое, но спасибо тебе за терпение и за поддержку.</p>
+                    <p class="letter-line">Хочу, чтобы в 2027-м у тебя было больше времени на себя. Чтобы ты высыпалась, меньше переживала по пустякам и чаще просто отдыхала с чаем или любимым фильмом. Пусть здоровье не подводит, а рядом всегда будет повод улыбнуться.</p>
+                    <p class="letter-line">Очень тебя люблю. С праздником!</p>
+                </div>
+
+                <div class="wish-block mt-10 pt-8 border-t border-white/10">
+                    <p id="wish-text" class="letter-text text-white/85 text-base sm:text-[1.05rem] leading-relaxed min-h-[3.4em] flex items-center justify-center" aria-live="polite">Пусть вечера будут спокойными, а дни — без спешки.</p>
+
+                    <div class="mt-6 flex flex-col items-center gap-4">
+                        <button id="wish-btn" type="button" class="btn-ghost border border-white/20 hover:bg-white/10 hover:border-white/30 min-h-[48px] px-7 py-3 rounded-full text-sm font-medium text-white/90">
+                            Ещё тёплые слова
+                        </button>
+                        <div class="flex items-center gap-4">
+                            <div id="wish-dots" class="flex items-center gap-1.5" aria-hidden="true"></div>
+                            <span id="wish-counter" class="mono text-[10px] uppercase tracking-[0.2em] text-white/40">1 / 6</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <canvas id="confetti" aria-hidden="true"></canvas>
+
+    <script type="module">
+        const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        // ===== ФОН: генерация пикселей =====
+        (function buildParticles() {
+            const container = document.getElementById('bg-particles');
+            if (!container) return;
+            const isMobile = window.matchMedia('(max-width: 767px)').matches;
+            const count = isMobile ? 24 : 46;
+            const frag = document.createDocumentFragment();
+            for (let i = 0; i < count; i++) {
+                const p = document.createElement('span');
+                p.className = 'pixel';
+                const size = Math.random() < 0.72 ? 2 : 3;
+                const dx = (Math.random() * 40 - 20).toFixed(1);
+                const dy = (-20 - Math.random() * 30).toFixed(1);
+                const duration = (10 + Math.random() * 14).toFixed(1);
+                const delay = (-Math.random() * 20).toFixed(1);
+                const opacity = (0.25 + Math.random() * 0.6).toFixed(2);
+                p.style.left = (Math.random() * 100).toFixed(2) + '%';
+                p.style.top  = (Math.random() * 100).toFixed(2) + '%';
+                p.style.width  = size + 'px';
+                p.style.height = size + 'px';
+                p.style.opacity = opacity;
+                p.style.setProperty('--dx', dx + 'px');
+                p.style.setProperty('--dy', dy + 'px');
+                p.style.animationDuration = duration + 's';
+                p.style.animationDelay = delay + 's';
+                if (reduceMotion) p.style.animation = 'none';
+                frag.appendChild(p);
+            }
+            container.appendChild(frag);
+        })();
+
+        // ===== Конфетти / искры в палитре сайта =====
+        const confettiCanvas = document.getElementById('confetti');
+        const confettiCtx = confettiCanvas ? confettiCanvas.getContext('2d') : null;
+        const CONFETTI_COLORS = ['#ffd700', '#ff8c00', '#fff3d6', '#ffb84d', '#ffe27a', '#ffffff'];
+        let confettiParticles = [];
+        let confettiFrame = null;
+        let confettiLastTime = null;
+
+        function sizeConfettiCanvas() {
+            if (!confettiCanvas) return;
+            const ratio = Math.min(window.devicePixelRatio || 1, 2);
+            confettiCanvas.width = Math.round(window.innerWidth * ratio);
+            confettiCanvas.height = Math.round(window.innerHeight * ratio);
+            confettiCtx.setTransform(ratio, 0, 0, ratio, 0, 0);
+        }
+
+        function burstConfetti(x, y, count, power) {
+            if (!confettiCtx) return;
+            for (let i = 0; i < count; i++) {
+                const angle = -Math.PI / 2 + (Math.random() - 0.5) * 1.9;
+                const speed = power * (0.35 + Math.random() * 0.85);
+                confettiParticles.push({
+                    x,
+                    y,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed,
+                    size: 3 + Math.random() * 5,
+                    round: Math.random() < 0.35,
+                    rotation: Math.random() * Math.PI,
+                    spin: (Math.random() - 0.5) * 10,
+                    color: CONFETTI_COLORS[Math.floor(Math.random() * CONFETTI_COLORS.length)],
+                    life: 1.6 + Math.random() * 0.9,
+                    age: 0,
+                });
+            }
+            if (confettiFrame === null) {
+                confettiLastTime = null;
+                confettiFrame = window.requestAnimationFrame(drawConfetti);
+            }
+        }
+
+        function drawConfetti(time) {
+            const delta = confettiLastTime === null ? 0 : Math.min((time - confettiLastTime) / 1000, 0.05);
+            confettiLastTime = time;
+            const width = window.innerWidth;
+            const height = window.innerHeight;
+            confettiCtx.clearRect(0, 0, width, height);
+
+            confettiParticles = confettiParticles.filter((p) => p.age < p.life);
+            for (const p of confettiParticles) {
+                p.age += delta;
+                p.vy += 620 * delta;
+                p.vx *= 1 - 0.6 * delta;
+                p.x += p.vx * delta;
+                p.y += p.vy * delta;
+                p.rotation += p.spin * delta;
+                const alpha = Math.max(0, Math.min(1, (p.life - p.age) / 0.45));
+                confettiCtx.save();
+                confettiCtx.globalAlpha = alpha;
+                confettiCtx.translate(p.x, p.y);
+                confettiCtx.rotate(p.rotation);
+                confettiCtx.fillStyle = p.color;
+                if (p.round) {
+                    confettiCtx.beginPath();
+                    confettiCtx.arc(0, 0, p.size / 2, 0, Math.PI * 2);
+                    confettiCtx.fill();
+                } else {
+                    confettiCtx.fillRect(-p.size / 2, -p.size / 3, p.size, p.size * 0.66);
+                }
+                confettiCtx.restore();
+            }
+
+            if (confettiParticles.length > 0 && !document.hidden) {
+                confettiFrame = window.requestAnimationFrame(drawConfetti);
+            } else {
+                confettiFrame = null;
+                confettiParticles = [];
+                confettiCtx.clearRect(0, 0, width, height);
+            }
+        }
+
+        function stopConfetti() {
+            if (confettiFrame !== null) window.cancelAnimationFrame(confettiFrame);
+            confettiFrame = null;
+            confettiParticles = [];
+            if (confettiCtx) confettiCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+        }
+
+        if (confettiCanvas && confettiCtx) {
+            sizeConfettiCanvas();
+            window.addEventListener('resize', sizeConfettiCanvas, { passive: true });
+            document.addEventListener('visibilitychange', () => {
+                if (document.hidden) stopConfetti();
+            });
+            window.addEventListener('pagehide', stopConfetti);
+        }
+
+        function buttonCenter(button) {
+            const rect = button.getBoundingClientRect();
+            return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+        }
+
+        // ===== Открытие открытки =====
+        const cover = document.getElementById('cover');
+        const card = document.getElementById('card');
+        const openBtn = document.getElementById('open-btn');
+        let opened = false;
+
+        function openCard() {
+            if (opened) return;
+            opened = true;
+            openBtn.disabled = true;
+
+            if (!reduceMotion) {
+                const center = buttonCenter(openBtn);
+                burstConfetti(center.x, center.y, 110, 340);
+                window.setTimeout(() => {
+                    burstConfetti(window.innerWidth / 2, window.innerHeight * 0.32, 60, 260);
+                }, 200);
+            }
+
+            window.setTimeout(() => {
+                cover.classList.add('cover-leave');
+                card.hidden = false;
+                window.requestAnimationFrame(() => {
+                    card.classList.add('is-open');
+                    const title = document.getElementById('card-title');
+                    if (title) title.focus({ preventScroll: true });
+                    card.scrollIntoView({
+                        behavior: reduceMotion ? 'auto' : 'smooth',
+                        block: 'start',
+                    });
+                });
+                window.setTimeout(() => { cover.hidden = true; }, 500);
+            }, reduceMotion ? 0 : 320);
+        }
+
+        if (openBtn) openBtn.addEventListener('click', openCard);
+
+        // ===== Тёплые слова =====
+        const wishes = [
+            'Пусть вечера будут спокойными, а дни — без спешки.',
+            'Крепкого сна и лёгких подъёмов.',
+            'Больше времени на себя: на чай, книгу, фильм или просто тишину.',
+            'Здоровья — ровного и надёжного, каждый день.',
+            'Радости от маленьких вещей: вкусного завтрака, солнца в окне, тёплого звонка.',
+            'Меньше поводов переживать — и чаще повод улыбнуться.',
+        ];
+        const wishText = document.getElementById('wish-text');
+        const wishBtn = document.getElementById('wish-btn');
+        const wishDots = document.getElementById('wish-dots');
+        const wishCounter = document.getElementById('wish-counter');
+        let wishIndex = 0;
+
+        if (wishDots) {
+            const frag = document.createDocumentFragment();
+            for (let i = 0; i < wishes.length; i++) {
+                const dot = document.createElement('span');
+                dot.className = 'wish-dot' + (i === 0 ? ' is-active' : '');
+                frag.appendChild(dot);
+            }
+            wishDots.appendChild(frag);
+        }
+
+        function renderWish() {
+            if (wishText) wishText.textContent = wishes[wishIndex];
+            if (wishCounter) wishCounter.textContent = `${wishIndex + 1} / ${wishes.length}`;
+            if (wishDots) {
+                Array.from(wishDots.children).forEach((dot, i) => {
+                    dot.classList.toggle('is-active', i === wishIndex);
+                });
+            }
+        }
+
+        function nextWish() {
+            wishIndex = (wishIndex + 1) % wishes.length;
+            renderWish();
+            if (wishText && !reduceMotion) {
+                wishText.classList.remove('wish-fade');
+                void wishText.offsetWidth;
+                wishText.classList.add('wish-fade');
+            }
+            if (!reduceMotion && wishBtn) {
+                const center = buttonCenter(wishBtn);
+                burstConfetti(center.x, center.y, 14, 130);
+            }
+        }
+
+        if (wishBtn) wishBtn.addEventListener('click', nextWish);
+        renderWish();
+    </script>
+</body>
+</html>
